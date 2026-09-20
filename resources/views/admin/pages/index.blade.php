@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 text-sm leading-relaxed text-indigo-700">
-        <p class="font-medium">单页用于维护「关于我们」「联系我们」这类固定内容，支持富文本编辑。</p>
+        <p class="font-medium">单页用于维护「关于我们」「隐私说明」这类固定内容，支持富文本编辑。</p>
         <p class="mt-1.5">
             别名为 <code class="rounded bg-white px-1.5 py-0.5 text-xs">about</code> 的单页会同时对应前台
             <code class="rounded bg-white px-1.5 py-0.5 text-xs">/about</code>；

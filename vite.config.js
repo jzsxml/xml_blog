@@ -36,6 +36,10 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // 默认监听 [::1]（IPv6 回环）时，页面里的资源地址会写成 http://[::1]:5173，
+        // 部分浏览器 / 代理环境访问不到，样式与脚本会加载失败，这里显式改用 IPv4 回环。
+        // 需要在局域网 / 手机上调试时，设置 VITE_DEV_HOST=0.0.0.0 启动即可。
+        host: process.env.VITE_DEV_HOST ?? '127.0.0.1',
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

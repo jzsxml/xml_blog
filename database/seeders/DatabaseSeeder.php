@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\Block;
 use App\Models\Bookmark;
 use App\Models\Category;
+use App\Models\HotItem;
+use App\Models\HotPlatform;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Resource;
@@ -157,15 +159,15 @@ class DatabaseSeeder extends Seeder
             [
                 'slug' => 'about',
                 'title' => '关于我们',
-                'description' => '了解这个博客的技术栈、包含的功能与演示账号。',
+                'description' => '了解这个博客的技术栈、包含的功能、联系方式与演示账号。',
                 'sort_order' => 1,
                 'show_in_nav' => true,
                 'content' => '<p>这是一个使用 Laravel 框架搭建的简单博客示例，包含前台展示与后台管理两部分。<br>本站所有正文内容都可以在后台维护，包括现在看到的这个页面。</p>'
                     .'<h2>包含哪些功能</h2>'
                     .'<ul>'
-                    .'<li>前台：文章列表、关键词搜索、分类筛选、文章详情与相关推荐、单页展示、在线工具；</li>'
-                    .'<li>后台：登录鉴权、数据概览、文章管理、分类管理、单页管理（富文本编辑）；</li>'
-                    .'<li>在线工具：<a href="/tools">共 11 个</a>，含 JSON 转换、二维码、代码压缩格式化、加密编码、汉字拼音、简繁转换、金额大写等。</li>'
+                    .'<li>前台：文章列表、关键词搜索、分类筛选、文章详情与相关推荐、单页展示、资源下载、收藏夹、热榜与在线工具；</li>'
+                    .'<li>后台：登录鉴权、数据概览、文章 / 分类 / 标签 / 单页 / 区块 / 资源 / 收藏夹 / 热榜管理与访客记录；</li>'
+                    .'<li>在线工具：<a href="/tools">共 14 个</a>，含 JSON 转换、二维码、代码压缩格式化、加密编码、汉字拼音、简繁转换、金额大写等。</li>'
                     .'</ul>'
                     .'<h2>技术栈</h2>'
                     .'<ul>'
@@ -173,21 +175,14 @@ class DatabaseSeeder extends Seeder
                     .'<li>前端：Blade + Tailwind CSS 4 + Vite</li>'
                     .'<li>服务端工具：overtrue/pinyin、overtrue/php-opencc</li>'
                     .'</ul>'
-                    .'<p>演示账号：<strong>admin@example.com</strong> / <strong>password</strong>，后台入口为 <code>/admin</code>。</p>',
-            ],
-            [
-                'slug' => 'contact',
-                'title' => '联系我们',
-                'description' => '内容建议、技术交流与商务合作的联系方式。',
-                'sort_order' => 2,
-                'show_in_nav' => true,
-                'content' => '<p>如果你对内容有任何建议，或者想交流技术，欢迎通过下面的方式联系。</p>'
+                    .'<h2>联系方式</h2>'
                     .'<ul>'
                     .'<li>邮箱：<strong>hello@example.com</strong></li>'
                     .'<li>GitHub：github.com/example</li>'
                     .'<li>留言：可在后台管理中查看读者反馈（示例站点暂未开启评论）</li>'
                     .'</ul>'
-                    .'<blockquote><p>这个页面同样可以在后台「单页管理」中随时修改，并支持勾选是否显示在导航中。</p></blockquote>',
+                    .'<p>对内容有任何建议，或者想交流技术，欢迎通过上面的任一方式联系。</p>'
+                    .'<p>演示账号：<strong>admin@example.com</strong> / <strong>password</strong>，后台入口为 <code>/admin</code>。</p>',
             ],
             [
                 'slug' => 'privacy',
@@ -201,7 +196,7 @@ class DatabaseSeeder extends Seeder
                     .'<li>汉字拼音、简繁转换与金额大写由本站服务端接口处理，输入内容仅用于本次转换，不做持久化存储；</li>'
                     .'<li>服务端接口限流 60 次/分钟，用于防止滥用。</li>'
                     .'</ul>'
-                    .'<p>如需删除与访问相关的记录，可通过「联系我们」页面告知。</p>',
+                    .'<p>如需删除与访问相关的记录，可通过「关于我们」页面告知。</p>',
             ],
         ];
 
@@ -218,6 +213,9 @@ class DatabaseSeeder extends Seeder
                 ],
             );
         }
+
+        // 「联系我们」的内容已合并进「关于我们」，这里清理历史数据，避免导航里残留入口
+        Page::where('slug', 'contact')->delete();
 
         $blocks = [
             [
@@ -276,6 +274,172 @@ class DatabaseSeeder extends Seeder
         $this->seedResources();
         $this->seedBookmarks();
         $this->seedVisits();
+        $this->seedHotPlatforms();
+    }
+
+    /**
+     * 热榜演示数据：平台 + 各平台榜单条目（均为模拟内容，可重复执行）。
+     *
+     * 真实数据由后续单独开发的采集程序写入，这里只用于把前后台结构跑通。
+     */
+    protected function seedHotPlatforms(): void
+    {
+        $platforms = [
+            [
+                'name' => '百度热榜',
+                'slug' => 'baidu',
+                'icon' => '百',
+                'color' => 'from-blue-500 to-indigo-500',
+                'source_url' => 'https://top.baidu.com/board?tab=realtime',
+                'description' => '实时热搜榜，覆盖社会、科技与生活话题。',
+                'search' => 'https://www.baidu.com/s?wd=%s',
+                'titles' => [
+                    '多地迎来今年首场降雪|气温骤降，出行注意保暖防滑',
+                    '国产大模型发布新版本 支持超长上下文',
+                    '秋季流感预防指南发布',
+                    '高铁新线路开通运营',
+                    '年轻人开始流行周末短途骑行|城市周边两小时车程内最受欢迎',
+                    '新版城市交通规划公开征求意见',
+                    '家用服务机器人出货量创新高',
+                    '北方多地开始暖气试运行',
+                    '国产动画电影票房突破十亿',
+                    '高校开设人工智能通识课程',
+                    '新能源汽车充电桩数量再创新高',
+                    '冬季用电高峰保供措施公布',
+                ],
+            ],
+            [
+                'name' => '知乎热榜',
+                'slug' => 'zhihu',
+                'icon' => '知',
+                'color' => 'from-sky-500 to-cyan-500',
+                'source_url' => 'https://www.zhihu.com/hot',
+                'description' => '以讨论与观点为主的热门问题。',
+                'search' => 'https://www.zhihu.com/search?q=%s',
+                'titles' => [
+                    '为什么越来越多年轻人选择租房结婚|关于生活成本的讨论',
+                    '程序员转行还来得及吗',
+                    '如何评价新一代国产操作系统',
+                    '长期熬夜对身体的真实影响有哪些',
+                    '为什么很多人开始用电子书代替纸质书',
+                    '怎样的健身计划更容易坚持下去',
+                    '远程办公三年后的真实感受',
+                    '如何给父母挑选合适的智能手机',
+                    '学一门乐器最好的年龄是几岁',
+                    '为什么地铁里很少有人说话',
+                    '怎样判断一份工作是否值得长期做',
+                    '独居生活如何安排一日三餐|一个人也要好好吃饭',
+                ],
+            ],
+            [
+                'name' => '抖音热榜',
+                'slug' => 'douyin',
+                'icon' => '抖',
+                'color' => 'from-fuchsia-500 to-pink-500',
+                'source_url' => 'https://www.douyin.com/hot',
+                'description' => '短视频平台的热门话题与挑战。',
+                'search' => 'https://www.douyin.com/search/%s',
+                'titles' => [
+                    '秋天的第一杯奶茶',
+                    '这只猫的睡姿太可爱了',
+                    '用手机拍出电影感的五个技巧|构图与运镜的入门思路',
+                    '路边摊的烟火气',
+                    '一分钟学会的家常菜',
+                    '露营看日出的正确打开方式',
+                    '爷爷的手写菜谱',
+                    '健身房新手常见误区',
+                    '城市夜景延时摄影',
+                    '宠物医院里的暖心瞬间',
+                    '手作陶瓷的全过程',
+                    '周末去山里捡秋',
+                ],
+            ],
+            [
+                'name' => 'B站热榜',
+                'slug' => 'bilibili',
+                'icon' => 'B',
+                'color' => 'from-rose-500 to-orange-500',
+                'source_url' => 'https://www.bilibili.com/v/popular/rank/all',
+                'description' => '综合热门视频排行，技术、生活与娱乐并重。',
+                'search' => 'https://search.bilibili.com/all?keyword=%s',
+                'titles' => [
+                    '用代码画一只会动的猫|前端动画入门案例',
+                    '从零实现一个迷你数据库',
+                    '三分钟看懂前端构建工具',
+                    '老式相机修复全过程',
+                    '一个人住的一周食谱',
+                    '拆解一台十年前的笔记本',
+                    '用开源硬件做个桌面时钟',
+                    '纪录片：城市里的夜班工作者',
+                    '手绘动画的制作流程',
+                    '编程语言的十年变迁',
+                    '我的桌面改造记录',
+                    '学吉他第一个月的练习曲',
+                ],
+            ],
+            [
+                'name' => '微博热搜',
+                'slug' => 'weibo',
+                'icon' => '微',
+                'color' => 'from-amber-500 to-orange-500',
+                'source_url' => 'https://s.weibo.com/top/summary',
+                'description' => '社会与娱乐话题的实时热搜。',
+                'search' => 'https://s.weibo.com/weibo?q=%s',
+                'titles' => [
+                    '新剧开播收视第一',
+                    '演唱会门票一分钟售空',
+                    '冬季穿搭指南',
+                    '电影续集宣布定档',
+                    '图书馆延长开放时间',
+                    '高校食堂推出深夜窗口',
+                    '马拉松赛事报名开启',
+                    '城市公园新增夜跑跑道',
+                    '音乐节阵容公布',
+                    '老字号推出联名新品',
+                    '宠物友好商场越来越多',
+                    '冬日限定甜品上市',
+                ],
+            ],
+        ];
+
+        $labels = ['热', '沸', '新', '荐'];
+
+        foreach ($platforms as $index => $data) {
+            $syncedAt = now()->subMinutes(random_int(2, 90));
+
+            $platform = HotPlatform::updateOrCreate(
+                ['slug' => $data['slug']],
+                [
+                    'name' => $data['name'],
+                    'icon' => $data['icon'],
+                    'color' => $data['color'],
+                    'source_url' => $data['source_url'],
+                    'description' => $data['description'],
+                    'is_enabled' => true,
+                    'sort_order' => $index + 1,
+                    'synced_at' => $syncedAt,
+                ],
+            );
+
+            // 演示数据重建，保证重复执行不会无限堆积
+            $platform->items()->delete();
+
+            foreach ($data['titles'] as $rank => $title) {
+                [$text, $summary] = array_pad(explode('|', $title, 2), 2, null);
+
+                HotItem::create([
+                    'platform_id' => $platform->id,
+                    'rank' => $rank + 1,
+                    'title' => $text,
+                    'url' => sprintf($data['search'], urlencode($text)),
+                    'hot_value' => number_format(random_int(1200, 8600) / 10, 1).' 万',
+                    'label' => $rank < 3 ? $labels[$rank % count($labels)] : (random_int(0, 3) === 0 ? '新' : null),
+                    'description' => $summary,
+                    'external_id' => $data['slug'].'-'.($rank + 1),
+                    'fetched_at' => $syncedAt,
+                ]);
+            }
+        }
     }
 
     /**

@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\BlockController as AdminBlockController;
 use App\Http\Controllers\Admin\BookmarkController as AdminBookmarkController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HotItemController as AdminHotItemController;
+use App\Http\Controllers\Admin\HotPlatformController as AdminHotPlatformController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\Admin\VisitController as AdminVisitController;
 use App\Http\Controllers\Blog\BookmarkController;
 use App\Http\Controllers\Blog\CategoryController;
+use App\Http\Controllers\Blog\HotController;
 use App\Http\Controllers\Blog\PageController;
 use App\Http\Controllers\Blog\PostController;
 use App\Http\Controllers\Blog\ResourceController;
@@ -42,6 +45,10 @@ Route::get('/download/{resource:slug}', [ResourceController::class, 'download'])
 // 收藏夹：链接由后台「收藏夹管理」维护，可按标签筛选
 Route::get('/bookmarks', [BookmarkController::class, 'index'])->name('bookmarks.index');
 Route::get('/bookmarks/{bookmark}/go', [BookmarkController::class, 'go'])->name('bookmarks.go');
+
+// 热榜：平台与条目由后台维护（当前为演示数据，采集功能计划单独开发）
+Route::get('/hot', [HotController::class, 'index'])->name('hot.index');
+Route::get('/hot/{hotPlatform:slug}', [HotController::class, 'show'])->name('hot.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -95,5 +102,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // 访客记录：由 RecordVisit 中间件写入，后台只读并支持清空
         Route::get('visits', [AdminVisitController::class, 'index'])->name('visits.index');
         Route::delete('visits', [AdminVisitController::class, 'destroy'])->name('visits.clear');
+
+        // 热榜：平台与条目手动维护（采集功能后续接入）
+        Route::resource('hot-platforms', AdminHotPlatformController::class)->except('show');
+        Route::resource('hot-items', AdminHotItemController::class)->except('show');
     });
 });

@@ -126,6 +126,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 资源下载 | `/resources` | 搜索、按类型筛选（PDF / 压缩包 / 安装程序 / 办公文档 / 文本 / 媒体 / 网盘资源）、按标签筛选、分页 |
 | 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数，展示标签并可点击筛选 |
 | 收藏夹 | `/bookmarks` | 常用网站、文档与工具链接的卡片墙，支持搜索与按标签筛选，点击记录访问次数后跳转外部站点 |
+| 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，每个平台预览前 8 条，点进平台查看完整榜单（当前为演示数据，采集功能计划单独开发） |
 | 在线工具 | `/tools` | 14 个工具，见下表 |
 
 ### 后台（`/admin`，需登录）
@@ -141,6 +142,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 资源管理 | 本地文件上传（单文件上限 8 MB，禁止上传 php / sh / py 等脚本后缀）或网盘链接（百度、阿里云、夸克、天翼、迅雷、蓝奏等），可为资源打标签（前台据此筛选），含下载计数与后台预览下载 |
 | 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
 | 访客记录 | 自动记录前台页面访问（IP、国家 / 省 / 市、运营商、访问页面、来源域名、设备与浏览器、是否爬虫），支持关键词 / 国家 / 时间范围 / 只看真人筛选，并可一键清空 |
+| 热榜管理 | 维护热榜平台（名称、标识、图标 / 配色、来源地址、启用、排序、同步时间）与榜单条目（排名、标题、链接、热度值、热度标签、摘要），条目可按平台筛选与搜索；数据表已为自动采集预留来源地址、同步时间、平台条目 ID、抓取时间字段 |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
@@ -196,15 +198,15 @@ curl -X POST http://127.0.0.1:8000/api/tools/pinyin \
 ```
 app/
 ├── Http/Controllers/
-│   ├── Admin/       后台：文章、分类、标签、单页、区块、资源、收藏夹、访客记录、登录、仪表盘
-│   ├── Blog/        前台：文章、分类、标签、单页、资源、收藏夹
+│   ├── Admin/       后台：文章、分类、标签、单页、区块、资源、收藏夹、热榜、访客记录、登录、仪表盘
+│   ├── Blog/        前台：文章、分类、标签、单页、资源、收藏夹、热榜
 │   └── Api/Tools/   在线工具接口
 ├── Http/Middleware/ RecordVisit：前台访客记录（去重、排除后台与接口）
-├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、Visit、User
+├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、HotPlatform、HotItem、Visit、User
 ├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、验证码、解析防护
 └── Support/         Bilibili / ShortVideo 解析实现（短视频解析源自开源项目 jiuhunwl/short_videos，MIT）
 config/              bilibili.php、short_video.php 为工具相关配置
-database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客共 14 个迁移
+database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客、热榜共 15 个迁移
 database/seeders/    演示数据（含生成的示例资源文件）
 resources/js/tools/  各在线工具的前端脚本
 resources/views/     Blade 模板（layouts / blog / admin / tools）
@@ -251,6 +253,9 @@ PHP 未启用 SQLite 扩展。执行 `php --ini` 查看实际加载的 `php.ini`
 
 **访客记录里看不到某次访问 / 想关掉记录**
 访客记录由 `App\Http\Middleware\RecordVisit` 中间件写入（注册在 `bootstrap/app.php` 的 web 组）：只记录返回 HTML 的 GET 请求，`admin` / `api` / `download` / `up` 等路径跳过，同一 IP 访问同一路径在 `DEDUPE_SECONDS`（默认 600 秒）内只记一次，因此连续刷新不会产生重复数据。若不需要该功能，从 web 组移除该中间件即可；`php artisan db:seed` 在表为空时会写入一批演示访客，可随时在后台「访客记录」页清空。
+
+**页面没有样式，HTML 里的资源地址是 `http://[::1]:5173`**
+说明 Vite 开发服务器正在运行（`public/hot` 标记文件存在），此时页面引用的是 dev server 的资源。不想用热更新时，删掉 `public/hot` 并刷新，页面即改用 `public/build` 的构建产物（需要先执行过 `npm run build`）；想继续用热更新，保持 `npm run dev` 运行即可。本项目已在 `vite.config.js` 中把 `server.host` 固定为 `127.0.0.1`，避免生成浏览器访问不到的 `[::1]` 地址（需要局域网 / 手机调试时用 `VITE_DEV_HOST=0.0.0.0` 启动）。
 
 **文章封面图不显示**
 本地磁盘上的封面通过 `public/storage` 软链接访问，执行 `php artisan storage:link`；Windows 上若提示失败，请以管理员身份运行终端或开启「开发者模式」。
