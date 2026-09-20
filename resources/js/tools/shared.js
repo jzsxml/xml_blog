@@ -186,6 +186,43 @@ export function initToolkit() {
 }
 
 /**
+ * 调用服务端接口（JSON），失败时抛出带可读信息的错误。
+ */
+export async function postJson(url, payload) {
+    let response;
+
+    try {
+        response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify(payload),
+        });
+    } catch {
+        throw new Error('网络请求失败，请检查连接后重试。');
+    }
+
+    let data = null;
+
+    try {
+        data = await response.json();
+    } catch {
+        data = null;
+    }
+
+    if (! response.ok) {
+        const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+
+        throw new Error(firstError || data?.message || `请求失败（HTTP ${response.status}）`);
+    }
+
+    return data;
+}
+
+/**
  * 标签页切换：容器 [data-tabs]，按钮 data-tab="名称"，面板 data-panel="名称"。
  */
 export function initTabs() {

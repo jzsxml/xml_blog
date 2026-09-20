@@ -16,6 +16,11 @@ export default defineConfig({
                 'resources/js/tools/crypto.js',
                 'resources/js/tools/text.js',
                 'resources/js/tools/generate.js',
+                'resources/js/tools/pinyin.js',
+                'resources/js/tools/chinese.js',
+                'resources/js/tools/rmb.js',
+                'resources/js/tools/case.js',
+                'resources/js/tools/markup.js',
             ],
             refresh: true,
             fonts: [

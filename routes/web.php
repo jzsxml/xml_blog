@@ -33,6 +33,11 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('crypto', 'tools.crypto')->name('crypto');
     Route::view('text', 'tools.text')->name('text');
     Route::view('generate', 'tools.generate')->name('generate');
+    Route::view('pinyin', 'tools.pinyin')->name('pinyin');
+    Route::view('chinese', 'tools.chinese')->name('chinese');
+    Route::view('rmb', 'tools.rmb')->name('rmb');
+    Route::view('case', 'tools.case')->name('case');
+    Route::view('markup', 'tools.markup')->name('markup');
 });
 
 /*
