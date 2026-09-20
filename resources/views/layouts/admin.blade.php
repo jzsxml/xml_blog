@@ -35,6 +35,10 @@
                class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.pages.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
                 单页管理
             </a>
+            <a href="{{ route('admin.resources.index') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.resources.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                资源管理
+            </a>
             <a href="{{ route('admin.blocks.index') }}"
                class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.blocks.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
                 区块管理

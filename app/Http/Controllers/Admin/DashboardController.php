@@ -7,6 +7,7 @@ use App\Models\Block;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Resource;
 use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
@@ -24,6 +25,8 @@ class DashboardController extends Controller
             'pages' => Page::count(),
             'blocks' => Block::count(),
             'blocksEnabled' => Block::query()->enabled()->count(),
+            'resources' => Resource::count(),
+            'downloads' => (int) Resource::sum('downloads'),
             'views' => (int) Post::sum('views'),
         ];
 

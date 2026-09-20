@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Blog;
+
+use App\Http\Controllers\Controller;
+use App\Models\Resource;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class ResourceController extends Controller
+{
+    /**
+     * 资源下载列表：搜索 + 类型筛选 + 分页。
+     */
+    public function index(Request $request): View
+    {
+        $search = trim((string) $request->query('q', ''));
+        $type = $request->query('type');
+        $type = is_string($type) && array_key_exists($type, Resource::TYPE_GROUPS) ? $type : null;
+
+        $resources = Resource::query()
+            ->published()
+            ->search($search)
+            ->when($type, fn ($query) => $query->ofType($type))
+            ->ordered()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('blog.resources', [
+            'resources' => $resources,
+            'search' => $search,
+            'activeType' => $type,
+            'typeCounts' => Resource::typeCounts(),
+            'totalDownloads' => (int) Resource::query()->published()->sum('downloads'),
+            'netdiskCount' => Resource::query()->published()->where('source_type', 'netdisk')->count(),
+        ]);
+    }
+
+    /**
+     * 资源详情内页：介绍资源信息与获取方式。
+     */
+    public function show(Resource $resource): View
+    {
+        abort_unless($resource->isPublished(), 404);
+
+        $related = Resource::query()
+            ->published()
+            ->whereKeyNot($resource->getKey())
+            ->when($resource->isNetdisk(), fn ($query) => $query->where('source_type', 'netdisk'))
+            ->ordered()
+            ->take(4)
+            ->get();
+
+        return view('blog.resource-detail', [
+            'resource' => $resource,
+            'related' => $related,
+        ]);
+    }
+
+    /**
+     * 下载本地文件（附件下发并计数）。
+     */
+    public function download(Resource $resource): StreamedResponse|RedirectResponse
+    {
+        abort_unless($resource->isPublished(), 404);
+
+        if ($resource->isNetdisk()) {
+            return redirect()->route('resources.show', $resource);
+        }
+
+        $disk = Storage::disk('local');
+
+        abort_unless($resource->hasLocalFile() && $disk->exists($resource->file_path), 404, '文件不存在或已被清理。');
+
+        $resource->increment('downloads');
+
+        return $disk->download($resource->file_path, $resource->original_name ?? basename($resource->file_path));
+    }
+
+    /**
+     * 跳转网盘地址，并记录一次获取点击。
+     */
+    public function go(Resource $resource): RedirectResponse
+    {
+        abort_unless($resource->isPublished(), 404);
+        abort_unless($resource->isNetdisk() && filled($resource->netdisk_url), 404, '该资源没有有效的网盘地址。');
+
+        $resource->increment('downloads');
+
+        return redirect()->away($resource->netdisk_url);
+    }
+}

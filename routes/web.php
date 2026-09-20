@@ -6,10 +6,12 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
+use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\Blog\CategoryController;
 use App\Http\Controllers\Blog\PageController;
 use App\Http\Controllers\Blog\PostController;
+use App\Http\Controllers\Blog\ResourceController;
 use App\Http\Controllers\Blog\TagController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +29,12 @@ Route::get('/tags/{tag:slug}', [TagController::class, 'show'])->name('tags.show'
 // 单页：内容由后台「单页管理」维护
 Route::get('/p/{page:slug}', [PageController::class, 'show'])->name('pages.show');
 Route::get('/about', [PageController::class, 'about'])->name('about');
+
+// 资源下载：本地文件由后台「资源管理」上传，大文件可直接填写网盘地址
+Route::get('/resources', [ResourceController::class, 'index'])->name('resources.index');
+Route::get('/resources/{resource:slug}', [ResourceController::class, 'show'])->name('resources.show');
+Route::get('/resources/{resource:slug}/go', [ResourceController::class, 'go'])->name('resources.go');
+Route::get('/download/{resource:slug}', [ResourceController::class, 'download'])->name('resources.download');
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +56,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('case', 'tools.case')->name('case');
     Route::view('markup', 'tools.markup')->name('markup');
     Route::view('ip', 'tools.ip')->name('ip');
+    Route::view('video', 'tools.video')->name('video');
 });
 
 /*
@@ -69,5 +78,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('pages', AdminPageController::class)->except('show');
         Route::resource('blocks', AdminBlockController::class)->except('show');
         Route::resource('tags', AdminTagController::class)->except('show');
+
+        Route::get('resources/{resource}/download', [AdminResourceController::class, 'download'])->name('resources.download');
+        Route::resource('resources', AdminResourceController::class)->except('show');
     });
 });

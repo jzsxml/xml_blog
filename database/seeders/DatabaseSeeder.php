@@ -6,8 +6,10 @@ use App\Models\Block;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Resource;
 use App\Models\Tag;
 use App\Models\User;
+use ZipArchive;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -268,5 +270,216 @@ class DatabaseSeeder extends Seeder
                 ],
             );
         }
+
+        $this->seedResources();
+    }
+
+    /**
+     * 生成演示资源文件（TXT / JSON / ZIP / PDF）并写入记录。
+     */
+    protected function seedResources(): void
+    {
+        $directory = storage_path('app/private/resources');
+
+        if (! is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $readme = "Laravel 博客演示站点 · 使用说明\n\n"
+            ."1. 后台入口：/admin，演示账号 admin@example.com / password\n"
+            ."2. 内容管理：文章、多级分类、标签、单页、区块（广告位）\n"
+            ."3. 在线工具：/tools，含 JSON、二维码、代码压缩、加密编码、拼音、简繁、金额、IP 查询共 12 个工具\n"
+            ."4. 资源下载：/resources，即本文件所在页面\n";
+
+        $config = json_encode([
+            'app' => ['name' => 'Laravel Blog Demo', 'url' => 'http://localhost:8000'],
+            'database' => ['connection' => 'sqlite', 'database' => 'database/database.sqlite'],
+            'tools' => ['max_length' => 3000, 'throttle' => '60/min'],
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
+
+        file_put_contents($directory.'/demo-readme.txt', $readme);
+        file_put_contents($directory.'/demo-config.json', $config);
+
+        $zipPath = $directory.'/demo-package.zip';
+        $zip = new ZipArchive;
+
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+            $zip->addFromString('readme.txt', $readme);
+            $zip->addFromString('config.json', $config);
+            $zip->close();
+        }
+
+        $pdfPath = $directory.'/demo-guide.pdf';
+        file_put_contents($pdfPath, $this->buildDemoPdf());
+
+        $resources = [
+            [
+                'slug' => 'demo-readme',
+                'title' => '站点使用说明（TXT）',
+                'description' => '演示站的功能清单与后台入口说明，纯文本格式，便于快速了解项目结构。',
+                'content' => '<p>这份说明记录了演示站的功能分布，方便第一次接触项目的同学快速上手。</p>'
+                    .'<ul><li>前台：文章列表、分类与标签、单页、在线工具、资源下载；</li>'
+                    .'<li>后台：文章、分类、标签、单页、区块、资源六类内容管理；</li>'
+                    .'<li>账号：admin@example.com / password。</li></ul>',
+                'file' => $directory.'/demo-readme.txt',
+                'sort_order' => 1,
+            ],
+            [
+                'slug' => 'demo-config',
+                'title' => '示例配置（JSON）',
+                'description' => '包含应用、数据库与在线工具接口的示例配置片段，可直接参考修改。',
+                'content' => '<p>示例配置展示了应用、数据库与在线工具接口三部分的常见字段，可对照自己的 <code>.env</code> 进行调整。</p>',
+                'file' => $directory.'/demo-config.json',
+                'sort_order' => 2,
+            ],
+            [
+                'slug' => 'demo-package',
+                'title' => '示例资源包（ZIP）',
+                'description' => '把说明与配置打包在一起的示例压缩包，用于演示压缩包类型的资源。',
+                'content' => '<p>压缩包内包含说明文档与配置示例，用于演示「压缩包」类型资源的展示效果。</p>'
+                    .'<blockquote><p>本站直链资源存放在非公开目录，下载时会以附件形式下发。</p></blockquote>',
+                'file' => $zipPath,
+                'sort_order' => 3,
+            ],
+            [
+                'slug' => 'demo-guide',
+                'title' => '部署指南（PDF）',
+                'description' => '从安装依赖到启动服务的部署步骤说明，演示 PDF 类型资源。',
+                'content' => '<p>部署指南覆盖了从依赖安装到启动服务的完整流程：</p>'
+                    .'<ol><li>安装依赖：<code>composer install</code> 与 <code>npm install</code>；</li>'
+                    .'<li>初始化：复制环境文件、生成密钥、执行迁移与填充；</li>'
+                    .'<li>构建前端资源：<code>npm run build</code>；</li>'
+                    .'<li>启动服务：<code>php artisan serve</code>。</li></ol>',
+                'file' => $pdfPath,
+                'sort_order' => 4,
+            ],
+            [
+                'slug' => 'demo-netdisk-baidu',
+                'title' => '演示大文件包（百度网盘）',
+                'description' => '大文件示例：不占用服务器空间与上传时间，直接填写网盘分享地址。',
+                'content' => '<p>这是一条<strong>网盘来源</strong>的演示资源，用于说明大文件的处理方式。</p>'
+                    .'<ul><li>素材类、软件安装包等动辄数 GB 的文件，不适合在后台直接上传；</li>'
+                    .'<li>在「资源管理」中把来源切换为「网盘链接」，填写分享地址与提取码即可；</li>'
+                    .'<li>前台详情页会展示网盘名称、提取码与注意事项，并统计获取次数。</li></ul>'
+                    .'<p>下面的信息均为演示数据，点击后会跳转到示例地址。</p>',
+                'source_type' => 'netdisk',
+                'netdisk_provider' => 'baidu',
+                'netdisk_url' => 'https://pan.baidu.com/s/1demoBlogResource',
+                'netdisk_code' => 'blog',
+                'netdisk_tip' => '压缩包解压密码：blog2026',
+                'size_label' => '2.4 GB',
+                'sort_order' => 5,
+            ],
+            [
+                'slug' => 'demo-netdisk-quark',
+                'title' => '演示安装程序（夸克网盘）',
+                'description' => '免提取码的网盘资源示例，演示不同网盘在列表与详情页的展示效果。',
+                'content' => '<p>不同网盘的分享规则不同，有的需要提取码，有的不需要。</p>'
+                    .'<p>未填写提取码时，详情页会显示「无需提取码」，并在跳转前记录一次获取次数。</p>',
+                'source_type' => 'netdisk',
+                'netdisk_provider' => 'quark',
+                'netdisk_url' => 'https://pan.quark.cn/s/demo-installer',
+                'size_label' => '860 MB',
+                'sort_order' => 6,
+            ],
+        ];
+
+        foreach ($resources as $item) {
+            $sourceType = $item['source_type'] ?? 'file';
+
+            $attributes = [
+                'title' => $item['title'],
+                'description' => $item['description'],
+                'content' => $item['content'] ?? null,
+                'source_type' => $sourceType,
+                'status' => 'published',
+                'sort_order' => $item['sort_order'],
+            ];
+
+            if ($sourceType === 'netdisk') {
+                $attributes += [
+                    'netdisk_provider' => $item['netdisk_provider'],
+                    'netdisk_url' => $item['netdisk_url'],
+                    'netdisk_code' => $item['netdisk_code'] ?? null,
+                    'netdisk_tip' => $item['netdisk_tip'] ?? null,
+                    'size_label' => $item['size_label'] ?? null,
+                    'file_path' => null,
+                    'original_name' => null,
+                    'file_size' => 0,
+                    'mime_type' => null,
+                    'extension' => null,
+                ];
+            } else {
+                $attributes += [
+                    'file_path' => 'resources/'.basename($item['file']),
+                    'original_name' => basename($item['file']),
+                    'file_size' => (int) filesize($item['file']),
+                    'mime_type' => mime_content_type($item['file']) ?: 'application/octet-stream',
+                    'extension' => strtolower(pathinfo($item['file'], PATHINFO_EXTENSION)),
+                    'size_label' => null,
+                    'netdisk_provider' => null,
+                    'netdisk_url' => null,
+                    'netdisk_code' => null,
+                    'netdisk_tip' => null,
+                ];
+            }
+
+            Resource::updateOrCreate(['slug' => $item['slug']], $attributes);
+        }
+    }
+
+    /**
+     * 生成一个最小但结构合法的 PDF（含 xref 表），用于演示 PDF 资源下载。
+     */
+    protected function buildDemoPdf(): string
+    {
+        $lines = [
+            'Laravel Blog Demo - Deployment Guide',
+            '',
+            '1. composer install',
+            '2. cp .env.example .env && php artisan key:generate',
+            '3. php artisan migrate --seed',
+            '4. npm install && npm run build',
+            '5. php artisan serve',
+        ];
+
+        $stream = "BT /F1 14 Tf 60 780 Td 22 TL\n";
+
+        foreach ($lines as $line) {
+            $stream .= '('.$this->escapePdfText($line).") Tj T*\n";
+        }
+
+        $stream .= 'ET';
+
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+            '<< /Length '.strlen($stream)." >>\nstream\n{$stream}\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+
+        foreach ($objects as $index => $body) {
+            $offsets[$index + 1] = strlen($pdf);
+            $pdf .= ($index + 1)." 0 obj\n{$body}\nendobj\n";
+        }
+
+        $xrefOffset = strlen($pdf);
+        $size = count($objects) + 1;
+        $pdf .= "xref\n0 {$size}\n0000000000 65535 f \n";
+
+        foreach ($offsets as $offset) {
+            $pdf .= str_pad((string) $offset, 10, '0', STR_PAD_LEFT)." 00000 n \n";
+        }
+
+        return $pdf."trailer\n<< /Size {$size} /Root 1 0 R >>\nstartxref\n{$xrefOffset}\n%%EOF\n";
+    }
+
+    protected function escapePdfText(string $text): string
+    {
+        return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
     }
 }

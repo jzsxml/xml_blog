@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/js/tools/crypto.js',
                 'resources/js/tools/text.js',
                 'resources/js/tools/generate.js',
+                'resources/js/tools/video.js',
                 'resources/js/tools/pinyin.js',
                 'resources/js/tools/chinese.js',
                 'resources/js/tools/rmb.js',

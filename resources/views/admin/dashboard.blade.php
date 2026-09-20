@@ -5,15 +5,16 @@
 @section('subheading', '博客内容概览')
 
 @section('content')
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @php
             $cards = [
                 ['label' => '文章总数', 'value' => $stats['total'], 'hint' => "已发布 {$stats['published']} · 草稿 {$stats['draft']}", 'color' => 'from-indigo-500 to-violet-500'],
                 ['label' => '已发布', 'value' => $stats['published'], 'hint' => '对外可见的文章', 'color' => 'from-emerald-500 to-teal-500'],
-                ['label' => '分类数量', 'value' => $stats['categories'], 'hint' => '用于组织内容', 'color' => 'from-sky-500 to-cyan-500'],
+                ['label' => '累计阅读', 'value' => $stats['views'], 'hint' => '全部文章浏览量', 'color' => 'from-amber-500 to-orange-500'],
+                ['label' => '资源下载', 'value' => $stats['resources'], 'hint' => "累计下载 {$stats['downloads']} 次", 'color' => 'from-sky-500 to-blue-500'],
+                ['label' => '分类数量', 'value' => $stats['categories'], 'hint' => '支持多级分类', 'color' => 'from-cyan-500 to-sky-500'],
                 ['label' => '单页数量', 'value' => $stats['pages'], 'hint' => '关于、联系等固定页', 'color' => 'from-rose-500 to-pink-500'],
                 ['label' => '区块数量', 'value' => $stats['blocks'], 'hint' => "启用 {$stats['blocksEnabled']} 个", 'color' => 'from-fuchsia-500 to-purple-500'],
-                ['label' => '累计阅读', 'value' => $stats['views'], 'hint' => '全部文章浏览量', 'color' => 'from-amber-500 to-orange-500'],
             ];
         @endphp
 
