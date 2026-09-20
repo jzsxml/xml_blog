@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Resource;
+use App\Models\Visit;
 use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
@@ -28,6 +29,8 @@ class DashboardController extends Controller
             'resources' => Resource::count(),
             'downloads' => (int) Resource::sum('downloads'),
             'views' => (int) Post::sum('views'),
+            'visitsToday' => Visit::query()->where('visited_at', '>=', today())->count(),
+            'visitsTotal' => Visit::query()->count(),
         ];
 
         return view('admin.dashboard', [

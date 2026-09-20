@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
+use App\Http\Controllers\Admin\VisitController as AdminVisitController;
 use App\Http\Controllers\Blog\BookmarkController;
 use App\Http\Controllers\Blog\CategoryController;
 use App\Http\Controllers\Blog\PageController;
@@ -90,5 +91,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('resources', AdminResourceController::class)->except('show');
 
         Route::resource('bookmarks', AdminBookmarkController::class)->except('show');
+
+        // 访客记录：由 RecordVisit 中间件写入，后台只读并支持清空
+        Route::get('visits', [AdminVisitController::class, 'index'])->name('visits.index');
+        Route::delete('visits', [AdminVisitController::class, 'destroy'])->name('visits.clear');
     });
 });

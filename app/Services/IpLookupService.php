@@ -88,6 +88,41 @@ class IpLookupService
     }
 
     /**
+     * 归属地简表（访客记录等高频场景）：只取国家 / 省 / 市 / 运营商与地址类型，
+     * 不做格式换算与网段计算；私网、回环等地址直接返回地址类型，不查离线库。
+     *
+     * @return array{country: string|null, province: string|null, city: string|null, isp: string|null, scope: string, is_public: bool}
+     */
+    public function locate(string $ip): array
+    {
+        $raw = trim($ip);
+
+        if ($raw === '' || filter_var($raw, FILTER_VALIDATE_IP) === false) {
+            return [
+                'country' => null,
+                'province' => null,
+                'city' => null,
+                'isp' => null,
+                'scope' => '未知地址',
+                'is_public' => false,
+            ];
+        }
+
+        $isV6 = (bool) filter_var($raw, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6);
+        $scope = $this->scopeOf($raw, $isV6);
+        $location = (! $isV6 && $scope['is_public']) ? $this->lookupLocation($raw) : null;
+
+        return [
+            'country' => $location['country'] ?? null,
+            'province' => $location['province'] ?? null,
+            'city' => $location['city'] ?? null,
+            'isp' => $location['isp'] ?? null,
+            'scope' => $scope['label'],
+            'is_public' => $scope['is_public'],
+        ];
+    }
+
+    /**
      * 归属地查询（仅 IPv4）。
      *
      * @return array<string, string|null>|null

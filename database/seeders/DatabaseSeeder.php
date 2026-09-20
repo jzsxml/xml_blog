@@ -10,6 +10,7 @@ use App\Models\Post;
 use App\Models\Resource;
 use App\Models\Tag;
 use App\Models\User;
+use App\Models\Visit;
 use ZipArchive;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -274,6 +275,54 @@ class DatabaseSeeder extends Seeder
 
         $this->seedResources();
         $this->seedBookmarks();
+        $this->seedVisits();
+    }
+
+    /**
+     * 生成演示访客记录：仅当表中还没有数据时写入，避免与真实访问记录混在一起。
+     */
+    protected function seedVisits(): void
+    {
+        if (Visit::query()->exists()) {
+            return;
+        }
+
+        $sources = [
+            ['ip' => '114.114.114.114', 'country' => '中国', 'province' => '江苏省', 'city' => '南京市', 'isp' => '电信'],
+            ['ip' => '223.5.5.5', 'country' => '中国', 'province' => '浙江省', 'city' => '杭州市', 'isp' => '阿里云'],
+            ['ip' => '119.29.29.29', 'country' => '中国', 'province' => '广东省', 'city' => '深圳市', 'isp' => '腾讯'],
+            ['ip' => '8.8.8.8', 'country' => '美国', 'province' => null, 'city' => null, 'isp' => 'Google LLC'],
+            ['ip' => '203.0.113.10', 'country' => '日本', 'province' => '东京都', 'city' => '东京', 'isp' => 'NTT'],
+            ['ip' => '127.0.0.1', 'country' => null, 'province' => null, 'city' => null, 'isp' => null, 'scope' => '回环地址'],
+        ];
+
+        $paths = ['/', '/tools', '/resources', '/bookmarks', '/posts/laravel-blog-data-model', '/categories/tech', '/p/about'];
+
+        $agents = [
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0',
+            'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        ];
+
+        for ($index = 0; $index < 60; $index++) {
+            $source = $sources[array_rand($sources)];
+            $agent = $agents[array_rand($agents)];
+
+            Visit::create([
+                'ip' => $source['ip'],
+                'scope' => $source['scope'] ?? '公网地址',
+                'country' => $source['country'],
+                'province' => $source['province'],
+                'city' => $source['city'],
+                'isp' => $source['isp'],
+                'path' => $paths[array_rand($paths)],
+                'referer' => random_int(0, 2) === 0 ? 'https://www.google.com/' : null,
+                'user_agent' => $agent,
+                'is_bot' => Visit::isBotAgent($agent),
+                'visited_at' => now()->subMinutes(random_int(5, 60 * 24 * 6)),
+            ]);
+        }
     }
 
     /**

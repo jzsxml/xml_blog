@@ -10,6 +10,7 @@
             $cards = [
                 ['label' => '文章总数', 'value' => $stats['total'], 'hint' => "已发布 {$stats['published']} · 草稿 {$stats['draft']}", 'color' => 'from-indigo-500 to-violet-500'],
                 ['label' => '已发布', 'value' => $stats['published'], 'hint' => '对外可见的文章', 'color' => 'from-emerald-500 to-teal-500'],
+                ['label' => '今日访客', 'value' => $stats['visitsToday'], 'hint' => "累计访问 {$stats['visitsTotal']} 次", 'color' => 'from-lime-500 to-emerald-500'],
                 ['label' => '累计阅读', 'value' => $stats['views'], 'hint' => '全部文章浏览量', 'color' => 'from-amber-500 to-orange-500'],
                 ['label' => '资源下载', 'value' => $stats['resources'], 'hint' => "累计下载 {$stats['downloads']} 次", 'color' => 'from-sky-500 to-blue-500'],
                 ['label' => '分类数量', 'value' => $stats['categories'], 'hint' => '支持多级分类', 'color' => 'from-cyan-500 to-sky-500'],

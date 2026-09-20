@@ -140,6 +140,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 区块管理 | 广告代码 / 统计脚本 / 公告等片段，8 个插槽位置（全站顶部、页脚、首页底部、文章顶部 / 底部 / 侧栏、单页底部、工具页顶部），支持 html 与纯文本两种类型、启用停用、排序 |
 | 资源管理 | 本地文件上传（单文件上限 8 MB，禁止上传 php / sh / py 等脚本后缀）或网盘链接（百度、阿里云、夸克、天翼、迅雷、蓝奏等），可为资源打标签（前台据此筛选），含下载计数与后台预览下载 |
 | 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
+| 访客记录 | 自动记录前台页面访问（IP、国家 / 省 / 市、运营商、访问页面、来源域名、设备与浏览器、是否爬虫），支持关键词 / 国家 / 时间范围 / 只看真人筛选，并可一键清空 |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
@@ -195,14 +196,15 @@ curl -X POST http://127.0.0.1:8000/api/tools/pinyin \
 ```
 app/
 ├── Http/Controllers/
-│   ├── Admin/       后台：文章、分类、标签、单页、区块、资源、收藏夹、登录、仪表盘
+│   ├── Admin/       后台：文章、分类、标签、单页、区块、资源、收藏夹、访客记录、登录、仪表盘
 │   ├── Blog/        前台：文章、分类、标签、单页、资源、收藏夹
 │   └── Api/Tools/   在线工具接口
-├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、User
+├── Http/Middleware/ RecordVisit：前台访客记录（去重、排除后台与接口）
+├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、Visit、User
 ├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、验证码、解析防护
 └── Support/         Bilibili / ShortVideo 解析实现（短视频解析源自开源项目 jiuhunwl/short_videos，MIT）
 config/              bilibili.php、short_video.php 为工具相关配置
-database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹共 13 个迁移
+database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客共 14 个迁移
 database/seeders/    演示数据（含生成的示例资源文件）
 resources/js/tools/  各在线工具的前端脚本
 resources/views/     Blade 模板（layouts / blog / admin / tools）
@@ -246,6 +248,9 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 
 **迁移时报错 `could not find driver`**
 PHP 未启用 SQLite 扩展。执行 `php --ini` 查看实际加载的 `php.ini`，把其中 `;extension=pdo_sqlite` 与 `;extension=sqlite3` 行首的分号去掉后重试，可用 `php -m | findstr sqlite` 验证（phpstudy 等多版本环境需对当前 CLI 使用的那个版本逐一开启）。
+
+**访客记录里看不到某次访问 / 想关掉记录**
+访客记录由 `App\Http\Middleware\RecordVisit` 中间件写入（注册在 `bootstrap/app.php` 的 web 组）：只记录返回 HTML 的 GET 请求，`admin` / `api` / `download` / `up` 等路径跳过，同一 IP 访问同一路径在 `DEDUPE_SECONDS`（默认 600 秒）内只记一次，因此连续刷新不会产生重复数据。若不需要该功能，从 web 组移除该中间件即可；`php artisan db:seed` 在表为空时会写入一批演示访客，可随时在后台「访客记录」页清空。
 
 **文章封面图不显示**
 本地磁盘上的封面通过 `public/storage` 软链接访问，执行 `php artisan storage:link`；Windows 上若提示失败，请以管理员身份运行终端或开启「开发者模式」。
