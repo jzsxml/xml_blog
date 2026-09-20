@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PostController extends Controller
@@ -21,7 +23,7 @@ class PostController extends Controller
         $status = $request->query('status');
 
         $posts = Post::query()
-            ->with('category')
+            ->with(['category', 'tags'])
             ->search($search)
             ->when(in_array($status, ['draft', 'published'], true), fn ($query) => $query->where('status', $status))
             ->latest('updated_at')
@@ -42,7 +44,8 @@ class PostController extends Controller
     {
         return view('admin.posts.form', [
             'post' => new Post(['status' => 'draft']),
-            'categories' => Category::orderBy('name')->get(),
+            'categories' => Category::tree(),
+            'tagNames' => Tag::nameList(),
         ]);
     }
 
@@ -53,8 +56,10 @@ class PostController extends Controller
     {
         $data = $this->validatedData($request);
         $data['user_id'] = $request->user()->id;
+        $data['cover_image'] = $this->resolveCover($request);
 
         $post = Post::create($data);
+        $post->tags()->sync(Tag::resolveIds($request->input('tags')));
 
         return redirect()
             ->route('admin.posts.index')
@@ -67,8 +72,9 @@ class PostController extends Controller
     public function edit(Post $post): View
     {
         return view('admin.posts.form', [
-            'post' => $post,
-            'categories' => Category::orderBy('name')->get(),
+            'post' => $post->load('tags'),
+            'categories' => Category::tree(),
+            'tagNames' => Tag::nameList(),
         ]);
     }
 
@@ -77,7 +83,11 @@ class PostController extends Controller
      */
     public function update(Request $request, Post $post): RedirectResponse
     {
-        $post->update($this->validatedData($request, $post));
+        $data = $this->validatedData($request, $post);
+        $data['cover_image'] = $this->resolveCover($request, $post);
+
+        $post->update($data);
+        $post->tags()->sync(Tag::resolveIds($request->input('tags')));
 
         return redirect()
             ->route('admin.posts.index')
@@ -90,11 +100,47 @@ class PostController extends Controller
     public function destroy(Post $post): RedirectResponse
     {
         $title = $post->title;
+
+        $this->deleteCoverFile($post->cover_image);
         $post->delete();
 
         return redirect()
             ->route('admin.posts.index')
             ->with('success', "文章《{$title}》已删除。");
+    }
+
+    /**
+     * 处理封面图上传：上传新图会替换旧图，勾选移除则清空。
+     */
+    protected function resolveCover(Request $request, ?Post $post = null): ?string
+    {
+        $current = $post?->cover_image;
+
+        if ($request->hasFile('cover_image')) {
+            $this->deleteCoverFile($current);
+
+            return $request->file('cover_image')->store('covers', 'public');
+        }
+
+        if ($request->boolean('remove_cover')) {
+            $this->deleteCoverFile($current);
+
+            return null;
+        }
+
+        return $current;
+    }
+
+    /**
+     * 删除本地上传的封面文件（外部链接不受影响）。
+     */
+    protected function deleteCoverFile(?string $path): void
+    {
+        if (blank($path) || Str::startsWith($path, ['http://', 'https://', '//', '/'])) {
+            return;
+        }
+
+        Storage::disk('public')->delete($path);
     }
 
     /**
@@ -118,7 +164,9 @@ class PostController extends Controller
                     }
                 },
             ],
-            'cover_image' => ['nullable', 'url', 'max:255'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096'],
+            'remove_cover' => ['nullable', 'boolean'],
+            'tags' => ['nullable', 'string', 'max:500'],
             'status' => ['required', 'in:draft,published'],
             'published_at' => ['nullable', 'date'],
         ], [], [
@@ -128,9 +176,12 @@ class PostController extends Controller
             'excerpt' => '摘要',
             'content' => '正文',
             'cover_image' => '封面图',
+            'tags' => '标签',
             'status' => '状态',
             'published_at' => '发布时间',
         ]);
+
+        unset($data['tags'], $data['remove_cover']);
 
         $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $post?->id);
 

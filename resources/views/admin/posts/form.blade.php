@@ -10,6 +10,7 @@
 
 @section('content')
     <form action="{{ $isEdit ? route('admin.posts.update', $post) : route('admin.posts.store') }}" method="POST"
+          enctype="multipart/form-data"
           class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         @csrf
         @if ($isEdit)
@@ -77,19 +78,51 @@
                     <select id="category_id" name="category_id"
                             class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
                         <option value="">未分类</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" @selected((int) old('category_id', $post->category_id) === $category->id)>
-                                {{ $category->name }}
+                        @foreach ($categories as $node)
+                            <option value="{{ $node['category']->id }}" @selected((int) old('category_id', $post->category_id) === $node['category']->id)>
+                                {{ str_repeat('　', $node['depth']) }}{{ $node['depth'] > 0 ? '└ ' : '' }}{{ $node['category']->name }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div>
-                    <label for="cover_image" class="mb-1.5 block text-sm font-medium text-slate-600">封面图地址</label>
-                    <input id="cover_image" type="url" name="cover_image" value="{{ old('cover_image', $post->cover_image) }}"
-                           placeholder="https://example.com/cover.jpg"
+                    <label for="tags" class="mb-1.5 block text-sm font-medium text-slate-600">标签</label>
+                    <input id="tags" type="text" name="tags" list="tag-options"
+                           value="{{ old('tags', $isEdit ? $post->tags->pluck('name')->implode(', ') : '') }}"
+                           placeholder="多个标签用逗号分隔"
                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+                    <datalist id="tag-options">
+                        @foreach ($tagNames as $tagName)
+                            <option value="{{ $tagName }}"></option>
+                        @endforeach
+                    </datalist>
+                    <p class="mt-1 text-xs text-slate-400">输入不存在的名称会自动创建标签。</p>
+                </div>
+
+                <div>
+                    <label for="cover_image" class="mb-1.5 block text-sm font-medium text-slate-600">封面图</label>
+
+                    <div class="grid h-32 place-items-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                        <img data-cover-preview src="{{ $post->coverUrl() }}" alt="封面预览"
+                             class="h-full w-full object-cover {{ $post->coverUrl() ? '' : 'hidden' }}">
+                        <p data-cover-placeholder class="text-xs text-slate-400 {{ $post->coverUrl() ? 'hidden' : '' }}">未选择图片</p>
+                    </div>
+
+                    <input id="cover_image" type="file" name="cover_image" accept="image/*" data-cover-input
+                           class="mt-2 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:text-white">
+
+                    <p data-cover-filename class="mt-1 hidden text-xs text-slate-400"></p>
+
+                    @if ($post->coverUrl())
+                        <label class="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                            <input type="checkbox" name="remove_cover" value="1" data-cover-remove
+                                   class="h-3.5 w-3.5 rounded border-slate-300 text-rose-500 focus:ring-rose-400">
+                            移除当前封面图
+                        </label>
+                    @endif
+
+                    <p class="mt-1 text-xs text-slate-400">支持 JPG / PNG / GIF / WebP，建议 2MB 以内。</p>
                 </div>
             </div>
 

@@ -5,23 +5,25 @@
 @section('subheading', '博客内容概览')
 
 @section('content')
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         @php
             $cards = [
                 ['label' => '文章总数', 'value' => $stats['total'], 'hint' => "已发布 {$stats['published']} · 草稿 {$stats['draft']}", 'color' => 'from-indigo-500 to-violet-500'],
                 ['label' => '已发布', 'value' => $stats['published'], 'hint' => '对外可见的文章', 'color' => 'from-emerald-500 to-teal-500'],
                 ['label' => '分类数量', 'value' => $stats['categories'], 'hint' => '用于组织内容', 'color' => 'from-sky-500 to-cyan-500'],
+                ['label' => '单页数量', 'value' => $stats['pages'], 'hint' => '关于、联系等固定页', 'color' => 'from-rose-500 to-pink-500'],
+                ['label' => '区块数量', 'value' => $stats['blocks'], 'hint' => "启用 {$stats['blocksEnabled']} 个", 'color' => 'from-fuchsia-500 to-purple-500'],
                 ['label' => '累计阅读', 'value' => $stats['views'], 'hint' => '全部文章浏览量', 'color' => 'from-amber-500 to-orange-500'],
             ];
         @endphp
 
         @foreach ($cards as $card)
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-sm font-medium text-slate-500">{{ $card['label'] }}</span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-gradient-to-br {{ $card['color'] }}"></span>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-slate-500 sm:text-sm">{{ $card['label'] }}</span>
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br {{ $card['color'] }}"></span>
                 </div>
-                <p class="mt-3 text-3xl font-bold text-slate-900">{{ $card['value'] }}</p>
+                <p class="mt-2.5 text-2xl font-bold text-slate-900">{{ $card['value'] }}</p>
                 <p class="mt-1 text-xs text-slate-400">{{ $card['hint'] }}</p>
             </div>
         @endforeach

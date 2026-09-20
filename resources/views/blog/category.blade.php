@@ -1,20 +1,48 @@
 @extends('layouts.site')
 
 @section('title', $category->name)
+@section('description', $category->description ?: $category->name . ' 分类下的全部文章。')
 
 @section('content')
-    <nav class="mb-4 flex items-center gap-2 text-sm text-slate-400">
+    <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
         <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
+        @foreach ($ancestors as $ancestor)
+            <span>/</span>
+            <a href="{{ route('categories.show', $ancestor) }}" class="hover:text-indigo-600">{{ $ancestor->name }}</a>
+        @endforeach
         <span>/</span>
-        <span>分类</span>
+        <span class="text-slate-500">{{ $category->name }}</span>
     </nav>
 
     <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6">
         <h1 class="text-2xl font-bold text-slate-900">{{ $category->name }}</h1>
+
         @if ($category->description)
             <p class="mt-2 text-sm text-slate-500">{{ $category->description }}</p>
         @endif
-        <p class="mt-3 text-sm text-slate-400">共 {{ $posts->total() }} 篇文章</p>
+
+        <p class="mt-3 text-sm text-slate-400">
+            共 {{ $posts->total() }} 篇文章
+            @if ($category->parent)
+                · 上级分类
+                <a href="{{ route('categories.show', $category->parent) }}" class="font-medium text-indigo-600 hover:underline">{{ $category->parent->name }}</a>
+            @endif
+        </p>
+
+        @if ($children->isNotEmpty())
+            <div class="mt-5 border-t border-slate-100 pt-4">
+                <p class="tool-label mb-0">子分类</p>
+                <div class="mt-2.5 flex flex-wrap gap-2">
+                    @foreach ($children as $child)
+                        <a href="{{ route('categories.show', $child) }}" class="tool-chip">
+                            {{ $child->name }}
+                            <span class="text-xs text-slate-400">{{ $child->posts_count }}</span>
+                        </a>
+                    @endforeach
+                </div>
+                <p class="tool-hint">下方列表已包含全部子分类下的文章。</p>
+            </div>
+        @endif
     </header>
 
     @if ($posts->isEmpty())

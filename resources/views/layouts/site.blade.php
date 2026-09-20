@@ -16,6 +16,13 @@
             {{ config('app.name') }}
         </a>
 
+        @php
+            // 当前单页别名，用于导航高亮（/about 指向别名为 about 的单页）
+            $currentPageSlug = request()->routeIs('pages.show')
+                ? request()->route('page')?->slug
+                : (request()->routeIs('about') ? 'about' : null);
+        @endphp
+
         <nav class="flex items-center gap-0.5 text-[13px] font-medium sm:gap-1 sm:text-sm">
             <a href="{{ route('home') }}"
                class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('home', 'posts.*', 'categories.*') ? 'text-indigo-600' : 'text-slate-600' }}">
@@ -25,10 +32,14 @@
                class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('tools.*') ? 'text-indigo-600' : 'text-slate-600' }}">
                 在线工具
             </a>
-            <a href="{{ route('about') }}"
-               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('about') ? 'text-indigo-600' : 'text-slate-600' }}">
-                关于
-            </a>
+
+            {{-- 导航中的单页由后台「单页管理」维护 --}}
+            @foreach ($navPages ?? [] as $navPage)
+                <a href="{{ route('pages.show', $navPage) }}"
+                   class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ $currentPageSlug === $navPage->slug ? 'text-indigo-600' : 'text-slate-600' }}">
+                    {{ $navPage->title }}
+                </a>
+            @endforeach
         </nav>
 
         <a href="{{ route('admin.dashboard') }}"
@@ -39,10 +50,19 @@
 </header>
 
 <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+    {{-- 区块插槽：内容由后台「区块管理」维护（广告代码、公告等） --}}
+    <x-blocks position="site_top" class="mb-8 space-y-4" />
+
+    @if (request()->routeIs('tools.*'))
+        <x-blocks position="tools_top" class="mb-8 space-y-4" />
+    @endif
+
     @yield('content')
 </main>
 
 <footer class="border-t border-slate-200 bg-white">
+    <x-blocks position="site_footer" class="mx-auto w-full max-w-6xl space-y-4 px-4 pt-6" />
+
     <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row">
         <p>&copy; {{ date('Y') }} {{ config('app.name') }} · 由 Laravel 驱动</p>
         <p>用心记录每一段值得留下的想法</p>

@@ -8,19 +8,17 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
 {
     /**
-     * 分类列表。
+     * 分类列表（按层级展示）。
      */
     public function index(): View
     {
         return view('admin.categories.index', [
-            'categories' => Category::query()
-                ->withCount('posts')
-                ->orderBy('name')
-                ->get(),
+            'nodes' => Category::tree(),
         ]);
     }
 
@@ -31,6 +29,7 @@ class CategoryController extends Controller
     {
         return view('admin.categories.form', [
             'category' => new Category(),
+            'nodes' => Category::tree(),
         ]);
     }
 
@@ -51,8 +50,14 @@ class CategoryController extends Controller
      */
     public function edit(Category $category): View
     {
+        $excluded = $category->descendantIds();
+
         return view('admin.categories.form', [
             'category' => $category,
+            // 不能把分类挂到自己或自己的子分类下，避免形成环
+            'nodes' => Category::tree()
+                ->reject(fn (array $node) => in_array($node['category']->id, $excluded, true))
+                ->values(),
         ]);
     }
 
@@ -69,16 +74,23 @@ class CategoryController extends Controller
     }
 
     /**
-     * 删除分类，其下文章会变为未分类。
+     * 删除分类：其下文章变为未分类，子分类变为顶级分类。
      */
     public function destroy(Category $category): RedirectResponse
     {
         $name = $category->name;
+        $children = $category->children()->count();
         $category->delete();
+
+        $message = "分类「{$name}」已删除，原文章变为未分类。";
+
+        if ($children > 0) {
+            $message .= "{$children} 个子分类已变为顶级分类。";
+        }
 
         return redirect()
             ->route('admin.categories.index')
-            ->with('success', "分类「{$name}」已删除，原文章已变为未分类。");
+            ->with('success', $message);
     }
 
     /**
@@ -91,13 +103,24 @@ class CategoryController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255'],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:500'],
         ], [], [
             'name' => '名称',
             'slug' => '链接别名',
+            'parent_id' => '上级分类',
             'description' => '描述',
         ]);
 
+        $parentId = $data['parent_id'] ?? null;
+
+        if (! Category::isValidParent($parentId, $category?->id)) {
+            throw ValidationException::withMessages([
+                'parent_id' => '上级分类不能是自己或自己的子分类。',
+            ]);
+        }
+
+        $data['parent_id'] = $parentId;
         $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: $data['name'], $category?->id);
 
         return $data;

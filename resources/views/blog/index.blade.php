@@ -28,11 +28,11 @@
            class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition {{ $activeCategory ? 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' : 'border-indigo-600 bg-indigo-600 text-white' }}">
             全部
         </a>
-        @foreach ($categories as $category)
-            <a href="{{ route('home', array_filter(['category' => $category->id, 'q' => $search])) }}"
-               class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition {{ $activeCategory === $category->id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' }}">
-                {{ $category->name }}
-                <span class="ml-1 text-xs opacity-70">{{ $category->posts_count }}</span>
+        @foreach ($categories as $node)
+            <a href="{{ route('home', array_filter(['category' => $node['category']->id, 'q' => $search])) }}"
+               class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition {{ $activeCategory === $node['category']->id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' }}">
+                {{ $node['category']->name }}
+                <span class="ml-1 text-xs opacity-70">{{ $node['posts_total'] }}</span>
             </a>
         @endforeach
     </div>
@@ -64,4 +64,6 @@
             {{ $posts->links() }}
         </div>
     @endif
+
+    <x-blocks position="home_bottom" class="mt-12 space-y-4" />
 @endsection

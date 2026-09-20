@@ -53,6 +53,13 @@
                                     {{ $post->title }}
                                 </a>
                                 <p class="mt-1 text-xs text-slate-400">/{{ $post->slug }}</p>
+                                @if ($post->tags->isNotEmpty())
+                                    <p class="mt-1.5 flex flex-wrap gap-1">
+                                        @foreach ($post->tags as $tag)
+                                            <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-600">{{ $tag->name }}</span>
+                                        @endforeach
+                                    </p>
+                                @endif
                             </td>
                             <td class="px-5 py-4 text-slate-500">{{ $post->category?->name ?? '未分类' }}</td>
                             <td class="px-5 py-4">

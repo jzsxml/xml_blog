@@ -9,6 +9,7 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/js/admin.js',
                 'resources/js/editor.js',
                 'resources/js/tools/json.js',
                 'resources/js/tools/qrcode.js',

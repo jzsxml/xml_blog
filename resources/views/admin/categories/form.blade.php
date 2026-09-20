@@ -25,7 +25,21 @@
         <div>
             <label for="slug" class="mb-1.5 block text-sm font-medium text-slate-600">链接别名（slug）</label>
             <input id="slug" type="text" name="slug" value="{{ old('slug', $category->slug) }}" placeholder="留空则根据名称自动生成"
-                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-indigo-100">
+        </div>
+
+        <div>
+            <label for="parent_id" class="mb-1.5 block text-sm font-medium text-slate-600">上级分类</label>
+            <select id="parent_id" name="parent_id"
+                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-indigo-100">
+                <option value="">顶级分类</option>
+                @foreach ($nodes as $node)
+                    <option value="{{ $node['category']->id }}" @selected((int) old('parent_id', $category->parent_id) === $node['category']->id)>
+                        {{ str_repeat('　', $node['depth']) }}{{ $node['depth'] > 0 ? '└ ' : '' }}{{ $node['category']->name }}
+                    </option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-xs text-slate-400">下拉中不会出现自己与自己的子分类，避免层级成环。</p>
         </div>
 
         <div>

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Block;
 use App\Models\Category;
+use App\Models\Page;
 use App\Models\Post;
 use Illuminate\Contracts\View\View;
 
@@ -19,6 +21,9 @@ class DashboardController extends Controller
             'published' => Post::where('status', 'published')->count(),
             'draft' => Post::where('status', 'draft')->count(),
             'categories' => Category::count(),
+            'pages' => Page::count(),
+            'blocks' => Block::count(),
+            'blocksEnabled' => Block::query()->enabled()->count(),
             'views' => (int) Post::sum('views'),
         ];
 

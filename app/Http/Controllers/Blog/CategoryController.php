@@ -10,23 +10,25 @@ use Illuminate\Contracts\View\View;
 class CategoryController extends Controller
 {
     /**
-     * 分类下的文章列表。
+     * 分类下的文章列表（含子分类），并展示子分类入口。
      */
     public function show(Category $category): View
     {
-        $posts = $category->posts()
+        $posts = Post::query()
             ->published()
-            ->with(['category', 'author'])
+            ->with(['category', 'tags'])
+            ->inCategories($category->descendantIds())
             ->latest('published_at')
             ->paginate(6);
 
         return view('blog.category', [
             'category' => $category,
-            'posts' => $posts,
-            'categories' => Category::query()
+            'ancestors' => $category->ancestors(),
+            'children' => $category->children()
                 ->withCount(['posts' => fn ($query) => $query->published()])
-                ->orderBy('name')
                 ->get(),
+            'posts' => $posts,
+            'categories' => Category::tree(),
         ]);
     }
 }

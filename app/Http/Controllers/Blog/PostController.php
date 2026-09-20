@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Blog;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -17,19 +18,25 @@ class PostController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
         $categoryId = $request->integer('category') ?: null;
+        $categoryIds = null;
+
+        if ($categoryId !== null) {
+            // 选中父分类时，同时展示其子分类下的文章
+            $categoryIds = Category::find($categoryId)?->descendantIds() ?? [];
+        }
 
         $posts = Post::query()
             ->published()
-            ->with(['category', 'author'])
+            ->with(['category', 'tags'])
             ->search($search)
-            ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
+            ->when($categoryIds !== null, fn ($query) => $query->inCategories($categoryIds))
             ->latest('published_at')
             ->paginate(6)
             ->withQueryString();
 
         return view('blog.index', [
             'posts' => $posts,
-            'categories' => $this->categories(),
+            'categories' => Category::rootsWithCounts(),
             'activeCategory' => $categoryId,
             'search' => $search,
         ]);
@@ -42,7 +49,7 @@ class PostController extends Controller
     {
         $post = Post::query()
             ->published()
-            ->with(['category', 'author'])
+            ->with(['category', 'author', 'tags'])
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -50,6 +57,7 @@ class PostController extends Controller
 
         $related = Post::query()
             ->published()
+            ->with('category')
             ->whereKeyNot($post->getKey())
             ->when($post->category_id, fn ($query) => $query->where('category_id', $post->category_id))
             ->latest('published_at')
@@ -59,18 +67,8 @@ class PostController extends Controller
         return view('blog.show', [
             'post' => $post,
             'related' => $related,
-            'categories' => $this->categories(),
+            'categories' => Category::tree(),
+            'tags' => Tag::cloud(20),
         ]);
-    }
-
-    /**
-     * 带已发布文章数量的分类集合。
-     */
-    protected function categories()
-    {
-        return Category::query()
-            ->withCount(['posts' => fn ($query) => $query->published()])
-            ->orderBy('name')
-            ->get();
     }
 }

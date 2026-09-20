@@ -2,14 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RendersContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Post extends Model
 {
     use HasFactory;
+    use RendersContent;
 
     protected $fillable = [
         'user_id',
@@ -54,6 +59,50 @@ class Post extends Model
     }
 
     /**
+     * 文章标签。
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * 封面图地址：兼容上传的文件路径与外部链接。
+     */
+    public function coverUrl(): ?string
+    {
+        if (blank($this->cover_image)) {
+            return null;
+        }
+
+        if (Str::startsWith($this->cover_image, ['http://', 'https://', '//', '/'])) {
+            return $this->cover_image;
+        }
+
+        return Storage::disk('public')->url($this->cover_image);
+    }
+
+    /**
+     * 仅查询指定分类（可包含子分类）下的文章。
+     *
+     * @param  array<int, int>  $categoryIds
+     */
+    public function scopeInCategories(Builder $query, array $categoryIds): Builder
+    {
+        return $query->whereIn('category_id', $categoryIds);
+    }
+
+    /**
+     * 仅查询带有指定标签的文章。
+     */
+    public function scopeWithTag(Builder $query, Tag|int $tag): Builder
+    {
+        $id = $tag instanceof Tag ? $tag->getKey() : $tag;
+
+        return $query->whereHas('tags', fn (Builder $query) => $query->whereKey($id));
+    }
+
+    /**
      * 仅查询已发布且发布时间已到的文章。
      */
     public function scopePublished(Builder $query): Builder
@@ -83,19 +132,5 @@ class Post extends Model
     public function isPublished(): bool
     {
         return $this->status === 'published' && $this->published_at !== null;
-    }
-
-    /**
-     * 输出可直接渲染的正文：富文本按 HTML 输出，纯文本保留换行。
-     */
-    public function renderedContent(): string
-    {
-        $content = (string) $this->content;
-
-        if (preg_match('/<(p|br|div|h[1-6]|ul|ol|li|blockquote|pre|strong|em|a|img|figure|hr)\b/i', $content)) {
-            return $content;
-        }
-
-        return nl2br(e($content));
     }
 }

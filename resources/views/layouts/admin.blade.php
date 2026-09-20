@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', '仪表盘') · 后台管理</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/editor.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin.js', 'resources/js/editor.js'])
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-700 antialiased">
 <div class="lg:flex">
@@ -26,6 +26,18 @@
             <a href="{{ route('admin.categories.index') }}"
                class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.categories.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
                 分类管理
+            </a>
+            <a href="{{ route('admin.tags.index') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.tags.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                标签管理
+            </a>
+            <a href="{{ route('admin.pages.index') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.pages.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                单页管理
+            </a>
+            <a href="{{ route('admin.blocks.index') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.blocks.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                区块管理
             </a>
             <a href="{{ route('home') }}" target="_blank"
                class="block rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white">
