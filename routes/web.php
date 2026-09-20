@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PostController as AdminPostController;
+use App\Http\Controllers\Blog\CategoryController;
+use App\Http\Controllers\Blog\PostController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| 前台路由
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', [PostController::class, 'index'])->name('home');
+Route::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
+Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
+Route::view('/about', 'blog.about')->name('about');
+
+/*
+|--------------------------------------------------------------------------
+| 在线工具路由
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('tools')->name('tools.')->group(function () {
+    Route::view('/', 'tools.index')->name('index');
+    Route::view('json', 'tools.json')->name('json');
+    Route::view('qrcode', 'tools.qrcode')->name('qrcode');
+    Route::view('code', 'tools.code')->name('code');
+    Route::view('crypto', 'tools.crypto')->name('crypto');
+    Route::view('text', 'tools.text')->name('text');
+    Route::view('generate', 'tools.generate')->name('generate');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 后台路由
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [AuthController::class, 'login'])->name('login.attempt');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/', DashboardController::class)->name('dashboard');
+        Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+        Route::resource('posts', AdminPostController::class)->except('show');
+        Route::resource('categories', AdminCategoryController::class)->except('show');
+    });
+});

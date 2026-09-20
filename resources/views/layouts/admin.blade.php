@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', '仪表盘') · 后台管理</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/editor.js'])
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-700 antialiased">
+<div class="lg:flex">
+    <aside class="lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 bg-slate-900 text-slate-300">
+        <div class="flex items-center gap-2.5 px-5 py-5 text-white">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-sm font-bold">博</span>
+            <span class="font-semibold">{{ config('app.name') }}</span>
+        </div>
+
+        <nav class="space-y-1 px-3 py-2 text-sm">
+            <a href="{{ route('admin.dashboard') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.dashboard') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                仪表盘
+            </a>
+            <a href="{{ route('admin.posts.index') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.posts.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                文章管理
+            </a>
+            <a href="{{ route('admin.categories.index') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.categories.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                分类管理
+            </a>
+            <a href="{{ route('home') }}" target="_blank"
+               class="block rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white">
+                查看前台 ↗
+            </a>
+        </nav>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur">
+            <div>
+                <h1 class="text-lg font-semibold text-slate-900">@yield('heading', '仪表盘')</h1>
+                <p class="text-xs text-slate-400">@yield('subheading', '管理你的博客内容')</p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="hidden text-sm text-slate-500 sm:inline">{{ auth()->user()?->name }}</span>
+                <form action="{{ route('admin.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                            class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-rose-300 hover:text-rose-600">
+                        退出登录
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="flex-1 px-5 py-6">
+            @if (session('success'))
+                <div class="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                    <span class="font-semibold">成功</span>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                    <p class="font-semibold">请检查以下问题：</p>
+                    <ul class="mt-1 list-disc pl-5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Post;
+use Illuminate\Contracts\View\View;
+
+class DashboardController extends Controller
+{
+    /**
+     * 后台仪表盘。
+     */
+    public function __invoke(): View
+    {
+        $stats = [
+            'total' => Post::count(),
+            'published' => Post::where('status', 'published')->count(),
+            'draft' => Post::where('status', 'draft')->count(),
+            'categories' => Category::count(),
+            'views' => (int) Post::sum('views'),
+        ];
+
+        return view('admin.dashboard', [
+            'stats' => $stats,
+            'latestPosts' => Post::with('category')->latest('updated_at')->take(5)->get(),
+            'topPosts' => Post::with('category')->orderByDesc('views')->take(5)->get(),
+        ]);
+    }
+}

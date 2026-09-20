@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 · 后台管理</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="grid min-h-screen place-items-center bg-slate-900 px-4 antialiased">
+    <div class="w-full max-w-sm">
+        <div class="mb-6 text-center text-white">
+            <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-lg font-bold">博</span>
+            <h1 class="text-xl font-semibold">{{ config('app.name') }} 后台</h1>
+            <p class="mt-1 text-sm text-slate-400">请使用管理员账号登录</p>
+        </div>
+
+        <form action="{{ route('admin.login.attempt') }}" method="POST"
+              class="space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+            @csrf
+
+            @if (session('success'))
+                <p class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{{ session('success') }}</p>
+            @endif
+
+            @if ($errors->any())
+                <p class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</p>
+            @endif
+
+            <div>
+                <label for="email" class="mb-1.5 block text-sm font-medium text-slate-600">邮箱</label>
+                <input id="email" type="email" name="email" value="{{ old('email', 'admin@example.com') }}" required autofocus
+                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+            </div>
+
+            <div>
+                <label for="password" class="mb-1.5 block text-sm font-medium text-slate-600">密码</label>
+                <input id="password" type="password" name="password" required
+                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+            </div>
+
+            <label class="flex items-center gap-2 text-sm text-slate-500">
+                <input type="checkbox" name="remember" value="1"
+                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                记住我
+            </label>
+
+            <button type="submit"
+                    class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700">
+                登录
+            </button>
+
+            <p class="text-center text-xs text-slate-400">演示账号：admin@example.com / password</p>
+        </form>
+
+        <p class="mt-6 text-center text-sm">
+            <a href="{{ route('home') }}" class="text-slate-400 transition hover:text-white">← 返回博客首页</a>
+        </p>
+    </div>
+</body>
+</html>
