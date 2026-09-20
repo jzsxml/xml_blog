@@ -39,6 +39,7 @@
         <div data-tool
              data-endpoint="{{ route('api.tools.short-video') }}"
              data-captcha-endpoint="{{ route('api.tools.video.captcha') }}"
+             data-records-endpoint="{{ route('api.tools.records') }}"
              class="space-y-5">
             {{-- 输入 --}}
             <section class="tool-card">
@@ -133,10 +134,11 @@
             {{-- 最近解析 --}}
             <section id="sv-history-card" class="tool-card hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label class="tool-label mb-0">最近解析</label>
-                    <button type="button" id="sv-history-clear" class="tool-chip">清空记录</button>
+                    <label class="tool-label mb-0">最近解析 · 记录保存在服务端</label>
+                    <button type="button" id="sv-history-clear" class="tool-chip">清空我的记录</button>
                 </div>
                 <div id="sv-history" class="mt-3 flex flex-wrap gap-2"></div>
+                <p class="tool-hint">点击历史项可直接载入当时的解析结果；平台直链存在时效，失效后重新解析即可。</p>
             </section>
 
             {{-- 空态 --}}

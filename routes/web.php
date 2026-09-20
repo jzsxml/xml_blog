@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
+use App\Http\Controllers\Admin\ToolRecordController as AdminToolRecordController;
 use App\Http\Controllers\Admin\VisitController as AdminVisitController;
 use App\Http\Controllers\Blog\BookmarkController;
 use App\Http\Controllers\Blog\CategoryController;
@@ -102,6 +103,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // 访客记录：由 RecordVisit 中间件写入，后台只读并支持清空
         Route::get('visits', [AdminVisitController::class, 'index'])->name('visits.index');
         Route::delete('visits', [AdminVisitController::class, 'destroy'])->name('visits.clear');
+
+        // 工具记录：IP 查询 / B 站解析 / 短视频去水印的使用记录（含返回结果）
+        Route::delete('tool-records', [AdminToolRecordController::class, 'clear'])->name('tool-records.clear');
+        Route::get('tool-records', [AdminToolRecordController::class, 'index'])->name('tool-records.index');
+        Route::delete('tool-records/{toolRecord}', [AdminToolRecordController::class, 'destroy'])->name('tool-records.destroy');
 
         // 热榜：平台与条目手动维护（采集功能后续接入）
         Route::resource('hot-platforms', AdminHotPlatformController::class)->except('show');

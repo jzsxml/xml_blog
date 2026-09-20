@@ -13,6 +13,26 @@
         </p>
     </header>
 
+    {{-- 工具搜索 + 最近使用（记录保存在浏览器本地） --}}
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+        <input type="search" data-tool-search placeholder="搜索工具：名称、用途、标签…"
+               class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:max-w-md">
+        <span data-tool-search-count class="text-sm text-slate-400"></span>
+        <button type="button" data-tool-search-clear class="hidden text-sm text-slate-400 transition hover:text-slate-600">清空关键词</button>
+    </div>
+
+    <section data-recent-tools class="mb-8 hidden rounded-2xl border border-slate-200 bg-white p-5">
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="text-sm font-semibold text-slate-800">最近使用</h2>
+            <button type="button" data-recent-clear class="text-xs text-slate-400 transition hover:text-rose-500">清空记录</button>
+        </div>
+        <ul data-recent-list class="mt-3 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3"></ul>
+    </section>
+
+    <div data-tool-search-empty class="mb-8 hidden rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <p class="text-slate-500">没有找到匹配的工具，换个关键词试试。</p>
+    </div>
+
     @php
         $groups = [
             '开发工具' => [
@@ -137,7 +157,7 @@
     @endphp
 
     @foreach ($groups as $groupName => $tools)
-        <section class="mb-8">
+        <section class="mb-8" data-tool-section>
             <div class="mb-4 flex items-center gap-3">
                 <h2 class="text-lg font-semibold text-slate-900">{{ $groupName }}</h2>
                 <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-500">{{ count($tools) }} 个工具</span>
@@ -146,6 +166,11 @@
             <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($tools as $tool)
                     <a href="{{ route($tool['route']) }}"
+                       data-tool-item
+                       data-tool-link
+                       data-tool-route="{{ $tool['route'] }}"
+                       data-tool-name="{{ $tool['name'] }}"
+                       data-tool-keywords="{{ $tool['name'] }} {{ $tool['desc'] }} {{ implode(' ', $tool['tags']) }}"
                        class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br {{ $tool['color'] }} text-sm font-bold text-white">
                             {{ $tool['icon'] }}
@@ -178,4 +203,8 @@
             <li class="rounded-xl bg-slate-50 px-4 py-3">如需扩展新工具，在 <code class="rounded bg-white px-1.5 py-0.5 text-xs">resources/js/tools</code> 下新增入口即可。</li>
         </ul>
     </div>
+
+    @push('vite')
+        @vite('resources/js/tools/index.js')
+    @endpush
 @endsection

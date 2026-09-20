@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Tools;
 
 use App\Http\Controllers\Controller;
+use App\Models\ToolRecord;
 use App\Services\BilibiliVideoService;
 use App\Services\VideoParseGuard;
 use Illuminate\Http\JsonResponse;
@@ -86,12 +87,25 @@ class VideoController extends Controller
             throw ValidationException::withMessages(['url' => $exception->getMessage()]);
         } catch (RuntimeException $exception) {
             // 地址本身合法，问题出在 B 站侧（视频失效、限区、需要权限等）
+            ToolRecord::log('video', $ip, $data['url'], null, null, $exception->getMessage(), $request->user()?->id);
+
             return response()->json([
                 'message' => $exception->getMessage(),
                 'url' => $data['url'],
                 'quota' => $guard->quota($ip),
             ], 422);
         }
+
+        // 记录本次解析（含完整返回结果），供前台「最近解析」回放与后台查看
+        ToolRecord::log(
+            'video',
+            $ip,
+            $data['url'],
+            $result,
+            $result['title'] ?? null,
+            null,
+            $request->user()?->id,
+        );
 
         return response()->json([
             ...$result,

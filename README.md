@@ -127,7 +127,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数，展示标签并可点击筛选 |
 | 收藏夹 | `/bookmarks` | 常用网站、文档与工具链接的卡片墙，支持搜索与按标签筛选，点击记录访问次数后跳转外部站点 |
 | 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，每个平台预览前 8 条，点进平台查看完整榜单（当前为演示数据，采集功能计划单独开发） |
-| 在线工具 | `/tools` | 14 个工具，见下表 |
+| 在线工具 | `/tools` | 14 个工具，支持关键词搜索（可分享 `?q=` 链接）与「最近使用」记录（保存在浏览器本地，最多 8 条，可清空），见下表 |
 
 ### 后台（`/admin`，需登录）
 
@@ -143,6 +143,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
 | 访客记录 | 自动记录前台页面访问（IP、国家 / 省 / 市、运营商、访问页面、来源域名、设备与浏览器、是否爬虫），支持关键词 / 国家 / 时间范围 / 只看真人筛选，并可一键清空 |
 | 热榜管理 | 维护热榜平台（名称、标识、图标 / 配色、来源地址、启用、排序、同步时间）与榜单条目（排名、标题、链接、热度值、热度标签、摘要），条目可按平台筛选与搜索；数据表已为自动采集预留来源地址、同步时间、平台条目 ID、抓取时间字段 |
+| 工具记录 | IP 查询 / B 站解析 / 短视频去水印的每次调用记录（输入内容、发起 IP、状态、完整返回结果 JSON），支持按工具 / 状态 / 关键词筛选、展开查看返回结果、删除单条或一键清空 |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
@@ -167,6 +168,8 @@ php artisan optimize        # 缓存配置与路由，可选
 
 新增工具的做法：在 `resources/js/tools/` 添加入口脚本，注册到 `vite.config.js` 的 `input`，再新增对应的 Blade 页面与路由（`routes/web.php` 的 `tools` 分组）。
 
+> IP 地址查询、B 站视频解析、短视频去水印的每次调用都会写入「工具记录」（含完整返回结果，每个 IP 每工具保留最近 20 条）：前台对应页面提供「最近查询 / 最近解析」，点击即可回放当时的结果，无需重新请求平台；后台可在「工具记录」中查看与清理。
+
 ### 开放接口（`/api/tools/*`）
 
 统一使用 `POST` + JSON，普通接口限流 60 次 / 分钟。
@@ -181,6 +184,8 @@ php artisan optimize        # 缓存配置与路由，可选
 | POST | `/api/tools/video` | `url`、`quality`、`format`、`captcha_challenge`、`captcha_code` | B 站视频解析 |
 | POST | `/api/tools/short-video` | `url`、`platform`、`captcha_challenge`、`captcha_code` | 短视频去水印解析 |
 | GET | `/api/tools/short-video/stream` | 签名参数 | 视频预览代理（透传 Range，供浏览器拖动进度条） |
+| GET | `/api/tools/records` | `tool`（`ip` / `video` / `short-video`）、`limit` | 工具使用记录：只返回请求方 IP 自己的记录，含完整返回结果，供「最近查询 / 最近解析」回放 |
+| DELETE | `/api/tools/records` | `tool` | 清空请求方 IP 在该工具下的记录 |
 
 示例：
 
@@ -202,11 +207,11 @@ app/
 │   ├── Blog/        前台：文章、分类、标签、单页、资源、收藏夹、热榜
 │   └── Api/Tools/   在线工具接口
 ├── Http/Middleware/ RecordVisit：前台访客记录（去重、排除后台与接口）
-├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、HotPlatform、HotItem、Visit、User
+├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、HotPlatform、HotItem、ToolRecord、Visit、User
 ├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、验证码、解析防护
 └── Support/         Bilibili / ShortVideo 解析实现（短视频解析源自开源项目 jiuhunwl/short_videos，MIT）
 config/              bilibili.php、short_video.php 为工具相关配置
-database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客、热榜共 15 个迁移
+database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客、热榜、工具记录共 16 个迁移
 database/seeders/    演示数据（含生成的示例资源文件）
 resources/js/tools/  各在线工具的前端脚本
 resources/views/     Blade 模板（layouts / blog / admin / tools）

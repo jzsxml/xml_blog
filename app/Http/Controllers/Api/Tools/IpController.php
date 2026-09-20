@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Tools;
 
 use App\Http\Controllers\Controller;
+use App\Models\ToolRecord;
 use App\Services\IpLookupService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,13 +34,28 @@ class IpController extends Controller
         try {
             $result = $lookup->lookup($ip);
         } catch (InvalidArgumentException $exception) {
+            ToolRecord::log('ip', (string) $request->ip(), $ip, null, null, $exception->getMessage(), $request->user()?->id);
+
             throw ValidationException::withMessages(['ip' => $exception->getMessage()]);
         }
 
-        return response()->json([
+        $payload = [
             'queried_self' => $isSelf,
             'database' => $lookup->databaseInfo(),
             ...$result,
-        ]);
+        ];
+
+        // 记录本次查询（含完整返回结果），供前台「最近查询」回放与后台查看
+        ToolRecord::log(
+            'ip',
+            (string) $request->ip(),
+            (string) ($payload['ip'] ?? $ip),
+            $payload,
+            $payload['location']['text'] ?? $payload['scope'] ?? null,
+            null,
+            $request->user()?->id,
+        );
+
+        return response()->json($payload);
     }
 }

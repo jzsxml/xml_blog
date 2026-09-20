@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/admin.js',
                 'resources/js/editor.js',
+                'resources/js/tools/index.js',
                 'resources/js/tools/json.js',
                 'resources/js/tools/qrcode.js',
                 'resources/js/tools/code.js',

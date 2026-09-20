@@ -25,7 +25,10 @@
     <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         @include('tools.partials.nav')
 
-        <div data-tool data-endpoint="{{ route('api.tools.ip') }}" class="space-y-5">
+        <div data-tool
+             data-endpoint="{{ route('api.tools.ip') }}"
+             data-records-endpoint="{{ route('api.tools.records') }}"
+             class="space-y-5">
             <section class="tool-card">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label for="ip-input" class="tool-label mb-0">IP 地址</label>
@@ -48,6 +51,16 @@
                 </div>
 
                 <p id="ip-status" class="mt-3 hidden"></p>
+            </section>
+
+            {{-- 最近查询：记录保存在服务端，只展示本机 IP 自己的记录 --}}
+            <section id="ip-history-card" class="tool-card hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="tool-label mb-0">最近查询 · 记录保存在服务端</label>
+                    <button type="button" id="ip-history-clear" class="tool-chip">清空我的记录</button>
+                </div>
+                <div id="ip-history" class="mt-3 flex flex-wrap gap-2"></div>
+                <p class="tool-hint">点击历史项可直接载入当时的查询结果。</p>
             </section>
 
             <section id="ip-result" class="hidden space-y-5">
@@ -107,7 +120,8 @@
                 <p>
                     · 服务端接口 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.ip') }}</code>
                     请求体 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{ ip }</code>，留空则查询请求方 IP；
-                    接口限流 60 次/分钟，IP 仅用于本次查询、不做存储。
+                    接口限流 60 次/分钟。查询记录（含返回结果）会保存到本站数据库，
+                    可在下方「最近查询」载入，或执行 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">DELETE {{ route('api.tools.records') }}</code> 清空自己的记录。
                 </p>
             </section>
         </div>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
 use App\Http\Controllers\Api\Tools\IpController;
 use App\Http\Controllers\Api\Tools\PinyinController;
+use App\Http\Controllers\Api\Tools\RecordController;
 use App\Http\Controllers\Api\Tools\RmbController;
 use App\Http\Controllers\Api\Tools\ShortVideoController;
 use App\Http\Controllers\Api\Tools\ShortVideoStreamController;
@@ -25,6 +26,10 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('chinese-convert', ChineseConverterController::class)->name('api.tools.chinese');
     Route::post('rmb', RmbController::class)->name('api.tools.rmb');
     Route::post('ip', IpController::class)->name('api.tools.ip');
+
+    // 工具使用记录：按访问者 IP 返回 / 清空，供前台「最近解析 / 最近查询」使用
+    Route::get('records', [RecordController::class, 'index'])->name('api.tools.records');
+    Route::delete('records', [RecordController::class, 'destroy'])->name('api.tools.records.clear');
     // 视频类解析（B 站 / 短视频）共用同一套配额与验证码
     Route::get('video/captcha', VideoCaptchaController::class)->name('api.tools.video.captcha');
     Route::post('video', VideoController::class)->name('api.tools.video');

@@ -1,4 +1,7 @@
-import { initSamples, initToolkit, postJson, showFeedback } from './shared.js';
+import { initSamples, initToolkit, postJson, showFeedback, toast } from './shared.js';
+
+const RECORD_TOOL = 'ip';
+const HISTORY_LIMIT = 6;
 
 const samples = {
     google: '8.8.8.8',
@@ -24,8 +27,10 @@ function init() {
     const status = find('ip-status');
     const result = find('ip-result');
     const endpoint = root.dataset.endpoint;
+    const recordsEndpoint = root.dataset.recordsEndpoint;
 
     let busy = false;
+    let historyItems = [];
 
     const renderRows = (container, rows) => {
         if (!container) {
@@ -102,6 +107,88 @@ function init() {
         }
     };
 
+    const renderHistory = () => {
+        const card = find('ip-history-card');
+        const container = find('ip-history');
+
+        if (! card || ! container) {
+            return;
+        }
+
+        container.replaceChildren();
+
+        if (historyItems.length === 0) {
+            card.classList.add('hidden');
+
+            return;
+        }
+
+        historyItems.forEach((item) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `tool-chip${item.status === 'failed' ? ' border-rose-200 text-rose-600' : ''}`;
+            chip.textContent = item.title || item.input;
+            chip.title = [item.input, item.status === 'failed' ? `失败：${item.message ?? ''}` : item.summary, item.created_at_text]
+                .filter(Boolean)
+                .join('\n');
+            chip.addEventListener('click', () => {
+                // 记录里存了完整返回结果，直接回放，不必再查一次
+                if (item.result) {
+                    render(item.result);
+                    showFeedback(status, `已载入 ${item.created_at_text ?? ''} 的查询结果 · ${item.input}`, 'ok');
+
+                    return;
+                }
+
+                input.value = item.input;
+                run();
+            });
+
+            container.append(chip);
+        });
+
+        card.classList.remove('hidden');
+    };
+
+    /** 读取服务端记录（只返回当前访问者 IP 自己的记录）。 */
+    const loadHistory = async () => {
+        if (! recordsEndpoint) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${recordsEndpoint}?tool=${RECORD_TOOL}&limit=${HISTORY_LIMIT}`, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+
+            historyItems = response.ok ? (await response.json()).records ?? [] : [];
+        } catch {
+            historyItems = [];
+        }
+
+        renderHistory();
+    };
+
+    /** 清空自己在该工具下的记录。 */
+    const clearHistory = async () => {
+        if (! recordsEndpoint) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${recordsEndpoint}?tool=${RECORD_TOOL}`, {
+                method: 'DELETE',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+
+            historyItems = [];
+            renderHistory();
+            toast(response.ok ? '已清空我的查询记录' : '清空失败，请稍后重试');
+        } catch {
+            toast('清空失败，请检查网络后重试', 'error');
+        }
+    };
+
     const run = async () => {
         if (busy) {
             return;
@@ -113,6 +200,7 @@ function init() {
         try {
             const data = await postJson(endpoint, { ip: input.value.trim() });
             render(data);
+            await loadHistory();
 
             showFeedback(
                 status,
@@ -142,6 +230,9 @@ function init() {
         }
     });
 
+    find('ip-history-clear')?.addEventListener('click', clearHistory);
+
+    loadHistory();
     run();
 }
 

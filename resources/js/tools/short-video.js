@@ -6,27 +6,9 @@ const SAMPLES = {
     小红书: 'https://www.xiaohongshu.com/discovery/item/xxxxxxxxxxxxxxxx?xsec_token=xxxxxxxx',
 };
 
-const HISTORY_KEY = 'tool-short-video-history';
-const HISTORY_MAX = 6;
+const HISTORY_LIMIT = 6;
+const RECORD_TOOL = 'short-video';
 const URL_DISPLAY_LIMIT = 120;
-
-function readHistory() {
-    try {
-        const items = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
-
-        return Array.isArray(items) ? items : [];
-    } catch {
-        return [];
-    }
-}
-
-function writeHistory(items) {
-    try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_MAX)));
-    } catch {
-        // 隐私模式下无法写入，忽略
-    }
-}
 
 function shortUrl(url) {
     return url.length > URL_DISPLAY_LIMIT ? `${url.slice(0, URL_DISPLAY_LIMIT)}…` : url;
@@ -44,6 +26,9 @@ function init() {
 
     const find = (id) => root.querySelector(`#${id}`);
     const endpoint = root.dataset.endpoint;
+    const recordsEndpoint = root.dataset.recordsEndpoint;
+
+    let historyItems = [];
 
     const input = find('sv-url');
     const platform = find('sv-platform');
@@ -302,26 +287,35 @@ function init() {
     };
 
     const renderHistory = () => {
-        const items = readHistory();
         const card = find('sv-history-card');
         const container = find('sv-history');
 
         container.replaceChildren();
 
-        if (items.length === 0) {
+        if (historyItems.length === 0) {
             card.classList.add('hidden');
 
             return;
         }
 
-        items.forEach((item) => {
+        historyItems.forEach((item) => {
             const chip = document.createElement('button');
             chip.type = 'button';
-            chip.className = 'tool-chip';
-            chip.textContent = item.title || item.url;
-            chip.title = item.url;
+            chip.className = `tool-chip${item.status === 'failed' ? ' border-rose-200 text-rose-600' : ''}`;
+            chip.textContent = item.title || item.input;
+            chip.title = [item.input, item.status === 'failed' ? `失败：${item.message ?? ''}` : item.summary, item.created_at_text]
+                .filter(Boolean)
+                .join('\n');
             chip.addEventListener('click', () => {
-                input.value = item.url;
+                // 记录里存了完整返回结果，直接回放，不必再请求平台
+                if (item.result) {
+                    render(item.result);
+                    showFeedback(status, `已载入 ${item.created_at_text ?? ''} 的解析结果 · ${item.title || item.input}`, 'ok');
+
+                    return;
+                }
+
+                input.value = item.input;
                 run();
             });
 
@@ -331,13 +325,43 @@ function init() {
         card.classList.remove('hidden');
     };
 
-    const remember = (data) => {
-        const url = input.value.trim();
-        const items = readHistory().filter((item) => item.url !== url);
+    /** 读取服务端记录（只返回当前访问者 IP 自己的记录）。 */
+    const loadHistory = async () => {
+        if (! recordsEndpoint) {
+            return;
+        }
 
-        items.unshift({ url, title: data.title || data.platform_label, at: Date.now() });
-        writeHistory(items);
+        try {
+            const response = await fetch(`${recordsEndpoint}?tool=${RECORD_TOOL}&limit=${HISTORY_LIMIT}`, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+
+            historyItems = response.ok ? (await response.json()).records ?? [] : [];
+        } catch {
+            historyItems = [];
+        }
+
         renderHistory();
+    };
+
+    /** 清空自己在该工具下的记录。 */
+    const clearHistory = async () => {
+        if (! recordsEndpoint) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${recordsEndpoint}?tool=${RECORD_TOOL}`, {
+                method: 'DELETE',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+
+            historyItems = [];
+            renderHistory();
+            toast(response.ok ? '已清空我的解析记录' : '清空失败，请稍后重试');
+        } catch {
+            toast('清空失败，请检查网络后重试', 'error');
+        }
     };
 
     const run = async () => {
@@ -379,7 +403,7 @@ function init() {
 
             guard.afterSuccess();
             render(data);
-            remember(data);
+            await loadHistory();
             showFeedback(
                 status,
                 `解析成功 · ${data.platform_label} · ${data.type_label}${data.type === 'video' && data.video_url ? ' · 已获取无水印直链' : ''}`,
@@ -488,13 +512,9 @@ function init() {
         copyText(urls.join('\n'), `已复制 ${urls.length} 条地址`);
     });
 
-    find('sv-history-clear').addEventListener('click', () => {
-        writeHistory([]);
-        renderHistory();
-        toast('已清空解析记录');
-    });
+    find('sv-history-clear').addEventListener('click', clearHistory);
 
-    renderHistory();
+    loadHistory();
     guard.load();
 }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Tools;
 
 use App\Http\Controllers\Controller;
+use App\Models\ToolRecord;
 use App\Services\ShortVideoService;
 use App\Services\VideoParseGuard;
 use Illuminate\Http\JsonResponse;
@@ -77,12 +78,25 @@ class ShortVideoController extends Controller
         } catch (InvalidArgumentException $exception) {
             throw ValidationException::withMessages(['url' => $exception->getMessage()]);
         } catch (RuntimeException $exception) {
+            ToolRecord::log('short-video', $ip, $data['url'], null, null, $exception->getMessage(), $request->user()?->id);
+
             return response()->json([
                 'message' => $exception->getMessage(),
                 'url' => $data['url'],
                 'quota' => $guard->quota($ip),
             ], 422);
         }
+
+        // 记录本次解析（含完整返回结果），供前台「最近解析」回放与后台查看
+        ToolRecord::log(
+            'short-video',
+            $ip,
+            $data['url'],
+            $result,
+            $result['title'] ?? $result['desc'] ?? $result['platform_label'] ?? null,
+            null,
+            $request->user()?->id,
+        );
 
         return response()->json([
             ...$result,
