@@ -58,6 +58,17 @@
                             <span>·</span>
                             <span>更新于 {{ $resource->updated_at?->format('Y-m-d') }}</span>
                         </div>
+
+                        @if ($resource->tags->isNotEmpty())
+                            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                                @foreach ($resource->tags as $tag)
+                                    <a href="{{ route('resources.index', ['tag' => $tag->slug]) }}"
+                                       class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-600 transition hover:bg-indigo-100">
+                                        #{{ $tag->name }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 </div>
 

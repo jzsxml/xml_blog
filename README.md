@@ -123,8 +123,9 @@ php artisan optimize        # 缓存配置与路由，可选
 | 分类页 | `/categories/{slug}` | 按分类浏览文章 |
 | 标签页 | `/tags/{slug}` | 按标签浏览文章 |
 | 单页 | `/p/{slug}`、`/about` | 内容全部由后台「单页管理」维护，可勾选是否显示在导航 |
-| 资源下载 | `/resources` | 搜索、按类型筛选（PDF / 压缩包 / 安装程序 / 办公文档 / 文本 / 媒体 / 网盘资源）、分页 |
-| 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数 |
+| 资源下载 | `/resources` | 搜索、按类型筛选（PDF / 压缩包 / 安装程序 / 办公文档 / 文本 / 媒体 / 网盘资源）、按标签筛选、分页 |
+| 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数，展示标签并可点击筛选 |
+| 收藏夹 | `/bookmarks` | 常用网站、文档与工具链接的卡片墙，支持搜索与按标签筛选，点击记录访问次数后跳转外部站点 |
 | 在线工具 | `/tools` | 14 个工具，见下表 |
 
 ### 后台（`/admin`，需登录）
@@ -137,7 +138,8 @@ php artisan optimize        # 缓存配置与路由，可选
 | 标签管理 | 可在文章表单中用逗号 / 空格批量输入，自动创建不存在的标签 |
 | 单页管理 | 富文本编辑、状态、排序、是否加入前台导航 |
 | 区块管理 | 广告代码 / 统计脚本 / 公告等片段，8 个插槽位置（全站顶部、页脚、首页底部、文章顶部 / 底部 / 侧栏、单页底部、工具页顶部），支持 html 与纯文本两种类型、启用停用、排序 |
-| 资源管理 | 本地文件上传（单文件上限 8 MB，禁止上传 php / sh / py 等脚本后缀）或网盘链接（百度、阿里云、夸克、天翼、迅雷、蓝奏等），含下载计数与后台预览下载 |
+| 资源管理 | 本地文件上传（单文件上限 8 MB，禁止上传 php / sh / py 等脚本后缀）或网盘链接（百度、阿里云、夸克、天翼、迅雷、蓝奏等），可为资源打标签（前台据此筛选），含下载计数与后台预览下载 |
+| 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
@@ -193,14 +195,14 @@ curl -X POST http://127.0.0.1:8000/api/tools/pinyin \
 ```
 app/
 ├── Http/Controllers/
-│   ├── Admin/       后台：文章、分类、标签、单页、区块、资源、登录、仪表盘
-│   ├── Blog/        前台：文章、分类、标签、单页、资源
+│   ├── Admin/       后台：文章、分类、标签、单页、区块、资源、收藏夹、登录、仪表盘
+│   ├── Blog/        前台：文章、分类、标签、单页、资源、收藏夹
 │   └── Api/Tools/   在线工具接口
-├── Models/          Post、Category、Tag、Page、Block、Resource、User
+├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、User
 ├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、验证码、解析防护
 └── Support/         Bilibili / ShortVideo 解析实现（短视频解析源自开源项目 jiuhunwl/short_videos，MIT）
 config/              bilibili.php、short_video.php 为工具相关配置
-database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源共 11 个迁移
+database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹共 13 个迁移
 database/seeders/    演示数据（含生成的示例资源文件）
 resources/js/tools/  各在线工具的前端脚本
 resources/views/     Blade 模板（layouts / blog / admin / tools）

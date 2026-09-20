@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BlockController as AdminBlockController;
+use App\Http\Controllers\Admin\BookmarkController as AdminBookmarkController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
+use App\Http\Controllers\Blog\BookmarkController;
 use App\Http\Controllers\Blog\CategoryController;
 use App\Http\Controllers\Blog\PageController;
 use App\Http\Controllers\Blog\PostController;
@@ -35,6 +37,10 @@ Route::get('/resources', [ResourceController::class, 'index'])->name('resources.
 Route::get('/resources/{resource:slug}', [ResourceController::class, 'show'])->name('resources.show');
 Route::get('/resources/{resource:slug}/go', [ResourceController::class, 'go'])->name('resources.go');
 Route::get('/download/{resource:slug}', [ResourceController::class, 'download'])->name('resources.download');
+
+// 收藏夹：链接由后台「收藏夹管理」维护，可按标签筛选
+Route::get('/bookmarks', [BookmarkController::class, 'index'])->name('bookmarks.index');
+Route::get('/bookmarks/{bookmark}/go', [BookmarkController::class, 'go'])->name('bookmarks.go');
 
 /*
 |--------------------------------------------------------------------------
@@ -82,5 +88,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('resources/{resource}/download', [AdminResourceController::class, 'download'])->name('resources.download');
         Route::resource('resources', AdminResourceController::class)->except('show');
+
+        Route::resource('bookmarks', AdminBookmarkController::class)->except('show');
     });
 });

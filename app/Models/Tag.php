@@ -27,6 +27,22 @@ class Tag extends Model
     }
 
     /**
+     * 标签下的资源。
+     */
+    public function resources(): BelongsToMany
+    {
+        return $this->belongsToMany(Resource::class);
+    }
+
+    /**
+     * 标签下的收藏。
+     */
+    public function bookmarks(): BelongsToMany
+    {
+        return $this->belongsToMany(Bookmark::class);
+    }
+
+    /**
      * 生成标签标识：优先英文转写，中文回退到拼音。
      */
     public static function makeSlug(string $name): string
@@ -97,6 +113,36 @@ class Tag extends Model
             ->sortByDesc('posts_count')
             ->take($limit)
             ->values();
+    }
+
+    /**
+     * 前台资源筛选用的标签：仅保留有已发布资源的标签，按资源数排序。
+     *
+     * @return \Illuminate\Support\Collection<int, Tag>
+     */
+    public static function resourceCloud()
+    {
+        return static::query()
+            ->whereHas('resources', fn (Builder $query) => $query->published())
+            ->withCount(['resources' => fn (Builder $query) => $query->published()])
+            ->orderByDesc('resources_count')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * 前台收藏夹筛选用的标签：仅保留有已发布收藏的标签，按收藏数排序。
+     *
+     * @return \Illuminate\Support\Collection<int, Tag>
+     */
+    public static function bookmarkCloud()
+    {
+        return static::query()
+            ->whereHas('bookmarks', fn (Builder $query) => $query->published())
+            ->withCount(['bookmarks' => fn (Builder $query) => $query->published()])
+            ->orderByDesc('bookmarks_count')
+            ->orderBy('name')
+            ->get();
     }
 
     public static function uniqueSlug(string $slug, ?int $ignoreId = null): string

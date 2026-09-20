@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Block;
+use App\Models\Bookmark;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
@@ -272,6 +273,86 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->seedResources();
+        $this->seedBookmarks();
+    }
+
+    /**
+     * 生成演示收藏夹数据（按网址幂等）。
+     */
+    protected function seedBookmarks(): void
+    {
+        $bookmarks = [
+            [
+                'title' => 'Laravel 官方文档',
+                'url' => 'https://laravel.com/docs',
+                'description' => '框架官方文档，覆盖路由、Eloquent、队列、测试等全部主题，写到哪查到哪。',
+                'tags' => 'Laravel, 文档',
+                'sort_order' => 1,
+            ],
+            [
+                'title' => 'Laravel 中文社区',
+                'url' => 'https://learnku.com/laravel',
+                'description' => '中文教程、问答与实践分享，排错时经常能搜到对应的讨论。',
+                'tags' => 'Laravel, 社区',
+                'sort_order' => 2,
+            ],
+            [
+                'title' => 'Tailwind CSS 文档',
+                'url' => 'https://tailwindcss.com/docs',
+                'description' => '按功能分类的原子类速查，配合搜索可以快速找到需要的类名。',
+                'tags' => '前端, 文档',
+                'sort_order' => 3,
+            ],
+            [
+                'title' => 'MDN Web 文档',
+                'url' => 'https://developer.mozilla.org/zh-CN/',
+                'description' => 'HTML、CSS、JavaScript 与浏览器 API 的权威参考。',
+                'tags' => '前端, 文档',
+                'sort_order' => 4,
+            ],
+            [
+                'title' => 'Vite 官方文档',
+                'url' => 'https://vite.dev/guide/',
+                'description' => '构建工具的使用说明与配置项，本项目前端资源即由 Vite 打包。',
+                'tags' => '前端, 构建工具',
+                'sort_order' => 5,
+            ],
+            [
+                'title' => 'Can I use',
+                'url' => 'https://caniuse.com',
+                'description' => '查询各浏览器对 CSS、JS 特性的支持情况，决定要不要加兼容处理。',
+                'tags' => '前端, 兼容性',
+                'sort_order' => 6,
+            ],
+            [
+                'title' => 'GitHub',
+                'url' => 'https://github.com',
+                'description' => '代码托管与开源项目大本营，也是找现成实现的常用入口。',
+                'tags' => '开发工具',
+                'sort_order' => 7,
+            ],
+            [
+                'title' => 'Packagist',
+                'url' => 'https://packagist.org',
+                'description' => 'Composer 包的官方仓库，装依赖前先来确认包名与版本。',
+                'tags' => 'PHP, 开发工具',
+                'sort_order' => 8,
+            ],
+        ];
+
+        foreach ($bookmarks as $item) {
+            $bookmark = Bookmark::updateOrCreate(
+                ['url' => $item['url']],
+                [
+                    'title' => $item['title'],
+                    'description' => $item['description'],
+                    'status' => 'published',
+                    'sort_order' => $item['sort_order'],
+                ],
+            );
+
+            $bookmark->tags()->sync(Tag::resolveIds($item['tags'] ?? null));
+        }
     }
 
     /**
@@ -322,6 +403,7 @@ class DatabaseSeeder extends Seeder
                     .'<li>后台：文章、分类、标签、单页、区块、资源六类内容管理；</li>'
                     .'<li>账号：admin@example.com / password。</li></ul>',
                 'file' => $directory.'/demo-readme.txt',
+                'tags' => '使用说明, 文本',
                 'sort_order' => 1,
             ],
             [
@@ -330,6 +412,7 @@ class DatabaseSeeder extends Seeder
                 'description' => '包含应用、数据库与在线工具接口的示例配置片段，可直接参考修改。',
                 'content' => '<p>示例配置展示了应用、数据库与在线工具接口三部分的常见字段，可对照自己的 <code>.env</code> 进行调整。</p>',
                 'file' => $directory.'/demo-config.json',
+                'tags' => '配置, JSON',
                 'sort_order' => 2,
             ],
             [
@@ -339,6 +422,7 @@ class DatabaseSeeder extends Seeder
                 'content' => '<p>压缩包内包含说明文档与配置示例，用于演示「压缩包」类型资源的展示效果。</p>'
                     .'<blockquote><p>本站直链资源存放在非公开目录，下载时会以附件形式下发。</p></blockquote>',
                 'file' => $zipPath,
+                'tags' => '压缩包, 演示',
                 'sort_order' => 3,
             ],
             [
@@ -351,6 +435,7 @@ class DatabaseSeeder extends Seeder
                     .'<li>构建前端资源：<code>npm run build</code>；</li>'
                     .'<li>启动服务：<code>php artisan serve</code>。</li></ol>',
                 'file' => $pdfPath,
+                'tags' => 'PDF, 部署',
                 'sort_order' => 4,
             ],
             [
@@ -368,6 +453,7 @@ class DatabaseSeeder extends Seeder
                 'netdisk_code' => 'blog',
                 'netdisk_tip' => '压缩包解压密码：blog2026',
                 'size_label' => '2.4 GB',
+                'tags' => '网盘, 大文件',
                 'sort_order' => 5,
             ],
             [
@@ -380,6 +466,7 @@ class DatabaseSeeder extends Seeder
                 'netdisk_provider' => 'quark',
                 'netdisk_url' => 'https://pan.quark.cn/s/demo-installer',
                 'size_label' => '860 MB',
+                'tags' => '网盘, 安装包',
                 'sort_order' => 6,
             ],
         ];
@@ -424,7 +511,8 @@ class DatabaseSeeder extends Seeder
                 ];
             }
 
-            Resource::updateOrCreate(['slug' => $item['slug']], $attributes);
+            $resource = Resource::updateOrCreate(['slug' => $item['slug']], $attributes);
+            $resource->tags()->sync(Tag::resolveIds($item['tags'] ?? null));
         }
     }
 

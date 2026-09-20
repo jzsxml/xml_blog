@@ -31,6 +31,9 @@
             @if ($activeType)
                 <input type="hidden" name="type" value="{{ $activeType }}">
             @endif
+            @if ($activeTag)
+                <input type="hidden" name="tag" value="{{ $activeTag->slug }}">
+            @endif
             <button type="submit"
                     class="shrink-0 rounded-xl bg-slate-900/85 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-900">
                 搜索
@@ -39,7 +42,7 @@
     </header>
 
     <div class="mb-6 flex flex-wrap items-center gap-2">
-        <a href="{{ route('resources.index', array_filter(['q' => $search])) }}"
+        <a href="{{ route('resources.index', array_filter(['q' => $search, 'tag' => $activeTag?->slug])) }}"
            class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition {{ $activeType ? 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' : 'border-indigo-600 bg-indigo-600 text-white' }}">
             全部
             <span class="ml-1 text-xs opacity-70">{{ array_sum($typeCounts) }}</span>
@@ -47,7 +50,7 @@
 
         @foreach (\App\Models\Resource::TYPE_GROUPS as $key => $label)
             @if (($typeCounts[$key] ?? 0) > 0)
-                <a href="{{ route('resources.index', array_filter(['type' => $key, 'q' => $search])) }}"
+                <a href="{{ route('resources.index', array_filter(['type' => $key, 'q' => $search, 'tag' => $activeTag?->slug])) }}"
                    class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition {{ $activeType === $key ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' }}">
                     {{ $label }}
                     <span class="ml-1 text-xs opacity-70">{{ $typeCounts[$key] }}</span>
@@ -55,6 +58,33 @@
             @endif
         @endforeach
     </div>
+
+    @if ($tags->isNotEmpty())
+        <div class="mb-6 flex flex-wrap items-center gap-2">
+            <span class="mr-0.5 text-xs font-semibold uppercase tracking-wider text-slate-400">标签</span>
+
+            <a href="{{ route('resources.index', array_filter(['type' => $activeType, 'q' => $search])) }}"
+               class="rounded-full border px-3 py-1 text-xs font-medium transition {{ $activeTag ? 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' : 'border-indigo-600 bg-indigo-600 text-white' }}">
+                全部标签
+            </a>
+
+            @foreach ($tags as $tag)
+                <a href="{{ route('resources.index', array_filter(['tag' => $tag->slug, 'type' => $activeType, 'q' => $search])) }}"
+                   class="rounded-full border px-3 py-1 text-xs font-medium transition {{ $activeTag?->id === $tag->id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' }}">
+                    {{ $tag->name }}
+                    <span class="ml-0.5 opacity-70">{{ $tag->resources_count }}</span>
+                </a>
+            @endforeach
+        </div>
+    @endif
+
+    @if ($activeTag)
+        <p class="mb-5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <span>正在查看标签「<span class="font-medium text-slate-700">{{ $activeTag->name }}</span>」下的资源，共 {{ $resources->total() }} 个。</span>
+            <a href="{{ route('resources.index', array_filter(['type' => $activeType, 'q' => $search])) }}"
+               class="font-medium text-indigo-600 hover:underline">清除标签筛选</a>
+        </p>
+    @endif
 
     @if ($resources->isEmpty())
         <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
@@ -93,6 +123,17 @@
                         <span>·</span>
                         <span>{{ $resource->downloads }} 次</span>
                     </div>
+
+                    @if ($resource->tags->isNotEmpty())
+                        <div class="mt-3 flex flex-wrap gap-1.5">
+                            @foreach ($resource->tags as $tag)
+                                <a href="{{ route('resources.index', ['tag' => $tag->slug]) }}"
+                                   class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-600 transition hover:bg-indigo-100">
+                                    #{{ $tag->name }}
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <div class="mt-4 flex flex-wrap gap-2">
                         <a href="{{ $resource->detailUrl() }}" class="tool-btn flex-1">查看详情</a>

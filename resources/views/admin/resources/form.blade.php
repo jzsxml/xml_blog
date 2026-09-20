@@ -128,6 +128,20 @@
             </div>
 
             <div>
+                <label for="tags" class="mb-1.5 block text-sm font-medium text-slate-600">标签</label>
+                <input id="tags" type="text" name="tags" list="resource-tag-options"
+                       value="{{ old('tags', $isEdit ? $resource->tags->pluck('name')->implode(', ') : '') }}"
+                       placeholder="多个标签用逗号分隔，例如：PDF, 部署, 文档"
+                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+                <datalist id="resource-tag-options">
+                    @foreach ($tagNames as $tagName)
+                        <option value="{{ $tagName }}"></option>
+                    @endforeach
+                </datalist>
+                <p class="mt-1 text-xs text-slate-400">输入不存在的名称会自动创建标签，前台「资源下载」页面可据此筛选。</p>
+            </div>
+
+            <div>
                 <label for="description" class="mb-1.5 block text-sm font-medium text-slate-600">简介</label>
                 <textarea id="description" name="description" rows="3" placeholder="一句话说明资源内容与适用场景，会显示在列表卡片上"
                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm leading-relaxed outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">{{ old('description', $resource->description) }}</textarea>

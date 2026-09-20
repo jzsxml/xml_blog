@@ -36,6 +36,10 @@
                class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('resources.*') ? 'text-indigo-600' : 'text-slate-600' }}">
                 资源下载
             </a>
+            <a href="{{ route('bookmarks.index') }}"
+               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('bookmarks.*') ? 'text-indigo-600' : 'text-slate-600' }}">
+                收藏夹
+            </a>
 
             {{-- 导航中的单页由后台「单页管理」维护 --}}
             @foreach ($navPages ?? [] as $navPage)

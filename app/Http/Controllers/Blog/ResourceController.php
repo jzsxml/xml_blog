@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Blog;
 
 use App\Http\Controllers\Controller;
 use App\Models\Resource;
+use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ResourceController extends Controller
 {
     /**
-     * 资源下载列表：搜索 + 类型筛选 + 分页。
+     * 资源下载列表：搜索 + 类型筛选 + 标签筛选 + 分页。
      */
     public function index(Request $request): View
     {
@@ -21,10 +22,15 @@ class ResourceController extends Controller
         $type = $request->query('type');
         $type = is_string($type) && array_key_exists($type, Resource::TYPE_GROUPS) ? $type : null;
 
+        $tagSlug = trim((string) $request->query('tag', ''));
+        $activeTag = $tagSlug === '' ? null : Tag::where('slug', $tagSlug)->first();
+
         $resources = Resource::query()
             ->published()
+            ->with('tags')
             ->search($search)
             ->when($type, fn ($query) => $query->ofType($type))
+            ->when($activeTag, fn ($query) => $query->withTag($activeTag))
             ->ordered()
             ->paginate(12)
             ->withQueryString();
@@ -34,6 +40,8 @@ class ResourceController extends Controller
             'search' => $search,
             'activeType' => $type,
             'typeCounts' => Resource::typeCounts(),
+            'tags' => Tag::resourceCloud(),
+            'activeTag' => $activeTag,
             'totalDownloads' => (int) Resource::query()->published()->sum('downloads'),
             'netdiskCount' => Resource::query()->published()->where('source_type', 'netdisk')->count(),
         ]);
@@ -45,6 +53,8 @@ class ResourceController extends Controller
     public function show(Resource $resource): View
     {
         abort_unless($resource->isPublished(), 404);
+
+        $resource->load('tags');
 
         $related = Resource::query()
             ->published()

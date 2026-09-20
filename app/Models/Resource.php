@@ -6,6 +6,7 @@ use App\Models\Concerns\RendersContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * 资源下载：文档、压缩包、安装包等文件，支持本地文件与网盘链接两种来源。
@@ -146,6 +147,14 @@ class Resource extends Model
         ];
     }
 
+    /**
+     * 资源标签。
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');
@@ -165,6 +174,16 @@ class Resource extends Model
                     ->orWhere('original_name', 'like', "%{$term}%");
             });
         });
+    }
+
+    /**
+     * 仅查询带有指定标签的资源。
+     */
+    public function scopeWithTag(Builder $query, Tag|int $tag): Builder
+    {
+        $id = $tag instanceof Tag ? $tag->getKey() : $tag;
+
+        return $query->whereHas('tags', fn (Builder $query) => $query->whereKey($id));
     }
 
     public function isPublished(): bool

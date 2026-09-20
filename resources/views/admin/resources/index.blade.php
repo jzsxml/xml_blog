@@ -58,6 +58,13 @@
                                 <p class="mt-1 max-w-xs truncate font-mono text-xs text-slate-400">
                                     {{ $resource->original_name ?: $resource->netdisk_url }}
                                 </p>
+                                @if ($resource->tags->isNotEmpty())
+                                    <div class="mt-1.5 flex flex-wrap gap-1">
+                                        @foreach ($resource->tags as $tag)
+                                            <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-600">{{ $tag->name }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </td>
                             <td class="px-5 py-4">
                                 <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">

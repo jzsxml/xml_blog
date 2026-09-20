@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Resource;
+use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class ResourceController extends Controller
 
         return view('admin.resources.index', [
             'resources' => Resource::query()
+                ->with('tags')
                 ->search($search)
                 ->ordered()
                 ->paginate(15)
@@ -52,6 +54,7 @@ class ResourceController extends Controller
                 'sort_order' => (int) Resource::query()->max('sort_order') + 1,
             ]),
             'maxSizeKb' => self::MAX_SIZE_KB,
+            'tagNames' => Tag::nameList(),
         ]);
     }
 
@@ -67,6 +70,7 @@ class ResourceController extends Controller
         }
 
         $resource = Resource::create($data);
+        $resource->tags()->sync(Tag::resolveIds($request->input('tags')));
 
         $message = $resource->isNetdisk()
             ? "资源《{$resource->title}》已保存（网盘链接）。"
@@ -83,8 +87,9 @@ class ResourceController extends Controller
     public function edit(Resource $resource): View
     {
         return view('admin.resources.form', [
-            'resource' => $resource,
+            'resource' => $resource->load('tags'),
             'maxSizeKb' => self::MAX_SIZE_KB,
+            'tagNames' => Tag::nameList(),
         ]);
     }
 
@@ -106,6 +111,7 @@ class ResourceController extends Controller
         }
 
         $resource->update($data);
+        $resource->tags()->sync(Tag::resolveIds($request->input('tags')));
 
         return redirect()
             ->route('admin.resources.index')
@@ -218,6 +224,7 @@ class ResourceController extends Controller
                     }
                 },
             ],
+            'tags' => ['nullable', 'string', 'max:500'],
             'status' => ['required', 'in:published,draft'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
         ], [
@@ -239,9 +246,10 @@ class ResourceController extends Controller
             'file' => '资源文件',
             'status' => '状态',
             'sort_order' => '排序',
+            'tags' => '标签',
         ]);
 
-        unset($data['file']);
+        unset($data['file'], $data['tags']);
 
         $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $resource?->id);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
