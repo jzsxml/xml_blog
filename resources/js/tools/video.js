@@ -32,6 +32,23 @@ function shortUrl(url) {
     return url.length > URL_DISPLAY_LIMIT ? `${url.slice(0, URL_DISPLAY_LIMIT)}…` : url;
 }
 
+/**
+ * GET 请求：用于读取配额状态与刷新验证码。
+ */
+async function getJson(url) {
+    const response = await fetch(url, {
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (! response.ok) {
+        throw new Error(data?.message || `请求失败（HTTP ${response.status}）`);
+    }
+
+    return data;
+}
+
 function init() {
     const root = document.querySelector('[data-tool]');
 
@@ -54,8 +71,20 @@ function init() {
     const player = find('video-player');
     const runButton = find('video-run');
 
+    const captchaCard = find('video-captcha-card');
+    const captchaImage = find('video-captcha-image');
+    const captchaInput = find('video-captcha-input');
+    const captchaNote = find('video-captcha-note');
+    const captchaHint = find('video-captcha-hint');
+    const quotaLine = find('video-quota');
+    const captchaEndpoint = root.dataset.captchaEndpoint;
+
     let payload = null;
     let sequence = 0;
+    let challenge = '';
+    let captchaRequired = false;
+    let cooling = false;
+    let cooldownTimer = null;
 
     const mainUrl = () => payload?.play_url ?? payload?.video_url ?? '';
 
@@ -130,8 +159,21 @@ function init() {
 
         const notes = ['直链有效期约 2 小时，过期后请重新解析。'];
 
+        if (data.note) {
+            notes.push(data.note);
+        }
+
         if (! data.cookie) {
-            notes.push(`本次为未登录解析，实际清晰度 ${data.quality_label}；配置 SESSDATA 后可提升。`);
+            notes.push(`本次为未登录解析，实际清晰度 ${data.quality_label}；在 .env 配置 SESSDATA 后可提升到 1080P（DASH 通道）。`);
+        } else if (! data.account?.logged_in) {
+            notes.push('登录凭证无效或已过期，已按游客身份解析。');
+        }
+
+        if (data.format === 'dash') {
+            notes.push(
+                'DASH 为音视频分离流：先分别保存视频轨与音频轨，再用 ffmpeg 合并，'
+                + '例如 ffmpeg -i video.m4s -i audio.m4s -c copy output.mp4。',
+            );
         }
 
         if (data.accept_quality_labels?.length) {
@@ -170,6 +212,10 @@ function init() {
             badges.append(badge(`播放 ${data.views_text}`, 'amber'));
         }
 
+        if (data.account) {
+            badges.append(badge(`身份：${data.account.label}`, data.account.vip ? 'indigo' : (data.account.logged_in ? 'emerald' : 'amber')));
+        }
+
         find('video-meta').textContent = [
             data.author ? `UP 主：${data.author}` : null,
             data.bvid ?? (data.aid ? `av${data.aid}` : null),
@@ -178,11 +224,15 @@ function init() {
 
         find('video-web').href = data.web_url;
 
-        // 单文件格式可直接预览，DASH 为音视频分离流
-        if (data.play_url) {
+        // 单文件格式直接预览；DASH 只有分离轨道，用视频轨静音预览
+        const playable = data.play_url || data.video_url;
+
+        if (playable) {
             find('video-player-card').classList.remove('hidden');
-            find('video-player-label').textContent = `${data.format_label} · ${data.quality_label}`;
-            player.src = data.play_url;
+            find('video-player-label').textContent = data.play_url
+                ? `${data.format_label} · ${data.quality_label}`
+                : `DASH 视频轨（无声音）· ${data.quality_label}`;
+            player.src = playable;
         } else {
             find('video-player-card').classList.add('hidden');
             player.removeAttribute('src');
@@ -234,12 +284,147 @@ function init() {
         renderHistory();
     };
 
+    /**
+     * 展示剩余配额与验证状态。
+     */
+    const syncGuard = (state) => {
+        if (! state) {
+            return;
+        }
+
+        const quota = state.quota;
+
+        if (quota) {
+            const parts = [
+                `今日剩余解析 ${quota.day_left}/${quota.day_limit} 次`,
+                `每分钟上限 ${quota.minute_limit} 次`,
+            ];
+
+            if (quota.verified) {
+                parts.push('身份已验证，免验证码');
+            } else if (quota.free_left > 0) {
+                parts.push(`免验证额度剩余 ${quota.free_left} 次`);
+            } else {
+                parts.push('免验证额度已用完，需要验证码');
+            }
+
+            quotaLine.textContent = parts.join(' · ');
+        }
+
+        renderCaptcha(state);
+    };
+
+    /**
+     * 渲染验证码内容：优先图片，其次算术题。
+     */
+    const renderCaptchaMedia = (captcha) => {
+        captchaImage.replaceChildren();
+
+        if (captcha.image) {
+            const image = document.createElement('img');
+            image.src = captcha.image;
+            image.alt = '图形验证码';
+            image.className = 'h-full w-full object-contain';
+            captchaImage.append(image);
+            captchaImage.classList.remove('font-mono', 'text-base');
+        } else {
+            captchaImage.textContent = captcha.question ?? '请输入计算结果';
+            captchaImage.classList.add('font-mono', 'text-base');
+        }
+
+        captchaHint.textContent = captcha.hint ?? '';
+    };
+
+    /**
+     * 需要验证码时展示验证码面板。
+     */
+    const renderCaptcha = (state) => {
+        if (! state) {
+            return;
+        }
+
+        captchaRequired = Boolean(state.captcha_required) && ! state.verified;
+
+        if (state.captcha) {
+            challenge = state.captcha.challenge;
+            renderCaptchaMedia(state.captcha);
+        }
+
+        captchaNote.textContent = state.verified
+            ? '已通过验证，当前免验证码'
+            : (captchaRequired ? '需要输入验证码' : '免验证额度内，暂不需要验证码');
+
+        captchaCard.classList.toggle('hidden', ! captchaRequired);
+
+        if (! captchaRequired) {
+            captchaInput.value = '';
+            challenge = '';
+        }
+    };
+
+    /**
+     * 拉取配额状态；需要验证码时会同时带回一张新图片。
+     */
+    const loadStatus = async (focusCaptcha = false) => {
+        try {
+            syncGuard(await getJson(captchaEndpoint));
+        } catch {
+            // 状态接口失败不影响解析主流程
+        }
+
+        if (focusCaptcha && ! captchaCard.classList.contains('hidden')) {
+            captchaInput.focus();
+        }
+    };
+
+    /**
+     * 被限流时按钮倒计时，避免用户连续点击。
+     */
+    const startCooldown = (seconds) => {
+        const wait = Math.max(0, Math.min(Number(seconds) || 0, 180));
+
+        if (wait === 0) {
+            return;
+        }
+
+        let left = wait;
+
+        clearInterval(cooldownTimer);
+        cooling = true;
+        runButton.disabled = true;
+        runButton.textContent = `请等待 ${left}s`;
+
+        cooldownTimer = setInterval(() => {
+            left -= 1;
+
+            if (left <= 0) {
+                clearInterval(cooldownTimer);
+                cooldownTimer = null;
+                cooling = false;
+                runButton.disabled = false;
+                runButton.textContent = '解析地址';
+
+                return;
+            }
+
+            runButton.textContent = `请等待 ${left}s`;
+        }, 1000);
+    };
+
     const run = async () => {
         const url = input.value.trim();
 
         if (! url) {
             showFeedback(status, '请先粘贴 B 站视频地址或输入 BV / av 号。');
             input.focus();
+
+            return;
+        }
+
+        if (captchaRequired && captchaInput.value.trim() === '') {
+            captchaCard.classList.remove('hidden');
+            captchaInput.focus();
+            showFeedback(status, '请先输入图中的验证码。');
 
             return;
         }
@@ -255,15 +440,24 @@ function init() {
                 url,
                 quality: Number(quality.value),
                 format: format.value,
+                captcha_challenge: challenge,
+                captcha_code: captchaInput.value.trim(),
             });
 
             if (current !== sequence) {
                 return;
             }
 
+            captchaInput.value = '';
             render(data);
             remember(data);
-            showFeedback(status, `解析成功 · ${data.title} · ${data.quality_label}`, 'ok');
+            showFeedback(
+                status,
+                `解析成功 · ${data.title} · ${data.quality_label}（${data.format_label}）· 身份 ${data.account?.label ?? '未知'}`,
+                'ok',
+            );
+
+            await loadStatus();
         } catch (error) {
             if (current !== sequence) {
                 return;
@@ -273,8 +467,28 @@ function init() {
             result.classList.add('hidden');
             empty.classList.remove('hidden');
             showFeedback(status, error.message);
+
+            const guard = error.payload;
+
+            if (guard) {
+                if (guard.captcha_required) {
+                    captchaCard.classList.remove('hidden');
+                }
+
+                if (guard.captcha_consumed || ! challenge) {
+                    // 验证码已作废或过期，换一张新的
+                    await loadStatus(true);
+                } else {
+                    syncGuard(guard);
+                    captchaInput.select();
+                }
+            }
+
+            if (error.status === 429) {
+                startCooldown(guard?.retry_after ?? 0);
+            }
         } finally {
-            if (current === sequence) {
+            if (current === sequence && ! cooling) {
                 runButton.disabled = false;
                 runButton.textContent = '解析地址';
             }
@@ -342,7 +556,17 @@ function init() {
         toast('已清空解析记录');
     });
 
+    captchaImage.addEventListener('click', () => loadStatus(true));
+
+    captchaInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            run();
+        }
+    });
+
     renderHistory();
+    loadStatus();
 }
 
 if (typeof document !== 'undefined') {

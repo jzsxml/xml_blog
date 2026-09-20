@@ -97,6 +97,26 @@ class BilibiliVideoService
         $play = $this->playUrls($target, $quality, $format);
 
         $actualQuality = (int) ($play['quality'] ?? $quality);
+
+        // B 站的 MP4 / FLV 单文件通道最高只到 720P，期望更高清晰度时改用 DASH（音视频分离）
+        $note = null;
+
+        if ($actualQuality < $quality && $format !== 'dash') {
+            try {
+                $dash = $this->playUrls($target, $quality, 'dash');
+
+                if ((int) ($dash['quality'] ?? 0) > $actualQuality) {
+                    $play = $dash;
+                    $format = 'dash';
+                    $actualQuality = (int) $dash['quality'];
+                    $note = 'MP4 / FLV 单文件通道最高只有 720P，已自动改用 DASH 取回 '
+                        .$this->qualityLabel($actualQuality).'，音视频为分离的两条轨道。';
+                }
+            } catch (RuntimeException) {
+                // DASH 通道也不可用时保持原结果
+            }
+        }
+
         $acceptQuality = array_map('intval', $play['accept_quality'] ?? []);
 
         sort($acceptQuality);
@@ -132,8 +152,55 @@ class BilibiliVideoService
             'video_url' => $play['video'] ?? null,
             'audio_url' => $play['audio'] ?? null,
             'play_url' => $play['url'] ?? null,
+            'note' => $note,
             'cookie' => $this->hasCookie(),
+            'account' => $this->account(),
             'parsed_at' => now()->toDateTimeString(),
+        ];
+    }
+
+    /**
+     * 当前解析身份：未登录 / 已登录（用户名、是否大会员）。
+     *
+     * @return array{logged_in: bool, name: ?string, vip: bool, label: string}
+     */
+    public function account(): array
+    {
+        if (! $this->hasCookie()) {
+            return [
+                'logged_in' => false,
+                'name' => null,
+                'vip' => false,
+                'label' => '未登录（游客身份，最高 720P）',
+            ];
+        }
+
+        $data = Cache::remember('bilibili:account', self::INFO_TTL, function (): array {
+            try {
+                $response = $this->request('https://api.bilibili.com/x/web-interface/nav');
+
+                return (int) ($response['code'] ?? -1) === 0 ? ($response['data'] ?? []) : [];
+            } catch (Throwable) {
+                return [];
+            }
+        });
+
+        if (($data['isLogin'] ?? false) !== true) {
+            return [
+                'logged_in' => false,
+                'name' => null,
+                'vip' => false,
+                'label' => '登录凭证无效或已过期，按游客身份解析',
+            ];
+        }
+
+        $vip = (int) ($data['vipStatus'] ?? 0) === 1 && (int) ($data['vipType'] ?? 0) > 0;
+
+        return [
+            'logged_in' => true,
+            'name' => (string) ($data['uname'] ?? ''),
+            'vip' => $vip,
+            'label' => ((string) ($data['uname'] ?? '已登录')).($vip ? '（大会员）' : '（普通用户）'),
         ];
     }
 

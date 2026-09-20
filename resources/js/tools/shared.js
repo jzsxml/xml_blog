@@ -215,8 +215,13 @@ export async function postJson(url, payload) {
 
     if (! response.ok) {
         const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+        const error = new Error(firstError || data?.message || `请求失败（HTTP ${response.status}）`);
 
-        throw new Error(firstError || data?.message || `请求失败（HTTP ${response.status}）`);
+        // 附带原始响应，便于调用方处理限流、验证码等场景
+        error.status = response.status;
+        error.payload = data;
+
+        throw error;
     }
 
     return data;
