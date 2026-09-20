@@ -1,3 +1,4 @@
+import { createParseGuard } from './parse-guard.js';
 import { copyText, initSamples, initToolkit, postJson, showFeedback, toast } from './shared.js';
 
 const SAMPLES = {
@@ -32,23 +33,6 @@ function shortUrl(url) {
     return url.length > URL_DISPLAY_LIMIT ? `${url.slice(0, URL_DISPLAY_LIMIT)}…` : url;
 }
 
-/**
- * GET 请求：用于读取配额状态与刷新验证码。
- */
-async function getJson(url) {
-    const response = await fetch(url, {
-        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    });
-
-    const data = await response.json().catch(() => null);
-
-    if (! response.ok) {
-        throw new Error(data?.message || `请求失败（HTTP ${response.status}）`);
-    }
-
-    return data;
-}
-
 function init() {
     const root = document.querySelector('[data-tool]');
 
@@ -71,20 +55,13 @@ function init() {
     const player = find('video-player');
     const runButton = find('video-run');
 
-    const captchaCard = find('video-captcha-card');
-    const captchaImage = find('video-captcha-image');
-    const captchaInput = find('video-captcha-input');
-    const captchaNote = find('video-captcha-note');
-    const captchaHint = find('video-captcha-hint');
-    const quotaLine = find('video-quota');
-    const captchaEndpoint = root.dataset.captchaEndpoint;
+    const guard = createParseGuard(root, {
+        captchaEndpoint: root.dataset.captchaEndpoint,
+        runLabel: '解析地址',
+    });
 
     let payload = null;
     let sequence = 0;
-    let challenge = '';
-    let captchaRequired = false;
-    let cooling = false;
-    let cooldownTimer = null;
 
     const mainUrl = () => payload?.play_url ?? payload?.video_url ?? '';
 
@@ -284,133 +261,6 @@ function init() {
         renderHistory();
     };
 
-    /**
-     * 展示剩余配额与验证状态。
-     */
-    const syncGuard = (state) => {
-        if (! state) {
-            return;
-        }
-
-        const quota = state.quota;
-
-        if (quota) {
-            const parts = [
-                `今日剩余解析 ${quota.day_left}/${quota.day_limit} 次`,
-                `每分钟上限 ${quota.minute_limit} 次`,
-            ];
-
-            if (quota.verified) {
-                parts.push('身份已验证，免验证码');
-            } else if (quota.free_left > 0) {
-                parts.push(`免验证额度剩余 ${quota.free_left} 次`);
-            } else {
-                parts.push('免验证额度已用完，需要验证码');
-            }
-
-            quotaLine.textContent = parts.join(' · ');
-        }
-
-        renderCaptcha(state);
-    };
-
-    /**
-     * 渲染验证码内容：优先图片，其次算术题。
-     */
-    const renderCaptchaMedia = (captcha) => {
-        captchaImage.replaceChildren();
-
-        if (captcha.image) {
-            const image = document.createElement('img');
-            image.src = captcha.image;
-            image.alt = '图形验证码';
-            image.className = 'h-full w-full object-contain';
-            captchaImage.append(image);
-            captchaImage.classList.remove('font-mono', 'text-base');
-        } else {
-            captchaImage.textContent = captcha.question ?? '请输入计算结果';
-            captchaImage.classList.add('font-mono', 'text-base');
-        }
-
-        captchaHint.textContent = captcha.hint ?? '';
-    };
-
-    /**
-     * 需要验证码时展示验证码面板。
-     */
-    const renderCaptcha = (state) => {
-        if (! state) {
-            return;
-        }
-
-        captchaRequired = Boolean(state.captcha_required) && ! state.verified;
-
-        if (state.captcha) {
-            challenge = state.captcha.challenge;
-            renderCaptchaMedia(state.captcha);
-        }
-
-        captchaNote.textContent = state.verified
-            ? '已通过验证，当前免验证码'
-            : (captchaRequired ? '需要输入验证码' : '免验证额度内，暂不需要验证码');
-
-        captchaCard.classList.toggle('hidden', ! captchaRequired);
-
-        if (! captchaRequired) {
-            captchaInput.value = '';
-            challenge = '';
-        }
-    };
-
-    /**
-     * 拉取配额状态；需要验证码时会同时带回一张新图片。
-     */
-    const loadStatus = async (focusCaptcha = false) => {
-        try {
-            syncGuard(await getJson(captchaEndpoint));
-        } catch {
-            // 状态接口失败不影响解析主流程
-        }
-
-        if (focusCaptcha && ! captchaCard.classList.contains('hidden')) {
-            captchaInput.focus();
-        }
-    };
-
-    /**
-     * 被限流时按钮倒计时，避免用户连续点击。
-     */
-    const startCooldown = (seconds) => {
-        const wait = Math.max(0, Math.min(Number(seconds) || 0, 180));
-
-        if (wait === 0) {
-            return;
-        }
-
-        let left = wait;
-
-        clearInterval(cooldownTimer);
-        cooling = true;
-        runButton.disabled = true;
-        runButton.textContent = `请等待 ${left}s`;
-
-        cooldownTimer = setInterval(() => {
-            left -= 1;
-
-            if (left <= 0) {
-                clearInterval(cooldownTimer);
-                cooldownTimer = null;
-                cooling = false;
-                runButton.disabled = false;
-                runButton.textContent = '解析地址';
-
-                return;
-            }
-
-            runButton.textContent = `请等待 ${left}s`;
-        }, 1000);
-    };
-
     const run = async () => {
         const url = input.value.trim();
 
@@ -421,10 +271,12 @@ function init() {
             return;
         }
 
-        if (captchaRequired && captchaInput.value.trim() === '') {
-            captchaCard.classList.remove('hidden');
-            captchaInput.focus();
-            showFeedback(status, '请先输入图中的验证码。');
+        const captchaIssue = guard.validate();
+
+        if (captchaIssue) {
+            guard.revealCaptcha();
+            guard.focusCaptcha();
+            showFeedback(status, captchaIssue);
 
             return;
         }
@@ -440,15 +292,14 @@ function init() {
                 url,
                 quality: Number(quality.value),
                 format: format.value,
-                captcha_challenge: challenge,
-                captcha_code: captchaInput.value.trim(),
+                ...guard.fields(),
             });
 
             if (current !== sequence) {
                 return;
             }
 
-            captchaInput.value = '';
+            guard.afterSuccess();
             render(data);
             remember(data);
             showFeedback(
@@ -457,7 +308,7 @@ function init() {
                 'ok',
             );
 
-            await loadStatus();
+            await guard.load();
         } catch (error) {
             if (current !== sequence) {
                 return;
@@ -468,27 +319,9 @@ function init() {
             empty.classList.remove('hidden');
             showFeedback(status, error.message);
 
-            const guard = error.payload;
-
-            if (guard) {
-                if (guard.captcha_required) {
-                    captchaCard.classList.remove('hidden');
-                }
-
-                if (guard.captcha_consumed || ! challenge) {
-                    // 验证码已作废或过期，换一张新的
-                    await loadStatus(true);
-                } else {
-                    syncGuard(guard);
-                    captchaInput.select();
-                }
-            }
-
-            if (error.status === 429) {
-                startCooldown(guard?.retry_after ?? 0);
-            }
+            await guard.handleError(error);
         } finally {
-            if (current === sequence && ! cooling) {
+            if (current === sequence && ! guard.isCooling()) {
                 runButton.disabled = false;
                 runButton.textContent = '解析地址';
             }
@@ -556,17 +389,10 @@ function init() {
         toast('已清空解析记录');
     });
 
-    captchaImage.addEventListener('click', () => loadStatus(true));
-
-    captchaInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            run();
-        }
-    });
+    guard.onEnter(run);
 
     renderHistory();
-    loadStatus();
+    guard.load();
 }
 
 if (typeof document !== 'undefined') {

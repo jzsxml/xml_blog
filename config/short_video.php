@@ -1,0 +1,60 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | 各平台 Cookie（可选，但能显著提高成功率）
+    |--------------------------------------------------------------------------
+    |
+    | 抖音、快手、小红书对未登录请求经常返回风控或空数据，建议填入浏览器中的
+    | Cookie（登录后在开发者工具 → Network → 请求头中复制完整 Cookie 值）。
+    |
+    */
+
+    'cookies' => [
+        'douyin' => env('SHORT_VIDEO_DOUYIN_COOKIE'),
+        'kuaishou' => env('SHORT_VIDEO_KUAISHOU_COOKIE'),
+        'xiaohongshu' => env('SHORT_VIDEO_XIAOHONGSHU_COOKIE'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | 请求超时（秒）与结果缓存时间（秒）
+    |--------------------------------------------------------------------------
+    */
+
+    'timeout' => (int) env('SHORT_VIDEO_TIMEOUT', 15),
+
+    'cache_ttl' => (int) env('SHORT_VIDEO_CACHE_TTL', 600),
+
+    /*
+    |--------------------------------------------------------------------------
+    | 预览代理
+    |--------------------------------------------------------------------------
+    |
+    | 平台 CDN（实测抖音 douyinvod 系）会校验 Referer：带着第三方站点域名请求直接返回
+    | 403，浏览器里的 <video> 因此无法播放。前端预览改为请求本站代理地址，由服务端以
+    | 「不带 Referer」的请求头取流并转发，同时透传 Range 以支持拖动进度条。
+    |
+    | stream_hosts 是允许被代理的域名后缀白名单，避免代理被当成开放转发使用。
+    |
+    */
+
+    'stream_ttl' => (int) env('SHORT_VIDEO_STREAM_TTL', 21600),
+
+    'stream_hosts' => [
+        // 抖音系
+        'douyin.com', 'iesdouyin.com', 'douyinvod.com', 'douyinpic.com', 'douyinstatic.com',
+        'snssdk.com', 'ixigua.com', 'pstatp.com', 'bytedance.com', 'byteimg.com', 'zjcdn.com',
+        // 快手系
+        'kuaishou.com', 'gifshow.com', 'chenzhongtech.com', 'kwimgs.com', 'yximgs.com',
+        // 小红书
+        'xiaohongshu.com', 'xhslink.com', 'xhscdn.com',
+        // 微博
+        'weibo.com', 'weibo.cn', 't.cn', 'sinaimg.cn', 'weibocdn.com', 'miaopai.com',
+        // 今日头条 / 皮皮虾
+        'toutiao.com', 'toutiaoimg.com', 'pipix.com', 'pipixia.com', 'hulushe.com', 'qcdntt.com',
+    ],
+
+];

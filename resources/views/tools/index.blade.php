@@ -8,7 +8,7 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 13 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            共 14 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
             汉字拼音、简繁转换、金额大写、IP 查询与视频解析由服务端接口计算，数据不会长期保存。
         </p>
     </header>
@@ -123,6 +123,14 @@
                     'tags' => ['BV / av', '真实地址', '在线预览'],
                     'icon' => '▶',
                     'color' => 'from-pink-500 to-rose-500',
+                ],
+                [
+                    'route' => 'tools.short-video',
+                    'name' => '短视频去水印',
+                    'desc' => '粘贴抖音、快手、小红书、微博、今日头条、皮皮虾分享链接，解析无水印视频、封面、作者与背景音乐，支持图集与实况图。',
+                    'tags' => ['抖音 / 快手', '无水印', '图集'],
+                    'icon' => '🎬',
+                    'color' => 'from-fuchsia-500 to-pink-500',
                 ],
             ],
         ];

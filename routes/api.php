@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\Tools\ChineseConverterController;
 use App\Http\Controllers\Api\Tools\IpController;
 use App\Http\Controllers\Api\Tools\PinyinController;
 use App\Http\Controllers\Api\Tools\RmbController;
+use App\Http\Controllers\Api\Tools\ShortVideoController;
+use App\Http\Controllers\Api\Tools\ShortVideoStreamController;
 use App\Http\Controllers\Api\Tools\VideoCaptchaController;
 use App\Http\Controllers\Api\Tools\VideoController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +25,12 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('chinese-convert', ChineseConverterController::class)->name('api.tools.chinese');
     Route::post('rmb', RmbController::class)->name('api.tools.rmb');
     Route::post('ip', IpController::class)->name('api.tools.ip');
+    // 视频类解析（B 站 / 短视频）共用同一套配额与验证码
     Route::get('video/captcha', VideoCaptchaController::class)->name('api.tools.video.captcha');
     Route::post('video', VideoController::class)->name('api.tools.video');
+    Route::post('short-video', ShortVideoController::class)->name('api.tools.short-video');
 });
+
+// 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额
+Route::get('tools/short-video/stream', ShortVideoStreamController::class)
+    ->name('api.tools.short-video.stream');

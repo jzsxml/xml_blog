@@ -57,6 +57,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('markup', 'tools.markup')->name('markup');
     Route::view('ip', 'tools.ip')->name('ip');
     Route::view('video', 'tools.video')->name('video');
+    Route::view('short-video', 'tools.short-video')->name('short-video');
 });
 
 /*

@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="mt-4 flex flex-wrap items-center gap-2">
-                    <button type="button" id="video-run" class="tool-btn">解析地址</button>
+                    <button type="button" id="video-run" data-guard-run class="tool-btn">解析地址</button>
                     <button type="button" id="video-reset" class="tool-btn-ghost">重置</button>
 
                     <span class="ml-auto text-xs {{ $hasCookie ? 'text-emerald-600' : 'text-amber-600' }}">
@@ -84,32 +84,12 @@
                     </span>
                 </div>
 
-                <p id="video-quota" class="mt-3 text-xs text-slate-400"></p>
+                <p data-guard-quota class="mt-3 text-xs text-slate-400"></p>
                 <p id="video-status" class="mt-3 hidden"></p>
             </section>
 
             {{-- 人机验证 --}}
-            <section id="video-captcha-card" class="tool-card hidden">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label for="video-captcha-input" class="tool-label mb-0">安全验证</label>
-                    <span id="video-captcha-note" class="text-xs text-slate-400"></span>
-                </div>
-
-                <div class="mt-3 flex flex-wrap items-start gap-3">
-                    <button type="button" id="video-captcha-image" title="点击刷新验证码"
-                            class="grid h-[60px] w-[168px] shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-400"></button>
-
-                    <div class="min-w-[12rem] flex-1">
-                        <input id="video-captcha-input" type="text" autocomplete="off" spellcheck="false" maxlength="8"
-                               class="tool-input font-mono uppercase tracking-[0.3em]"
-                               placeholder="输入图中字符（不区分大小写）">
-                        <p id="video-captcha-hint" class="tool-hint">
-                            点击左侧图片可刷新验证码；通过验证后 {{ round(config('bilibili.limits.verified_ttl') / 60) }} 分钟内免验证，
-                            但仍受次数限制。
-                        </p>
-                    </div>
-                </div>
-            </section>
+            @include('tools.partials.parse-guard')
 
             {{-- 最近解析 --}}
             <section id="video-history-card" class="tool-card hidden">
