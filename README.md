@@ -1,1 +1,262 @@
-我的博客和工具箱
+# 我的博客和工具箱
+
+一个基于 **Laravel 13** 的博客 + 在线工具箱项目。前台是可自由维护的博客站点（文章、分类、标签、单页、资源下载），后台是完整的内容管理系统，`/tools` 下另有 14 个开发与日常效率工具。
+
+- 前台：文章列表 / 关键词搜索 / 分类筛选 / 详情与相关推荐 / 单页 / 资源下载
+- 后台：仪表盘 + 文章、分类、标签、单页、区块（广告位）、资源六类内容管理
+- 工具：JSON 格式化、代码压缩、加密编码、二维码、汉字拼音、简繁转换、金额大写、IP 查询、B 站解析、短视频去水印等 14 个
+- 接口：`/api/tools/*` 可直接复用，返回 JSON，带限流与人机验证
+
+## 技术栈
+
+| 层次 | 说明 |
+| --- | --- |
+| 后端框架 | Laravel 13（PHP >= 8.3） |
+| 数据库 | 默认 SQLite，可切换 MySQL |
+| 前端 | Blade 模板 + Tailwind CSS 4 + Vite 8 |
+| 富文本 | Quill（后台文章 / 单页编辑） |
+| 服务端工具包 | `overtrue/pinyin`（拼音）、`overtrue/php-opencc`（简繁）、`zoujingli/ip2region`（离线 IP 库） |
+| 前端工具库 | `qrcode`、`jsqr`、`crypto-js`、`sql-formatter`、`csso`、`terser` |
+
+## 环境要求
+
+- PHP >= 8.3，扩展：`mbstring`、`pdo_sqlite`（或 `pdo_mysql`）、`zip`、`fileinfo`、`gd`（验证码图片生成，缺失时自动降级为算术题）、`curl` / `openssl`
+- Composer 2.x（建议使用最新版）
+- Node.js >= 20 + npm
+- 网络可访问 B 站 / 短视频平台（仅视频解析类工具需要）
+
+## 快速开始
+
+在项目根目录依次执行（Windows PowerShell）：
+
+```powershell
+# 1. 安装后端依赖
+composer install
+
+# 2. 初始化环境文件并生成 APP_KEY
+Copy-Item .env.example .env
+php artisan key:generate
+
+# 3. 创建 SQLite 数据库文件（仓库中不包含该文件）
+New-Item -ItemType File -Force database/database.sqlite
+
+# 4. 建表并写入演示数据（文章 / 分类 / 标签 / 单页 / 区块 / 资源）
+php artisan migrate --seed
+
+# 5. 安装并构建前端资源
+npm install
+npm run build
+
+# 6. 可选：为文章封面图建立软链接（public/storage -> storage/app/public）
+php artisan storage:link
+```
+
+macOS / Linux 只需替换两条命令：
+
+```bash
+cp .env.example .env
+touch database/database.sqlite
+```
+
+也可以直接用项目内置的一键脚本（不包含演示数据，执行后需再手动 `php artisan db:seed`）：
+
+```powershell
+composer run setup
+```
+
+## 启动项目
+
+### 开发模式（推荐，一条命令）
+
+```powershell
+composer run dev
+```
+
+它等价于 `php artisan dev`（Laravel 13.16+ 内置），会**同时启动**：
+
+- HTTP 开发服务器（默认 `http://127.0.0.1:8000`）
+- 队列监听 `queue:listen`
+- 实时日志面板 `pail`
+- Vite 前端热更新
+
+### 分别启动
+
+如果不想用内置的开发命令，可以开两个终端：
+
+```powershell
+# 终端 1：Web 服务
+php artisan serve            # 可用 --host=0.0.0.0 --port=8080 自定义
+
+# 终端 2：前端热更新
+npm run dev
+```
+
+### 生产环境
+
+```powershell
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize        # 缓存配置与路由，可选
+```
+
+## 访问地址与演示账号
+
+| 入口 | 地址 |
+| --- | --- |
+| 前台首页 | http://127.0.0.1:8000/ |
+| 在线工具 | http://127.0.0.1:8000/tools |
+| 资源下载 | http://127.0.0.1:8000/resources |
+| 后台管理 | http://127.0.0.1:8000/admin |
+| 健康检查 | http://127.0.0.1:8000/up |
+
+演示账号（由 `DatabaseSeeder` 创建）：**admin@example.com** / **password**
+
+## 功能一览
+
+### 前台
+
+| 功能 | 地址 | 说明 |
+| --- | --- | --- |
+| 文章列表 | `/` | 关键词搜索（标题 / 摘要 / 正文）、分类筛选（选中父分类会包含子分类）、每页 6 篇并保留查询条件 |
+| 文章详情 | `/posts/{slug}` | 阅读量自增、相关文章推荐（同分类）、标签云、分类树、区块广告位 |
+| 分类页 | `/categories/{slug}` | 按分类浏览文章 |
+| 标签页 | `/tags/{slug}` | 按标签浏览文章 |
+| 单页 | `/p/{slug}`、`/about` | 内容全部由后台「单页管理」维护，可勾选是否显示在导航 |
+| 资源下载 | `/resources` | 搜索、按类型筛选（PDF / 压缩包 / 安装程序 / 办公文档 / 文本 / 媒体 / 网盘资源）、分页 |
+| 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数 |
+| 在线工具 | `/tools` | 14 个工具，见下表 |
+
+### 后台（`/admin`，需登录）
+
+| 模块 | 说明 |
+| --- | --- |
+| 仪表盘 | 文章总数 / 已发布 / 累计阅读 / 资源与下载量 / 分类 / 单页 / 区块统计，外加「最近更新」与「阅读排行」 |
+| 文章管理 | 增删改查、草稿与发布、发布时间、封面图上传（自动替换与清理旧图）、标签、slug 自动生成并保证唯一、搜索与状态筛选 |
+| 分类管理 | 支持多级分类（`parent_id` + 后代 ID 聚合查询） |
+| 标签管理 | 可在文章表单中用逗号 / 空格批量输入，自动创建不存在的标签 |
+| 单页管理 | 富文本编辑、状态、排序、是否加入前台导航 |
+| 区块管理 | 广告代码 / 统计脚本 / 公告等片段，8 个插槽位置（全站顶部、页脚、首页底部、文章顶部 / 底部 / 侧栏、单页底部、工具页顶部），支持 html 与纯文本两种类型、启用停用、排序 |
+| 资源管理 | 本地文件上传（单文件上限 8 MB，禁止上传 php / sh / py 等脚本后缀）或网盘链接（百度、阿里云、夸克、天翼、迅雷、蓝奏等），含下载计数与后台预览下载 |
+
+区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
+
+### 在线工具（14 个）
+
+| 分组 | 工具 | 地址 | 运行位置 |
+| --- | --- | --- | --- |
+| 开发工具 | JSON 解析 / 格式化（校验、压缩、转义、转 JS / TS / PHP） | `/tools/json` | 浏览器本地 |
+| 开发工具 | 代码压缩 / 格式化（JS、CSS、HTML、JSON、SQL，显示压缩比） | `/tools/code` | 浏览器本地 |
+| 开发工具 | 加密 / 编码（Base64、URL、Hex、MD5 / SHA、AES） | `/tools/crypto` | 浏览器本地 |
+| 开发工具 | JS / HTML 转换（转义、模板字符串、document.write、实体还原） | `/tools/markup` | 浏览器本地 |
+| 中文处理 | 汉字转拼音（多音字、首字母、slug、声调符号 / 数字） | `/tools/pinyin` | 服务端接口 |
+| 中文处理 | 简体 / 繁体转换（OpenCC，支持台湾正体、香港繁体、日本新字体） | `/tools/chinese` | 服务端接口 |
+| 中文处理 | 人民币金额大写（双向转换，元角分与万亿进位） | `/tools/rmb` | 服务端接口 |
+| 中文处理 | 大小写 / 全角半角（命名风格转换、空白清理） | `/tools/case` | 浏览器本地 |
+| 中文处理 | 文本处理（去重、排序、去空行、加行号、字数统计） | `/tools/text` | 浏览器本地 |
+| 实用工具 | 二维码生成 / 解析（可调尺寸、容错、配色，下载 PNG） | `/tools/qrcode` | 浏览器本地 |
+| 实用工具 | 生成 / 转换（UUID、随机密码、时间戳、颜色、进制） | `/tools/generate` | 浏览器本地 |
+| 实用工具 | IP 地址查询（离线库归属地、私网判断、网段计算） | `/tools/ip` | 服务端接口 |
+| 实用工具 | B 站视频解析（BV / av 号，清晰度与格式选择、在线预览） | `/tools/video` | 服务端接口 |
+| 实用工具 | 短视频去水印（抖音、快手、小红书、微博、今日头条、皮皮虾） | `/tools/short-video` | 服务端接口 |
+
+新增工具的做法：在 `resources/js/tools/` 添加入口脚本，注册到 `vite.config.js` 的 `input`，再新增对应的 Blade 页面与路由（`routes/web.php` 的 `tools` 分组）。
+
+### 开放接口（`/api/tools/*`）
+
+统一使用 `POST` + JSON，普通接口限流 60 次 / 分钟。
+
+| 方法 | 地址 | 参数 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/tools/pinyin` | `text`、`mode`、`tone`、`separator`、`uppercase`、`capitalize` | 汉字转拼音 |
+| POST | `/api/tools/chinese-convert` | `text`、`strategy`（如 `S2T`） | 简繁转换 |
+| POST | `/api/tools/rmb` | `text`、`direction`（`to-upper` / `to-number`） | 金额大小写 |
+| POST | `/api/tools/ip` | `ip`（留空则查询访问者自身 IP） | IP 归属地与格式信息 |
+| GET | `/api/tools/video/captcha` | — | 获取人机验证挑战（含配额状态） |
+| POST | `/api/tools/video` | `url`、`quality`、`format`、`captcha_challenge`、`captcha_code` | B 站视频解析 |
+| POST | `/api/tools/short-video` | `url`、`platform`、`captcha_challenge`、`captcha_code` | 短视频去水印解析 |
+| GET | `/api/tools/short-video/stream` | 签名参数 | 视频预览代理（透传 Range，供浏览器拖动进度条） |
+
+示例：
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/tools/pinyin \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"text":"重庆火锅","mode":"sentence","tone":"symbol"}'
+```
+
+视频解析类接口额外有防护（配置见 `config/bilibili.php` 的 `limits`）：冷却 2 秒、每 IP 每分钟 10 次、每天 300 次请求、每天 100 次解析，前 5 次解析免验证码，通过验证码后 30 分钟内免验证（次数限制依然生效）。
+
+## 目录结构
+
+```
+app/
+├── Http/Controllers/
+│   ├── Admin/       后台：文章、分类、标签、单页、区块、资源、登录、仪表盘
+│   ├── Blog/        前台：文章、分类、标签、单页、资源
+│   └── Api/Tools/   在线工具接口
+├── Models/          Post、Category、Tag、Page、Block、Resource、User
+├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、验证码、解析防护
+└── Support/         Bilibili / ShortVideo 解析实现（短视频解析源自开源项目 jiuhunwl/short_videos，MIT）
+config/              bilibili.php、short_video.php 为工具相关配置
+database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源共 11 个迁移
+database/seeders/    演示数据（含生成的示例资源文件）
+resources/js/tools/  各在线工具的前端脚本
+resources/views/     Blade 模板（layouts / blog / admin / tools）
+routes/              web.php 前台与后台、api.php 工具接口、console.php 命令
+```
+
+## 可选配置（`.env`）
+
+| 变量 | 说明 |
+| --- | --- |
+| `APP_NAME` | 站点名称，显示在前台页头、页脚与后台侧栏 |
+| `APP_URL` | 站点地址，影响生成的链接 |
+| `DB_CONNECTION` / `DB_*` | 默认 `sqlite`；改为 `mysql` 并填写主机、库名、账号即可切换 |
+| `BILIBILI_SESSDATA` | B 站登录 Cookie 中的 `SESSDATA`，填写后可解析 1080P 及以上清晰度（不填仅约 360P） |
+| `BILIBILI_TIMEOUT` | B 站接口超时秒数，默认 15 |
+| `SHORT_VIDEO_DOUYIN_COOKIE` / `SHORT_VIDEO_KUAISHOU_COOKIE` / `SHORT_VIDEO_XIAOHONGSHU_COOKIE` | 对应平台登录后的完整 Cookie，显著提高解析成功率 |
+| `SHORT_VIDEO_TIMEOUT` / `SHORT_VIDEO_CACHE_TTL` / `SHORT_VIDEO_STREAM_TTL` | 请求超时、结果缓存、预览代理签名有效期 |
+
+> 抖音必须使用带登录态的 Cookie（如 `sessionid`、`ttwid` 等），只填设备标识会按游客处理并解析失败。
+
+## 常用命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `composer run dev` | 一键启动开发环境（服务、队列、日志、Vite） |
+| `php artisan dev` | 同上，等价写法 |
+| `php artisan serve` | 仅启动 Web 服务 |
+| `npm run dev` / `npm run build` | 前端热更新 / 生产构建 |
+| `php artisan migrate --seed` | 迁移并写入演示数据 |
+| `php artisan db:seed` | 仅写入演示数据（可重复执行） |
+| `php artisan migrate:fresh --seed` | 重建数据库并填充数据（会清空现有数据） |
+| `composer run test` | 运行测试（`php artisan test`） |
+| `./vendor/bin/pint` | 代码风格格式化（Laravel Pint） |
+| `php artisan storage:link` | 建立封面图访问软链接 |
+| `php artisan optimize:clear` | 清理配置 / 路由 / 视图缓存 |
+
+## 常见问题
+
+**迁移时报错 `Database file at path ... does not exist`**
+先手动创建数据库文件：`New-Item -ItemType File -Force database/database.sqlite`，然后重新执行 `php artisan migrate --seed`。
+
+**迁移时报错 `could not find driver`**
+PHP 未启用 SQLite 扩展。执行 `php --ini` 查看实际加载的 `php.ini`，把其中 `;extension=pdo_sqlite` 与 `;extension=sqlite3` 行首的分号去掉后重试，可用 `php -m | findstr sqlite` 验证（phpstudy 等多版本环境需对当前 CLI 使用的那个版本逐一开启）。
+
+**文章封面图不显示**
+本地磁盘上的封面通过 `public/storage` 软链接访问，执行 `php artisan storage:link`；Windows 上若提示失败，请以管理员身份运行终端或开启「开发者模式」。
+
+**视频解析提示「需要验证码」或频繁失败**
+连续解析 5 次后会要求填写验证码；同时受冷却、每分钟与每日配额限制。填写对应的 Cookie（见上文 `.env` 配置）可明显提高成功率；小红书需使用 App 分享出来带 `xsec_token` 的链接。
+
+**上传资源失败**
+单个文件上限由 `Admin\ResourceController::MAX_SIZE_KB`（8 MB）与 `php.ini` 的 `upload_max_filesize`、`post_max_size` 共同决定。更大的文件建议在后台把资源来源切换为「网盘链接」。
+
+**Composer 版本过旧导致依赖安装报错**
+升级 Composer 后重试：`composer self-update`。
+
+## 许可
+
+演示项目代码可自由参考使用；`app/Support/ShortVideo/Upstream` 下的解析实现源自开源项目 [jiuhunwl/short_videos](https://github.com/jiuhunwl/short_videos)（MIT）。
