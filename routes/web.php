@@ -47,6 +47,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('rmb', 'tools.rmb')->name('rmb');
     Route::view('case', 'tools.case')->name('case');
     Route::view('markup', 'tools.markup')->name('markup');
+    Route::view('ip', 'tools.ip')->name('ip');
 });
 
 /*

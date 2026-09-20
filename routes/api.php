@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
+use App\Http\Controllers\Api\Tools\IpController;
 use App\Http\Controllers\Api\Tools\PinyinController;
 use App\Http\Controllers\Api\Tools\RmbController;
 use Illuminate\Support\Facades\Route;
@@ -19,4 +20,5 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('pinyin', PinyinController::class)->name('api.tools.pinyin');
     Route::post('chinese-convert', ChineseConverterController::class)->name('api.tools.chinese');
     Route::post('rmb', RmbController::class)->name('api.tools.rmb');
+    Route::post('ip', IpController::class)->name('api.tools.ip');
 });

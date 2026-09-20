@@ -22,6 +22,7 @@ export default defineConfig({
                 'resources/js/tools/rmb.js',
                 'resources/js/tools/case.js',
                 'resources/js/tools/markup.js',
+                'resources/js/tools/ip.js',
             ],
             refresh: true,
             fonts: [

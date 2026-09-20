@@ -16,6 +16,7 @@
         '实用工具' => [
             ['route' => 'tools.qrcode', 'name' => '二维码生成解析'],
             ['route' => 'tools.generate', 'name' => '生成与转换'],
+            ['route' => 'tools.ip', 'name' => 'IP 地址查询'],
         ],
     ];
 @endphp
@@ -25,7 +26,7 @@
         <a href="{{ route('tools.index') }}"
            class="tool-nav-link {{ request()->routeIs('tools.index') ? 'tool-nav-link-active' : '' }}">
             <span>全部工具</span>
-            <span class="text-[11px] text-slate-400">共 11 个</span>
+            <span class="text-[11px] text-slate-400">共 12 个</span>
         </a>
 
         @foreach ($toolGroups as $group => $items)

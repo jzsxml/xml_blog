@@ -8,8 +8,8 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 11 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
-            汉字拼音、简繁转换与金额大写由服务端接口计算，数据不会长期保存。
+            共 12 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            汉字拼音、简繁转换、金额大写与 IP 查询由服务端接口计算，数据不会长期保存。
         </p>
     </header>
 
@@ -107,6 +107,14 @@
                     'tags' => ['UUID', '时间戳', '颜色 / 进制'],
                     'icon' => '⚙',
                     'color' => 'from-cyan-500 to-sky-500',
+                ],
+                [
+                    'route' => 'tools.ip',
+                    'name' => 'IP 地址查询',
+                    'desc' => '离线库查询 IP 的国家、地区、城市与运营商，并判断地址类型、换算格式、计算 IPv4 网段。',
+                    'tags' => ['归属地', '私网判断', '网段计算'],
+                    'icon' => 'IP',
+                    'color' => 'from-blue-500 to-indigo-500',
                 ],
             ],
         ];
