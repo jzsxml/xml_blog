@@ -12,6 +12,7 @@
             ['route' => 'tools.rmb', 'name' => '金额大写'],
             ['route' => 'tools.case', 'name' => '大小写 / 全角半角'],
             ['route' => 'tools.text', 'name' => '文本处理'],
+            ['route' => 'tools.punycode', 'name' => '中文域名转码'],
         ],
         '实用工具' => [
             ['route' => 'tools.qrcode', 'name' => '二维码生成解析'],
@@ -33,7 +34,7 @@
         <a href="{{ route('tools.index') }}"
            class="tool-nav-link {{ request()->routeIs('tools.index') ? 'tool-nav-link-active' : '' }}">
             <span>全部工具</span>
-            <span class="text-[11px] text-slate-400">共 15 个</span>
+            <span class="text-[11px] text-slate-400">共 16 个</span>
         </a>
 
         @foreach ($toolGroups as $group => $items)

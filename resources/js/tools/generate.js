@@ -12,9 +12,26 @@ import {
     toTimestamp,
     uuidList,
 } from './lib/convert-utils.js';
-import { debounce, initTabs, initToolkit, showFeedback } from './shared.js';
+import { copyText, debounce, initTabs, initToolkit, showFeedback } from './shared.js';
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+/** 随机密码的强度预设：长度与字符集的组合 */
+const PASSWORD_PRESETS = [
+    { key: 'pin', length: 6, lower: false, upper: false, digits: true, symbols: false },
+    { key: 'easy', length: 8, lower: true, upper: true, digits: true, symbols: false },
+    { key: 'normal', length: 12, lower: true, upper: true, digits: true, symbols: true },
+    { key: 'strong', length: 16, lower: true, upper: true, digits: true, symbols: true },
+    { key: 'ultra', length: 24, lower: true, upper: true, digits: true, symbols: true },
+];
+
+/** 强度文案色调 → 进度条配色 */
+const PASSWORD_STRENGTH_TONES = {
+    'text-rose-500': 'bg-rose-400',
+    'text-amber-500': 'bg-amber-400',
+    'text-emerald-600': 'bg-emerald-500',
+    'text-slate-400': 'bg-slate-300',
+};
 
 function init() {
     const root = document.querySelector('[data-tool]');
@@ -48,40 +65,116 @@ function init() {
 
     /* ---------------- 随机密码 ---------------- */
     const passwordLength = find('pwd-length');
+    const passwordListBox = find('pwd-list');
+
+    const passwordOptions = () => ({
+        length: Number(passwordLength.value),
+        count: Number(find('pwd-count').value),
+        lower: find('pwd-lower').checked,
+        upper: find('pwd-upper').checked,
+        digits: find('pwd-digits').checked,
+        symbols: find('pwd-symbols').checked,
+        excludeAmbiguous: find('pwd-exclude').checked,
+    });
+
+    /** 手动改动任意选项后取消预设高亮 */
+    const clearPasswordPreset = () => {
+        root.querySelectorAll('[data-preset]').forEach((button) => {
+            button.classList.remove('tool-tab-active', 'border-indigo-300', 'text-indigo-600');
+        });
+    };
+
+    const markPasswordPreset = (key) => {
+        root.querySelectorAll('[data-preset]').forEach((button) => {
+            const active = button.dataset.preset === key;
+
+            button.classList.toggle('tool-tab-active', active);
+            button.classList.toggle('border-indigo-300', active);
+            button.classList.toggle('text-indigo-600', active);
+        });
+    };
 
     const generatePasswordList = () => {
         try {
-            const list = generatePasswords({
-                length: Number(passwordLength.value),
-                count: Number(find('pwd-count').value),
-                lower: find('pwd-lower').checked,
-                upper: find('pwd-upper').checked,
-                digits: find('pwd-digits').checked,
-                symbols: find('pwd-symbols').checked,
-                excludeAmbiguous: find('pwd-exclude').checked,
+            const list = generatePasswords(passwordOptions());
+
+            passwordListBox.replaceChildren();
+
+            list.forEach((password, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2';
+
+                const order = document.createElement('span');
+                order.className = 'shrink-0 text-[11px] text-slate-400';
+                order.textContent = String(index + 1).padStart(2, '0');
+
+                const code = document.createElement('code');
+                code.className = 'min-w-0 flex-1 break-all font-mono text-sm text-slate-700';
+                code.textContent = password;
+
+                const copy = document.createElement('button');
+                copy.type = 'button';
+                copy.className = 'tool-chip shrink-0';
+                copy.textContent = '复制';
+                copy.addEventListener('click', () => copyText(password, '已复制该密码'));
+
+                row.append(order, code, copy);
+                passwordListBox.append(row);
             });
 
             find('pwd-output').textContent = list.join('\n');
 
             const strength = passwordStrength(list[0]);
             const label = find('pwd-strength');
-            label.textContent = `强度：${strength.label}`;
+            label.textContent = `首条强度：${strength.label}`;
             label.className = `text-xs font-medium ${strength.tone}`;
+
+            const bar = find('pwd-strength-bar');
+            bar.className = `h-full rounded-full transition-all duration-300 ${PASSWORD_STRENGTH_TONES[strength.tone] ?? 'bg-slate-300'}`;
+            bar.style.width = `${strength.percent}%`;
 
             showFeedback(find('pwd-status'), `已生成 ${list.length} 个密码，每类所选字符至少出现一次。`, 'ok');
         } catch (error) {
+            passwordListBox.replaceChildren();
+            find('pwd-output').textContent = '';
             showFeedback(find('pwd-status'), error.message);
         }
     };
 
+    root.querySelectorAll('[data-preset]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const preset = PASSWORD_PRESETS.find((item) => item.key === button.dataset.preset);
+
+            if (! preset) {
+                return;
+            }
+
+            passwordLength.value = String(preset.length);
+            find('pwd-lower').checked = preset.lower;
+            find('pwd-upper').checked = preset.upper;
+            find('pwd-digits').checked = preset.digits;
+            find('pwd-symbols').checked = preset.symbols;
+
+            find('pwd-length-label').textContent = `${passwordLength.value} 位`;
+            markPasswordPreset(preset.key);
+            generatePasswordList();
+        });
+    });
+
     passwordLength.addEventListener('input', () => {
         find('pwd-length-label').textContent = `${passwordLength.value} 位`;
+        clearPasswordPreset();
+        generatePasswordList();
+    });
+
+    ['pwd-count', 'pwd-lower', 'pwd-upper', 'pwd-digits', 'pwd-symbols', 'pwd-exclude'].forEach((id) => {
+        find(id).addEventListener('change', () => {
+            clearPasswordPreset();
+            generatePasswordList();
+        });
     });
 
     find('pwd-generate').addEventListener('click', generatePasswordList);
-    ['pwd-count', 'pwd-lower', 'pwd-upper', 'pwd-digits', 'pwd-symbols', 'pwd-exclude'].forEach((id) => {
-        find(id).addEventListener('change', generatePasswordList);
-    });
 
     /* ---------------- 随机字符串 ---------------- */
     const generateRandomString = () => {
@@ -246,9 +339,10 @@ function init() {
         find(id).addEventListener('change', convertBaseValue);
     });
 
-    // 初始状态
+    // 初始状态（随机密码的默认设置与「强」预设一致）
     syncLoremLabel();
     generateUuid();
+    markPasswordPreset('strong');
     generatePasswordList();
     generateRandomString();
     generateLorem();

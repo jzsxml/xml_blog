@@ -8,7 +8,7 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 15 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            共 16 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
             汉字拼音、简繁转换、金额大写、IP 查询与视频解析由服务端接口计算，数据不会长期保存。
         </p>
     </header>
@@ -109,6 +109,14 @@
                     'tags' => ['去重', '排序', '统计'],
                     'icon' => '¶',
                     'color' => 'from-orange-500 to-amber-500',
+                ],
+                [
+                    'route' => 'tools.punycode',
+                    'name' => '中文域名转码',
+                    'desc' => '把中文域名（IDN）转换成 Punycode 标准编码（xn-- 前缀），支持粘贴整条链接、逐段对照与一键复制。',
+                    'tags' => ['Punycode', 'IDN', 'xn--'],
+                    'icon' => '域',
+                    'color' => 'from-cyan-500 to-blue-500',
                 ],
             ],
             '实用工具' => [

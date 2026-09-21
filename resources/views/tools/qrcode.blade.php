@@ -40,8 +40,8 @@
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="qr-size" class="tool-label">尺寸：<span id="qr-size-label">320 px</span></label>
-                            <input id="qr-size" type="range" min="128" max="1024" step="32" value="320"
+                            <label for="qr-size" class="tool-label">尺寸：<span id="qr-size-label">260 px</span></label>
+                            <input id="qr-size" type="range" min="128" max="1024" step="32" value="260"
                                    class="w-full accent-indigo-600">
                         </div>
 
@@ -84,11 +84,17 @@
                 </section>
 
                 <section class="tool-card">
-                    <label class="tool-label">预览</label>
-                    <div id="qr-preview" class="mt-2 grid place-items-center rounded-xl border border-slate-200 bg-slate-50 p-5">
-                        <canvas id="qr-canvas" class="max-w-full rounded-lg bg-white"></canvas>
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="tool-label">预览</label>
+                        <span id="qr-meta" class="text-[11px] tabular-nums text-slate-400"></span>
                     </div>
-                    <p class="tool-hint">修改内容或参数后会自动重新生成。</p>
+                    {{-- 画布按 1:1 缩放适配卡片宽度并限高，避免大尺寸时被拉伸变形 --}}
+                    <div id="qr-preview" class="mt-2 flex min-h-[15rem] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <canvas id="qr-canvas" class="block h-auto max-h-[22rem] w-auto max-w-full rounded-lg bg-white shadow-sm"></canvas>
+                    </div>
+                    <p class="tool-hint">
+                        预览会按比例缩放以适配版面，下载的 PNG 仍为所选尺寸（<span id="qr-size-hint">320</span> px）。
+                    </p>
                 </section>
             </div>
 
@@ -116,8 +122,8 @@
 
                 <section class="tool-card">
                     <label class="tool-label">图片预览</label>
-                    <div class="mt-2 grid min-h-[12rem] place-items-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
-                        <img id="qr-decode-preview" alt="二维码图片预览" class="hidden max-w-full rounded-lg">
+                    <div class="mt-2 flex min-h-[12rem] items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+                        <img id="qr-decode-preview" alt="二维码图片预览" class="hidden h-auto max-h-[18rem] max-w-full rounded-lg object-contain">
                         <p id="qr-preview-empty" class="text-xs text-slate-400">拖拽图片到此处也可识别</p>
                     </div>
                 </section>

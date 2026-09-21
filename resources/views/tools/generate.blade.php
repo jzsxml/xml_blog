@@ -17,7 +17,9 @@
             <span class="text-slate-500">生成与转换</span>
         </nav>
         <h1 class="mt-3 text-2xl font-bold text-slate-900">生成与转换工具</h1>
-        <p class="mt-1.5 text-sm text-slate-500">UUID、随机密码、随机字符串、占位文本，以及时间戳、颜色、进制转换。</p>
+        <p class="mt-1.5 text-sm text-slate-500">
+            UUID、随机密码、随机字符串、占位文本，以及时间戳、颜色、进制转换。
+        </p>
     </header>
 
     <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -68,20 +70,33 @@
                         <h2 class="text-base font-semibold text-slate-900">随机密码</h2>
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="pwd-strength" class="text-xs font-medium text-slate-400"></span>
-                            <button type="button" class="tool-chip" data-copy="#pwd-output">复制</button>
+                            <button type="button" class="tool-chip" data-copy="#pwd-output" data-copy-message="已复制全部密码">复制全部</button>
                             <button type="button" class="tool-chip" data-download="#pwd-output" data-filename="passwords.txt">下载</button>
                         </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="self-center text-xs text-slate-400">强度预设：</span>
+                        <button type="button" class="tool-chip" data-preset="pin">纯数字 PIN</button>
+                        <button type="button" class="tool-chip" data-preset="easy">简单</button>
+                        <button type="button" class="tool-chip" data-preset="normal">普通</button>
+                        <button type="button" class="tool-chip" data-preset="strong">强</button>
+                        <button type="button" class="tool-chip" data-preset="ultra">极强</button>
+                    </div>
+
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div id="pwd-strength-bar" class="h-full w-0 rounded-full bg-slate-300 transition-all duration-300"></div>
                     </div>
 
                     <div class="flex flex-wrap items-end gap-x-5 gap-y-3">
                         <div class="w-full sm:w-64">
                             <label for="pwd-length" class="tool-label">长度：<span id="pwd-length-label">16 位</span></label>
-                            <input id="pwd-length" type="range" min="6" max="64" value="16" class="w-full accent-indigo-600">
+                            <input id="pwd-length" type="range" min="4" max="64" value="16" class="w-full accent-indigo-600">
                         </div>
 
                         <div>
                             <label for="pwd-count" class="tool-label">数量</label>
-                            <input id="pwd-count" type="number" min="1" max="50" value="5" class="tool-input w-24">
+                            <input id="pwd-count" type="number" min="1" max="20" value="5" class="tool-input w-24">
                         </div>
 
                         <button type="button" id="pwd-generate" class="tool-btn">重新生成</button>
@@ -110,7 +125,10 @@
                         </label>
                     </div>
 
-                    <pre id="pwd-output" data-output class="tool-output" style="min-height: 7rem"></pre>
+                    <div id="pwd-list" class="space-y-2"></div>
+
+                    {{-- 纯文本副本：供「复制全部 / 下载」使用 --}}
+                    <pre id="pwd-output" data-output class="hidden"></pre>
                     <p id="pwd-status" class="hidden"></p>
                 </section>
 

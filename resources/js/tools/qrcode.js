@@ -31,6 +31,8 @@ function init() {
     const status = root.querySelector('#qr-status');
     const sizeRange = root.querySelector('#qr-size');
     const sizeLabel = root.querySelector('#qr-size-label');
+    const sizeHint = root.querySelector('#qr-size-hint');
+    const meta = root.querySelector('#qr-meta');
     const level = root.querySelector('#qr-level');
     const margin = root.querySelector('#qr-margin');
     const foreground = root.querySelector('#qr-foreground');
@@ -63,6 +65,10 @@ function init() {
             await QRCode.toCanvas(canvas, text, options());
             dataUrl = await QRCode.toDataURL(text, options());
             preview.classList.remove('hidden');
+
+            const side = Number(sizeRange.value);
+            meta.textContent = `${side} × ${side} px · 容错 ${level.value}`;
+            sizeHint.textContent = side;
             showFeedback(status, `已生成二维码 · 内容长度 ${text.length} 字符`, 'ok');
         } catch (error) {
             showFeedback(status, `生成失败：${error.message}`);
