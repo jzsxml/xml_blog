@@ -96,6 +96,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('video', 'tools.video')->name('video');
     Route::view('short-video', 'tools.short-video')->name('short-video');
     Route::view('vip-video', 'tools.vip-video')->name('vip-video');
+    Route::view('image', 'tools.image')->name('image');
 });
 
 /*

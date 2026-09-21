@@ -24,6 +24,7 @@ class ToolRecord extends Model
         'video' => 'B 站视频解析',
         'short-video' => '短视频去水印',
         'vip-video' => 'VIP 视频解析',
+        'image' => '图片处理',
     ];
 
     /**
@@ -192,6 +193,11 @@ class ToolRecord extends Model
             'vip-video' => [
                 $result['interface'] ?? null,
                 $result['url'] ?? null,
+            ],
+            'image' => [
+                $result['operations_label'] ?? null,
+                $result['format_label'] ?? null,
+                isset($result['saved_percent']) ? '体积 ↓'.round((float) $result['saved_percent']).'%' : null,
             ],
             default => [],
         };

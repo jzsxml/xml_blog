@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
+use App\Http\Controllers\Api\Tools\ImageController;
 use App\Http\Controllers\Api\Tools\IpController;
 use App\Http\Controllers\Api\Tools\PinyinController;
 use App\Http\Controllers\Api\Tools\RecordController;
@@ -38,6 +39,9 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
 
     // VIP 视频解析：仅做接口拼接与记录，不代理解析，因此不需要验证码
     Route::post('vip-video', VipVideoController::class)->name('api.tools.vip-video');
+
+    // 图片处理：压缩优化 / 裁剪 / 水印，直接返回处理后的图片文件
+    Route::post('image', ImageController::class)->name('api.tools.image');
 });
 
 // 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额

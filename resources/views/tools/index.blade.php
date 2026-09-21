@@ -8,8 +8,8 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 16 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
-            汉字拼音、简繁转换、金额大写、IP 查询与视频解析由服务端接口计算，数据不会长期保存。
+            共 17 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            汉字拼音、简繁转换、金额大写、IP 查询、视频解析与图片处理由服务端接口计算，数据不会长期保存。
         </p>
     </header>
 
@@ -127,6 +127,14 @@
                     'tags' => ['生成', '下载 PNG', '识别'],
                     'icon' => '▦',
                     'color' => 'from-teal-500 to-emerald-500',
+                ],
+                [
+                    'route' => 'tools.image',
+                    'name' => '图片处理',
+                    'desc' => '上传图片即可压缩优化、按尺寸裁剪，并添加文字或图片水印；支持转成 JPEG / PNG / WebP，处理结果直接下载。',
+                    'tags' => ['压缩优化', '裁剪', '水印'],
+                    'icon' => '🖼',
+                    'color' => 'from-emerald-500 to-cyan-500',
                 ],
                 [
                     'route' => 'tools.generate',

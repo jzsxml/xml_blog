@@ -21,6 +21,7 @@ export default defineConfig({
                 'resources/js/tools/video.js',
                 'resources/js/tools/short-video.js',
                 'resources/js/tools/vip-video.js',
+                'resources/js/tools/image.js',
                 'resources/js/tools/pinyin.js',
                 'resources/js/tools/chinese.js',
                 'resources/js/tools/punycode.js',
