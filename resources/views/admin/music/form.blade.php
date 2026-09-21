@@ -70,7 +70,7 @@
 
                     <div>
                         <label for="audio_url" class="mb-1.5 block text-xs font-medium text-slate-500">或填写音频外链</label>
-                        <input id="audio_url" type="text" name="audio_url" value="{{ old('audio_url') }}"
+                        <input id="audio_url" type="text" name="audio_url" value="{{ old('audio_url', $track->hasExternalAudio() ? $track->audio : '') }}"
                                placeholder="https://cdn.example.com/song.mp3"
                                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-xs outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
                         <p class="mt-1 text-xs text-slate-400">大文件建议放到对象存储 / CDN 后填外链，避免受上传体积限制。</p>

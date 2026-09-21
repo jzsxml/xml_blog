@@ -88,6 +88,19 @@ class MusicController extends Controller
      */
     protected function save(Request $request, MusicTrack $track): RedirectResponse
     {
+        // 音频规则：新增曲目必须有音频（上传或外链），编辑时若已存在音频则可保持不变
+        $audioFileRules = [
+            'nullable',
+            'file',
+            'max:'.self::AUDIO_MAX_KB,
+            $this->audioExtensionRule(),
+        ];
+
+        if (! $track->exists) {
+            // 没有填外链时必须上传音频（Laravel 12 的 Rule 类已不再提供 requiredWithout）
+            $audioFileRules[] = 'required_without:audio_url';
+        }
+
         $data = $request->validate(
             [
                 'title' => ['required', 'string', 'max:120'],
@@ -97,14 +110,7 @@ class MusicController extends Controller
                 'duration' => ['nullable', 'integer', 'min:0', 'max:86400'],
                 'sort_order' => ['nullable', 'integer', 'min:0', 'max:99999'],
                 'is_published' => ['nullable', 'boolean'],
-                'audio_file' => [
-                    'nullable',
-                    'file',
-                    'max:'.self::AUDIO_MAX_KB,
-                    // 没有填外链时必须上传音频（Laravel 12 的 Rule 类已不再提供 requiredWithout）
-                    'required_without:audio_url',
-                    $this->audioExtensionRule(),
-                ],
+                'audio_file' => $audioFileRules,
                 'audio_url' => ['nullable', 'string', 'max:500', 'url'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
                 'cover_url' => ['nullable', 'string', 'max:500', 'url'],

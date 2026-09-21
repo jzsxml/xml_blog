@@ -123,7 +123,9 @@ function initMusicPlayer() {
     /* ------------------------------------------------------------------ 状态 */
 
     function setMode(next) {
-        mode = next === 'panel' ? 'panel' : next === 'mini' ? 'mini' : next === 'minimal' ? 'minimal' : 'hidden';
+        // closed：彻底关闭整个播放器（含启动按钮）；hidden：仅显示启动按钮
+        const valid = ['panel', 'mini', 'minimal', 'hidden', 'closed'];
+        mode = valid.includes(next) ? next : 'hidden';
 
         root.dataset.mbMode = mode;
 
@@ -473,8 +475,8 @@ function initMusicPlayer() {
 
         load(target);
 
-        // 页面上点播时收成迷你条，避免遮挡内容
-        if (mode === 'hidden') {
+        // 页面上点播时收成迷你条，避免遮挡内容（关闭 / 隐藏态都可唤起）
+        if (mode === 'hidden' || mode === 'closed') {
             setMode('mini');
         }
     }
@@ -490,17 +492,17 @@ function initMusicPlayer() {
     panel.querySelector('[data-mb-minimize]')?.addEventListener('click', () => setMode('mini'));
     panel.querySelector('[data-mb-close]')?.addEventListener('click', () => {
         pause();
-        setMode('hidden');
+        setMode('closed');
     });
 
     // 迷你条 → 极简态；极简态点击展开回迷你条
     mini.querySelector('[data-mb-minimize-mini]')?.addEventListener('click', () => setMode('minimal'));
     minimal?.querySelector('[data-mb-expand-mini]')?.addEventListener('click', () => setMode('mini'));
 
-    // 关闭：暂停并回到隐藏态（迷你条与极简态都可关闭）
+    // 关闭：暂停并彻底关闭整个播放器（迷你条与极简态都可关闭）
     pick('[data-mb-close-mini]').forEach((button) => button.addEventListener('click', () => {
         pause();
-        setMode('hidden');
+        setMode('closed');
     }));
 
     pick('[data-mb-loop]').forEach((button) => button.addEventListener('click', () => {
@@ -981,7 +983,7 @@ function initMusicPlayer() {
             play();
         }
 
-        setMode(['panel', 'mini', 'minimal'].includes(saved.mode) ? saved.mode : 'mini');
+        setMode(['panel', 'mini', 'minimal', 'closed'].includes(saved.mode) ? saved.mode : 'mini');
     } else {
         setMode('hidden');
     }
@@ -1019,7 +1021,7 @@ function initMusicPlayer() {
         resetPosition: () => resetPosition(),
         close: () => {
             pause();
-            setMode('hidden');
+            setMode('closed');
         },
         current: () => tracks[index] ?? null,
     };
