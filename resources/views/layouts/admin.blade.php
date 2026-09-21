@@ -10,8 +10,14 @@
 <div class="lg:flex">
     <aside class="lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 bg-slate-900 text-slate-300">
         <div class="flex items-center gap-2.5 px-5 py-5 text-white">
-            <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-sm font-bold">博</span>
-            <span class="font-semibold">{{ config('app.name') }}</span>
+            @if ($site['logo'] !== '')
+                <img src="{{ $site['logo'] }}" alt="{{ $site['name'] }}" class="h-9 w-auto max-w-[7rem] object-contain">
+            @else
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-sm font-bold">
+                    {{ mb_substr($site['name'], 0, 1) }}
+                </span>
+            @endif
+            <span class="font-semibold">{{ $site['name'] }}</span>
         </div>
 
         <nav class="space-y-1 px-3 py-2 text-sm">
@@ -47,9 +53,17 @@
                class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.blocks.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
                 区块管理
             </a>
+            <a href="{{ route('admin.settings.edit') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.settings.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                网站配置
+            </a>
             <a href="{{ route('admin.hot-platforms.index') }}"
                class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.hot-platforms.*', 'admin.hot-items.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
                 热榜管理
+            </a>
+            <a href="{{ route('admin.music.index') }}"
+               class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.music.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
+                音乐盒
             </a>
             <a href="{{ route('admin.visits.index') }}"
                class="block rounded-lg px-3 py-2.5 transition {{ request()->routeIs('admin.visits.*') ? 'bg-indigo-600 font-medium text-white' : 'hover:bg-slate-800 hover:text-white' }}">
@@ -74,6 +88,13 @@
             </div>
 
             <div class="flex items-center gap-3">
+                @if ($site['status'] !== 'open')
+                    <a href="{{ route('admin.settings.edit') }}"
+                       class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 transition hover:border-amber-300">
+                        网站状态：{{ $site['status_label'] }}
+                    </a>
+                @endif
+
                 <span class="hidden text-sm text-slate-500 sm:inline">{{ auth()->user()?->name }}</span>
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf

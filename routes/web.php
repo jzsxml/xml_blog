@@ -7,19 +7,26 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotItemController as AdminHotItemController;
 use App\Http\Controllers\Admin\HotPlatformController as AdminHotPlatformController;
+use App\Http\Controllers\Admin\MusicController as AdminMusicController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\Admin\ToolRecordController as AdminToolRecordController;
 use App\Http\Controllers\Admin\VisitController as AdminVisitController;
 use App\Http\Controllers\Blog\BookmarkController;
 use App\Http\Controllers\Blog\CategoryController;
 use App\Http\Controllers\Blog\HotController;
+use App\Http\Controllers\Blog\MusicController;
 use App\Http\Controllers\Blog\PageController;
 use App\Http\Controllers\Blog\PostController;
 use App\Http\Controllers\Blog\ResourceController;
 use App\Http\Controllers\Blog\TagController;
+use App\Http\Controllers\MusicAudioController;
+use App\Http\Controllers\MusicCoverController;
+use App\Http\Controllers\SiteMediaController;
+use App\Models\MusicTrack;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,6 +57,20 @@ Route::get('/bookmarks/{bookmark}/go', [BookmarkController::class, 'go'])->name(
 // 热榜：平台与条目由后台维护（当前为演示数据，采集功能计划单独开发）
 Route::get('/hot', [HotController::class, 'index'])->name('hot.index');
 Route::get('/hot/{hotPlatform:slug}', [HotController::class, 'show'])->name('hot.show');
+
+// 音乐盒：曲目由后台「音乐盒」上传，音频支持 Range 请求（可拖动进度条）
+// 路由参数统一叫 music，这里显式绑定到 MusicTrack（后台资源路由同样使用 {music}）
+Route::bind('music', fn (string $value) => MusicTrack::query()->findOrFail($value));
+
+Route::get('/music', [MusicController::class, 'index'])->name('music.index');
+Route::get('/music/{music}/audio', MusicAudioController::class)->name('music.audio');
+Route::get('/music/{music}/cover', MusicCoverController::class)->name('music.cover');
+Route::get('/music/{music}/play', [MusicController::class, 'play'])->name('music.play');
+
+// 网站配置上传的图片（LOGO、标签图标、打赏二维码）：从私有磁盘按需输出
+Route::get('/site-media/{path}', SiteMediaController::class)
+    ->where('path', '.*')
+    ->name('site.media');
 
 /*
 |--------------------------------------------------------------------------
@@ -112,5 +133,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // 热榜：平台与条目手动维护（采集功能后续接入）
         Route::resource('hot-platforms', AdminHotPlatformController::class)->except('show');
         Route::resource('hot-items', AdminHotItemController::class)->except('show');
+
+        // 音乐盒：上传音频与封面，维护前台播放列表
+        Route::resource('music', AdminMusicController::class)->except('show');
+
+        // 网站配置：站点状态、SEO、页脚版权等基础信息
+        Route::get('settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [AdminSettingController::class, 'update'])->name('settings.update');
     });
 });

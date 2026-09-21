@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureSiteIsOpen;
 use App\Http\Middleware\RecordVisit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // 前台访客记录（后台 / 接口 / 下载等路径会自动跳过）
         $middleware->web(append: [
             RecordVisit::class,
+            // 网站状态：维护中 / 已关闭时前台显示提示页（后台与接口放行）
+            EnsureSiteIsOpen::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

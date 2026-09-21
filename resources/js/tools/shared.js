@@ -140,7 +140,26 @@ export function download(filename, content, mime = 'text/plain;charset=utf-8') {
 /**
  * 统一绑定 data-copy / data-download / data-swap / data-clear 按钮。
  */
+/**
+ * 无刷新切换页面时，页面级脚本会重新执行；文档级的事件只需绑定一次，
+ * 否则重复绑定会让点击一次触发多次。
+ */
+const bound = {
+    toolkit: false,
+    tabs: false,
+    samples: false,
+};
+
+// 示例按钮的数据随页面变化，这里保存最新的一份供事件回调读取
+let currentSamples = {};
+
 export function initToolkit() {
+    if (bound.toolkit) {
+        return;
+    }
+
+    bound.toolkit = true;
+
     document.addEventListener('click', (event) => {
         const button = event.target.closest('[data-copy], [data-download], [data-swap], [data-clear]');
 
@@ -231,6 +250,12 @@ export async function postJson(url, payload) {
  * 标签页切换：容器 [data-tabs]，按钮 data-tab="名称"，面板 data-panel="名称"。
  */
 export function initTabs() {
+    if (bound.tabs) {
+        return;
+    }
+
+    bound.tabs = true;
+
     document.addEventListener('click', (event) => {
         const tab = event.target.closest('[data-tab]');
 
@@ -256,6 +281,14 @@ export function initTabs() {
  * 示例数据按钮：data-sample="键名" 配合 data-sample-target="#输入框"。
  */
 export function initSamples(samples) {
+    currentSamples = { ...samples };
+
+    if (bound.samples) {
+        return;
+    }
+
+    bound.samples = true;
+
     document.addEventListener('click', (event) => {
         const button = event.target.closest('[data-sample]');
 
@@ -263,7 +296,7 @@ export function initSamples(samples) {
             return;
         }
 
-        const text = samples[button.dataset.sample];
+        const text = currentSamples[button.dataset.sample];
 
         if (typeof text === 'undefined') {
             return;

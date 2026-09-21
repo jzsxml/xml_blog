@@ -9,8 +9,21 @@
 <body class="grid min-h-screen place-items-center bg-slate-900 px-4 antialiased">
     <div class="w-full max-w-sm">
         <div class="mb-6 text-center text-white">
-            <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-lg font-bold">博</span>
-            <h1 class="text-xl font-semibold">{{ config('app.name') }} 后台</h1>
+            @php
+                $siteLogo = \App\Services\SiteSettings::logoUrl();
+                $siteName = \App\Services\SiteSettings::siteName();
+            @endphp
+
+            @if ($siteLogo !== '')
+                <img src="{{ $siteLogo }}" alt="{{ $siteName }}" class="mx-auto mb-3 h-12 w-auto max-w-[9rem] object-contain">
+            @else
+                <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-lg font-bold">
+                    {{ mb_substr($siteName, 0, 1) }}
+                </span>
+            @endif
+
+            {{-- 站点名称与 LOGO 由后台「网站配置」维护 --}}
+            <h1 class="text-xl font-semibold">{{ \App\Services\SiteSettings::siteName() }} 后台</h1>
             <p class="mt-1 text-sm text-slate-400">请使用管理员账号登录</p>
         </div>
 

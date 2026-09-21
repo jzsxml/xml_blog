@@ -1,0 +1,236 @@
+/**
+ * 站内页面切换（无刷新）。
+ *
+ * 目的：让音乐盒播放器在「切换到其他页面」时不被销毁 —— 播放器位于 #page-shell 之外，
+ * 这里只替换页面容器，因此 <audio> 元素与播放进度都会原样保留。
+ * 脚本执行：页面级的 Vite 资源会重新插入（带时间戳，避免被浏览器模块缓存跳过），
+ * 内联脚本会重新创建并立即执行；播放器则通过 pjax:navigate 事件自动收成迷你条。
+ */
+
+// 这些路径不做无刷新切换（后台、接口、下载、跳转、图片/音频输出等）
+const SKIP_PATTERNS = [
+    /^\/admin(\/|$)/i,
+    /^\/api(\/|$)/i,
+    /^\/download(\/|$)/i,
+    /^\/build(\/|$)/i,
+    /^\/storage(\/|$)/i,
+    /^\/site-media(\/|$)/i,
+    /^\/music\/\d+\/(audio|cover)(\/|$)/i,
+    /\/go(\/|$)/i,
+    /^\/up(\/|$)/i,
+    /^\/login(\/|$)/i,
+    /^\/logout(\/|$)/i,
+];
+
+// 布局级资源（app.js）：不能重复执行，否则播放器会被初始化两次
+const BASE_SCRIPT = /(?:^|\/)app-[A-Za-z0-9_-]+\.js$|resources\/js\/app\.js/;
+
+let baseScripts = new Set();
+let injected = [];
+let navigating = false;
+
+function normalize(url) {
+    return new URL(url, window.location.href).href;
+}
+
+function shouldSkip(url) {
+    const { pathname } = new URL(url, window.location.href);
+
+    return SKIP_PATTERNS.some((pattern) => pattern.test(pathname));
+}
+
+function isInternalLink(anchor) {
+    if (!anchor || !anchor.getAttribute('href')) {
+        return false;
+    }
+
+    if (anchor.dataset.pjax === 'false' || anchor.hasAttribute('download') || anchor.hasAttribute('target')) {
+        return false;
+    }
+
+    if ((anchor.getAttribute('rel') || '').split(/\s+/).includes('external')) {
+        return false;
+    }
+
+    const href = anchor.href;
+
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
+        return false;
+    }
+
+    if (new URL(href, window.location.href).origin !== window.location.origin) {
+        return false;
+    }
+
+    return !shouldSkip(href);
+}
+
+function syncAssets(doc) {
+    // 移除上一次注入的页面级脚本，避免 head 里越堆越多
+    injected.forEach((element) => element.remove());
+    injected = [];
+
+    // 样式：缺什么补什么（不移除，避免布局闪动）
+    doc.head.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+        // DOMParser 生成的文档没有基准地址，这里取原始属性再按当前站点解析
+        const href = normalize(link.getAttribute('href'));
+
+        if (!document.head.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
+            const element = document.createElement('link');
+
+            element.rel = 'stylesheet';
+            element.href = href;
+            document.head.appendChild(element);
+        }
+    });
+
+    // 脚本：布局级资源跳过，页面级资源重新执行
+    doc.head.querySelectorAll('script[src]').forEach((script) => {
+        const src = normalize(script.getAttribute('src'));
+
+        if (baseScripts.has(src) || BASE_SCRIPT.test(new URL(src).pathname)) {
+            return;
+        }
+
+        const element = document.createElement('script');
+
+        element.src = `${src}${src.includes('?') ? '&' : '?'}pjax=${Date.now()}`;
+
+        if (script.type) {
+            element.type = script.type;
+        }
+
+        document.head.appendChild(element);
+        injected.push(element);
+    });
+}
+
+// 用 innerHTML 替换节点时内联脚本不会执行，这里重建一次
+function runInlineScripts(shell) {
+    shell.querySelectorAll('script:not([src])').forEach((old) => {
+        const element = document.createElement('script');
+
+        element.textContent = old.textContent;
+        old.replaceWith(element);
+    });
+}
+
+async function navigate(url, { push = true } = {}) {
+    if (navigating) {
+        return;
+    }
+
+    navigating = true;
+    document.documentElement.dataset.pjaxLoading = '1';
+
+    try {
+        const response = await fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        });
+
+        const type = response.headers.get('content-type') || '';
+
+        // 非 HTML（下载、重定向到文件等）或出错时退回整页跳转
+        if (!response.ok || !type.includes('text/html')) {
+            window.location.assign(url);
+
+            return;
+        }
+
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const next = doc.getElementById('page-shell');
+        const current = document.getElementById('page-shell');
+
+        if (!next || !current) {
+            window.location.assign(url);
+
+            return;
+        }
+
+        current.replaceWith(document.importNode(next, true));
+
+        const shell = document.getElementById('page-shell');
+
+        runInlineScripts(shell);
+        syncAssets(doc);
+        document.title = doc.title || document.title;
+
+        if (push) {
+            window.history.pushState({ pjax: true }, '', url);
+        }
+
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        document.dispatchEvent(new CustomEvent('pjax:navigate', { detail: { url } }));
+        document.dispatchEvent(new CustomEvent('pjax:loaded', { detail: { url } }));
+    } catch {
+        window.location.assign(url);
+    } finally {
+        navigating = false;
+        delete document.documentElement.dataset.pjaxLoading;
+    }
+}
+
+function initPjax() {
+    baseScripts = new Set(
+        Array.from(document.head.querySelectorAll('script[src]'))
+            .map((script) => normalize(script.getAttribute('src')))
+            .filter((src) => BASE_SCRIPT.test(new URL(src).pathname)),
+    );
+
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const anchor = event.target.closest('a');
+
+        if (!isInternalLink(anchor)) {
+            return;
+        }
+
+        // 同页锚点跳过
+        const target = new URL(anchor.href, window.location.href);
+
+        if (target.pathname === window.location.pathname && target.hash !== '') {
+            return;
+        }
+
+        event.preventDefault();
+        navigate(target.href);
+    });
+
+    // GET 表单（搜索等）同样走无刷新切换
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+
+        if (!form || form.dataset.pjax === 'false' || (form.method || 'get').toLowerCase() !== 'get') {
+            return;
+        }
+
+        const action = new URL(form.getAttribute('action') || window.location.href, window.location.href);
+        const params = new URLSearchParams(new FormData(form));
+
+        params.forEach((value, key) => action.searchParams.set(key, value));
+
+        if (action.origin !== window.location.origin || shouldSkip(action.href)) {
+            return;
+        }
+
+        event.preventDefault();
+        navigate(action.href);
+    });
+
+    window.addEventListener('popstate', () => navigate(window.location.href, { push: false }));
+
+    window.Pjax = { navigate };
+}
+
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPjax);
+    } else {
+        initPjax();
+    }
+}
