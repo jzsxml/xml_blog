@@ -259,6 +259,9 @@ PHP 未启用 SQLite 扩展。执行 `php --ini` 查看实际加载的 `php.ini`
 **访客记录里看不到某次访问 / 想关掉记录**
 访客记录由 `App\Http\Middleware\RecordVisit` 中间件写入（注册在 `bootstrap/app.php` 的 web 组）：只记录返回 HTML 的 GET 请求，`admin` / `api` / `download` / `up` 等路径跳过，同一 IP 访问同一路径在 `DEDUPE_SECONDS`（默认 600 秒）内只记一次，因此连续刷新不会产生重复数据。若不需要该功能，从 web 组移除该中间件即可；`php artisan db:seed` 在表为空时会写入一批演示访客，可随时在后台「访客记录」页清空。
 
+**访问 `/hot` 打不开，或页面只显示 `http://127.0.0.1:5173`**
+这是 Vite 开发服务器的标记文件与路由同名导致的：`php artisan serve` 会优先返回 `public/` 下的真实文件，早期标记文件叫 `public/hot`，会把 `/hot`（热榜）路由「劫持」成这个文本文件，请求根本进不到 Laravel。项目已把标记文件改为 `public/vite.hot`（`vite.config.js` 的 `hotFile` 配合 `AppServiceProvider` 的 `Vite::useHotFile`），遇到该现象时删除残留的 `public/hot` 并重启 `npm run dev` 即可；`.gitignore` 已同时忽略这两个文件。
+
 **页面没有样式，HTML 里的资源地址是 `http://[::1]:5173`**
 说明 Vite 开发服务器正在运行（`public/hot` 标记文件存在），此时页面引用的是 dev server 的资源。不想用热更新时，删掉 `public/hot` 并刷新，页面即改用 `public/build` 的构建产物（需要先执行过 `npm run build`）；想继续用热更新，保持 `npm run dev` 运行即可。本项目已在 `vite.config.js` 中把 `server.host` 固定为 `127.0.0.1`，避免生成浏览器访问不到的 `[::1]` 地址（需要局域网 / 手机调试时用 `VITE_DEV_HOST=0.0.0.0` 启动）。
 
