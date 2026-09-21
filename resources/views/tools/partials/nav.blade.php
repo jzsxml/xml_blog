@@ -30,7 +30,7 @@
     @vite('resources/js/tools/index.js')
 @endpush
 
-<aside class="lg:sticky lg:top-24 lg:h-fit">
+<aside class="order-last lg:order-none lg:sticky lg:top-24 lg:h-fit">
     <nav class="tool-card space-y-3 p-3">
         <a href="{{ route('tools.index') }}"
            class="tool-nav-link {{ request()->routeIs('tools.index') ? 'tool-nav-link-active' : '' }}">
