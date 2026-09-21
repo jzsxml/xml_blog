@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 text-sm leading-relaxed text-indigo-700">
-        <p class="font-medium">IP 地址查询、B 站视频解析、短视频去水印的每次调用都会写入这里，包含请求参数与完整返回结果。</p>
+        <p class="font-medium">IP 地址查询、B 站视频解析、短视频去水印与 VIP 视频解析的每次调用都会写入这里，包含请求参数与完整返回结果。</p>
         <p class="mt-1.5">
             前台各工具页的「最近解析 / 最近查询」只展示访问者自己 IP 的记录，可点击回放当时的返回结果；
             每个 IP 在同一工具下最多保留 {{ \App\Models\ToolRecord::KEEP_PER_IP }} 条，超出后自动删除最旧的。
@@ -16,7 +16,7 @@
     <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @php
             $cards = [
-                ['label' => '总记录', 'value' => $summary['total'], 'hint' => '三个工具合计', 'color' => 'from-indigo-500 to-violet-500'],
+                ['label' => '总记录', 'value' => $summary['total'], 'hint' => '各工具合计', 'color' => 'from-indigo-500 to-violet-500'],
                 ['label' => '今日记录', 'value' => $summary['today'], 'hint' => '今天产生的调用', 'color' => 'from-emerald-500 to-teal-500'],
                 ['label' => '失败记录', 'value' => $summary['failed'], 'hint' => '平台侧解析失败', 'color' => 'from-rose-500 to-orange-500'],
                 ['label' => '独立 IP', 'value' => $summary['ips'], 'hint' => '按 IP 去重', 'color' => 'from-sky-500 to-blue-500'],
@@ -152,7 +152,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="px-5 py-16 text-center text-slate-400">
-                                还没有工具记录，前台使用 IP 查询 / B 站解析 / 短视频去水印后会自动写入。
+                                还没有工具记录，前台使用 IP 查询 / B 站解析 / 短视频去水印 / VIP 视频解析后会自动写入。
                             </td>
                         </tr>
                     @endforelse

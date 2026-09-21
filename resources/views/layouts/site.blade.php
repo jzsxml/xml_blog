@@ -41,47 +41,75 @@
             $currentPageSlug = request()->routeIs('pages.show')
                 ? request()->route('page')?->slug
                 : (request()->routeIs('about') ? 'about' : null);
+
+            // 导航项集中定义：桌面端与移动端菜单共用，避免两处维护
+            $navItems = [
+                ['url' => route('home'), 'label' => '首页', 'active' => request()->routeIs('home', 'posts.*', 'categories.*', 'tags.*')],
+                ['url' => route('tools.index'), 'label' => '在线工具', 'active' => request()->routeIs('tools.*')],
+                ['url' => route('resources.index'), 'label' => '资源下载', 'active' => request()->routeIs('resources.*')],
+                ['url' => route('bookmarks.index'), 'label' => '收藏夹', 'active' => request()->routeIs('bookmarks.*')],
+                ['url' => route('hot.index'), 'label' => '热榜', 'active' => request()->routeIs('hot.*')],
+                ['url' => route('music.index'), 'label' => '音乐盒', 'active' => request()->routeIs('music.*')],
+            ];
+
+            // 导航中的单页由后台「单页管理」维护
+            foreach ($navPages ?? [] as $navPage) {
+                $navItems[] = [
+                    'url' => route('pages.show', $navPage),
+                    'label' => $navPage->title,
+                    'active' => $currentPageSlug === $navPage->slug,
+                ];
+            }
         @endphp
 
-        <nav class="flex flex-wrap items-center gap-0.5 text-[13px] font-medium sm:gap-1 sm:text-sm">
-            <a href="{{ route('home') }}"
-               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('home', 'posts.*', 'categories.*', 'tags.*') ? 'text-indigo-600' : 'text-slate-600' }}">
-                首页
-            </a>
-            <a href="{{ route('tools.index') }}"
-               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('tools.*') ? 'text-indigo-600' : 'text-slate-600' }}">
-                在线工具
-            </a>
-            <a href="{{ route('resources.index') }}"
-               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('resources.*') ? 'text-indigo-600' : 'text-slate-600' }}">
-                资源下载
-            </a>
-            <a href="{{ route('bookmarks.index') }}"
-               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('bookmarks.*') ? 'text-indigo-600' : 'text-slate-600' }}">
-                收藏夹
-            </a>
-            <a href="{{ route('hot.index') }}"
-               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('hot.*') ? 'text-indigo-600' : 'text-slate-600' }}">
-                热榜
-            </a>
-            <a href="{{ route('music.index') }}"
-               class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ request()->routeIs('music.*') ? 'text-indigo-600' : 'text-slate-600' }}">
-                音乐盒
-            </a>
-
-            {{-- 导航中的单页由后台「单页管理」维护 --}}
-            @foreach ($navPages ?? [] as $navPage)
-                <a href="{{ route('pages.show', $navPage) }}"
-                   class="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 sm:px-3 {{ $currentPageSlug === $navPage->slug ? 'text-indigo-600' : 'text-slate-600' }}">
-                    {{ $navPage->title }}
+        {{-- 桌面端导航：窄屏隐藏，改由右侧「菜单」按钮展开 --}}
+        <nav class="hidden items-center gap-1 text-sm font-medium lg:flex">
+            @foreach ($navItems as $item)
+                <a href="{{ $item['url'] }}"
+                   class="rounded-lg px-3 py-2 transition hover:bg-slate-100 {{ $item['active'] ? 'text-indigo-600' : 'text-slate-600' }}">
+                    {{ $item['label'] }}
                 </a>
             @endforeach
         </nav>
 
-        <a href="{{ route('admin.dashboard') }}"
-           class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 sm:px-3 sm:text-sm">
-            后台管理
-        </a>
+        <div class="flex shrink-0 items-center gap-2">
+            <a href="{{ route('admin.dashboard') }}"
+               class="hidden rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 lg:inline-flex">
+                后台管理
+            </a>
+
+            {{-- 窄屏菜单开关：点击展开全部栏目（图标状态由 app.js 切换） --}}
+            <button type="button"
+                    data-nav-toggle
+                    aria-expanded="false"
+                    aria-controls="site-nav-menu"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 lg:hidden">
+                <svg data-nav-icon="open" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg data-nav-icon="close" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+                菜单
+            </button>
+        </div>
+    </div>
+
+    {{-- 窄屏展开菜单：栏目 + 后台管理 --}}
+    <div id="site-nav-menu" data-nav-menu class="hidden border-t border-slate-200 bg-white lg:hidden">
+        <nav class="mx-auto flex w-full max-w-6xl flex-col gap-0.5 px-4 py-3 text-sm font-medium">
+            @foreach ($navItems as $item)
+                <a href="{{ $item['url'] }}"
+                   class="rounded-lg px-3 py-2.5 transition hover:bg-slate-100 {{ $item['active'] ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600' }}">
+                    {{ $item['label'] }}
+                </a>
+            @endforeach
+
+            <a href="{{ route('admin.dashboard') }}"
+               class="mt-1 rounded-lg border border-slate-200 px-3 py-2.5 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600">
+                后台管理
+            </a>
+        </nav>
     </div>
 </header>
 

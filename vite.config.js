@@ -20,6 +20,7 @@ export default defineConfig({
                 'resources/js/tools/generate.js',
                 'resources/js/tools/video.js',
                 'resources/js/tools/short-video.js',
+                'resources/js/tools/vip-video.js',
                 'resources/js/tools/pinyin.js',
                 'resources/js/tools/chinese.js',
                 'resources/js/tools/rmb.js',
@@ -27,6 +28,9 @@ export default defineConfig({
                 'resources/js/tools/markup.js',
                 'resources/js/tools/ip.js',
             ],
+            // 开发服务器的标记文件默认写在 public/hot，会被当作静态文件直接返回，
+            // 从而「劫持」同名的 /hot 路由（见 AppServiceProvider 中的说明）。这里改个不会与路由冲突的名字。
+            hotFile: 'public/vite.hot',
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {

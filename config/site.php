@@ -237,6 +237,32 @@ return [
             ],
         ],
 
+        'vip' => [
+            'label' => 'VIP 视频解析',
+            'description' => '前台「VIP 视频解析」工具可选的解析接口与页面提示语；解析时把播放地址拼接到所选接口的地址前缀后面。',
+            'fields' => [
+                'vip_video_interfaces' => [
+                    'label' => '解析接口列表',
+                    'type' => 'textarea',
+                    'default' => '默认接口|https://jx.xmflv.com/?url=',
+                    'max' => 2000,
+                    'rows' => 6,
+                    'mono' => true,
+                    'placeholder' => "每行一个接口，格式：接口名称|地址前缀\n例如：默认接口|https://jx.xmflv.com/?url=",
+                    'help' => '每行一个接口，用竖线「|」隔开接口名称与地址前缀；解析时会把播放地址拼接到地址前缀后面。'
+                        .'以 # 开头的行会被忽略；只填地址时会自动用域名作为接口名称。',
+                ],
+                'vip_video_tip' => [
+                    'label' => '页面提示语',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 200,
+                    'placeholder' => '例如：接口均为第三方提供，仅供学习交流，请勿用于商业用途',
+                    'help' => '显示在前台工具页顶部，留空则不显示。',
+                ],
+            ],
+        ],
+
     ],
 
 ];

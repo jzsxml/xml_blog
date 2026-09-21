@@ -8,7 +8,7 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 14 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            共 15 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
             汉字拼音、简繁转换、金额大写、IP 查询与视频解析由服务端接口计算，数据不会长期保存。
         </p>
     </header>
@@ -151,6 +151,14 @@
                     'tags' => ['抖音 / 快手', '无水印', '图集'],
                     'icon' => '🎬',
                     'color' => 'from-fuchsia-500 to-pink-500',
+                ],
+                [
+                    'route' => 'tools.vip-video',
+                    'name' => 'VIP 视频解析',
+                    'desc' => '粘贴腾讯、爱奇艺、优酷、芒果等平台的播放地址，选择解析接口后即可在页面内直接播放；解析接口由站长在后台自定义。',
+                    'tags' => ['多平台', '在线播放', '接口自定义'],
+                    'icon' => 'VIP',
+                    'color' => 'from-orange-500 to-amber-500',
                 ],
             ],
         ];

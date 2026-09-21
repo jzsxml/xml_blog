@@ -23,6 +23,7 @@ class ToolRecord extends Model
         'ip' => 'IP 地址查询',
         'video' => 'B 站视频解析',
         'short-video' => '短视频去水印',
+        'vip-video' => 'VIP 视频解析',
     ];
 
     /**
@@ -187,6 +188,10 @@ class ToolRecord extends Model
                 $result['title'] ?? null,
                 $result['platform_label'] ?? null,
                 $result['type_label'] ?? null,
+            ],
+            'vip-video' => [
+                $result['interface'] ?? null,
+                $result['url'] ?? null,
             ],
             default => [],
         };

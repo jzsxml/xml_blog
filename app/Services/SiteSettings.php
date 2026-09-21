@@ -255,6 +255,52 @@ class SiteSettings
         ];
     }
 
+    /**
+     * VIP 视频解析接口列表。
+     *
+     * 后台按「每行一个接口」维护，格式为「接口名称|地址前缀」：
+     *  - 只填一个值时（没有竖线）把它当作地址前缀，名称回落到域名；
+     *  - 以 # 开头的行视为注释忽略；
+     *  - 返回的顺序即前台下拉框的顺序，下标作为接口标识。
+     *
+     * @return list<array{name: string, prefix: string}>
+     */
+    public static function vipVideoInterfaces(): array
+    {
+        $raw = (string) static::get('vip_video_interfaces');
+        $interfaces = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', $raw) ?: [] as $line) {
+            $line = trim($line);
+
+            if ($line === '' || str_starts_with($line, '#')) {
+                continue;
+            }
+
+            [$name, $prefix] = array_pad(explode('|', $line, 2), 2, '');
+            $name = trim($name);
+            $prefix = trim($prefix);
+
+            // 只写了一个值：当作地址前缀，名称用域名代替
+            if ($prefix === '') {
+                $prefix = $name;
+                $name = '';
+            }
+
+            if ($prefix === '') {
+                continue;
+            }
+
+            if ($name === '') {
+                $name = (string) (parse_url($prefix, PHP_URL_HOST) ?: '接口');
+            }
+
+            $interfaces[] = ['name' => $name, 'prefix' => $prefix];
+        }
+
+        return $interfaces;
+    }
+
     public static function siteName(): string
     {
         $name = trim((string) static::get('site_name'));

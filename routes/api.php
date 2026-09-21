@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Tools\ShortVideoController;
 use App\Http\Controllers\Api\Tools\ShortVideoStreamController;
 use App\Http\Controllers\Api\Tools\VideoCaptchaController;
 use App\Http\Controllers\Api\Tools\VideoController;
+use App\Http\Controllers\Api\Tools\VipVideoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,6 +35,9 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::get('video/captcha', VideoCaptchaController::class)->name('api.tools.video.captcha');
     Route::post('video', VideoController::class)->name('api.tools.video');
     Route::post('short-video', ShortVideoController::class)->name('api.tools.short-video');
+
+    // VIP 视频解析：仅做接口拼接与记录，不代理解析，因此不需要验证码
+    Route::post('vip-video', VipVideoController::class)->name('api.tools.vip-video');
 });
 
 // 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额

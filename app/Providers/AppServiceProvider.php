@@ -7,6 +7,7 @@ use App\Models\MusicTrack;
 use App\Models\Page;
 use App\Services\SiteSettings;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // 开发服务器的标记文件默认写在 public/hot，Web 服务器会把它当静态文件直接返回，
+        // 导致同名路由 /hot（热榜）永远进不到 Laravel；这里改用 public/vite.hot，
+        // 与 vite.config.js 的 hotFile 配置保持一致。
+        Vite::useHotFile(public_path('vite.hot'));
+
         // 前台导航中的单页由后台「单页管理」维护
         View::composer('layouts.site', function ($view) {
             $view->with('navPages', Page::query()->inNav()->get());
