@@ -26,6 +26,7 @@ class ToolRecord extends Model
         'vip-video' => 'VIP 视频解析',
         'image' => '图片处理',
         'pdf' => 'PDF 工具',
+        'video-process' => '视频处理',
     ];
 
     /**
@@ -203,6 +204,11 @@ class ToolRecord extends Model
             'pdf' => [
                 $result['action_label'] ?? null,
                 isset($result['pages']) && (int) $result['pages'] > 0 ? (int) $result['pages'].' 页' : null,
+                $result['size_text'] ?? null,
+            ],
+            'video-process' => [
+                $result['action_label'] ?? null,
+                $result['duration_text'] ?? null,
                 $result['size_text'] ?? null,
             ],
             default => [],

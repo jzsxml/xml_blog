@@ -8,8 +8,8 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 18 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
-            汉字拼音、简繁转换、金额大写、IP 查询、视频解析、图片处理与 PDF 处理由服务端接口计算，数据不会长期保存。
+            共 19 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            汉字拼音、简繁转换、金额大写、IP 查询、视频解析、图片处理、PDF 处理与视频处理由服务端接口计算，数据不会长期保存。
         </p>
     </header>
 
@@ -143,6 +143,14 @@
                     'tags' => ['合并 / 拆分', '水印', '加密 / 转 PDF'],
                     'icon' => 'PDF',
                     'color' => 'from-rose-500 to-orange-500',
+                ],
+                [
+                    'route' => 'tools.video-process',
+                    'name' => '视频处理',
+                    'desc' => '视频转码（MP4 H.264 / H.265、WebM VP9）、按时间点截图、多视频合并、图片或文字水印、提取音频（MP3 / M4A / WAV / FLAC）。',
+                    'tags' => ['转码 / 合并', '截图 / 水印', '提取音频'],
+                    'icon' => '🎞',
+                    'color' => 'from-violet-500 to-purple-600',
                 ],
                 [
                     'route' => 'tools.generate',

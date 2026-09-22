@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Tools\ShortVideoController;
 use App\Http\Controllers\Api\Tools\ShortVideoStreamController;
 use App\Http\Controllers\Api\Tools\VideoCaptchaController;
 use App\Http\Controllers\Api\Tools\VideoController;
+use App\Http\Controllers\Api\Tools\VideoToolController;
 use App\Http\Controllers\Api\Tools\VipVideoController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,9 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
 
     // PDF 工具：合并 / 拆分 / 水印 / 加密 / 转 PDF，直接返回处理后的 PDF（或多文件时的 ZIP）
     Route::post('pdf', PdfController::class)->name('api.tools.pdf');
+
+    // 视频处理：转码 / 截图 / 合并 / 水印 / 提取音频（与上面的 B 站解析接口区分开）
+    Route::post('video-process', VideoToolController::class)->name('api.tools.video-process');
 });
 
 // 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额
