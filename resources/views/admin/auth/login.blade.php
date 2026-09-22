@@ -4,6 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>登录 · 后台管理</title>
+    {{-- 皮肤（白天 / 黑夜）：与全站保持一致，避免登录页与后台其他页面配色不一致 --}}
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (error) {
+                /* 隐私模式下读取失败时按白天处理 */
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="grid min-h-screen place-items-center bg-slate-900 px-4 antialiased">

@@ -11,6 +11,218 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+/*
+|--------------------------------------------------------------------------
+| 皮肤：白天 / 黑夜（html.dark 生效，默认白天）
+|--------------------------------------------------------------------------
+| Tailwind v4 的颜色工具类都会编译成 var(--color-*)，所以这里只需要在 html.dark
+| 下重映射中性色与卡片白，页面底、卡片、边框、文字就会整体跟随主题，
+| 不必给几十个页面逐个补 dark: 变体。
+|
+| 约定：
+| 1. 中性色（slate）与卡片白（white）整体反相；
+| 2. 页面上「本来就该是深色」的位置（页面头部渐变、播放器 / 视频区、代码块、
+|    后台侧栏、后台登录页等）由下面的 keep-original 规则恢复初始配色；
+| 3. 浅色强调底（bg-*-50/100）与半透明浅底单独换成暗色淡底，
+|    作为文字使用的强调色（text-*-600/700）提亮一档。
+|
+| 新增页面时：正常用 slate / white / 强调色即可自动适配；如果某个区块必须
+| 固定初始配色（例如承载二维码、成品图），给容器加 theme-fixed 类。
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    /* 初始（白天）配色：供深色区块在黑夜模式下恢复原样使用 */
+    --origin-white: #ffffff;
+    --origin-slate-50: #f8fafc;
+    --origin-slate-100: #f1f5f9;
+    --origin-slate-200: #e2e8f0;
+    --origin-slate-300: #cbd5e1;
+    --origin-slate-400: #94a3b8;
+    --origin-slate-500: #64748b;
+    --origin-slate-600: #475569;
+    --origin-slate-700: #334155;
+    --origin-slate-800: #1e293b;
+    --origin-slate-900: #0f172a;
+}
+
+.dark {
+    color-scheme: dark;
+
+    /* 卡片与弹层（bg-white → 深色面） */
+    --color-white: #111a2e;
+
+    /* 中性色反相：越接近 50 越深，越接近 900 越浅（300 / 400 保持中间调，
+       这样头部渐变里的浅色文字与浅色面上的分隔符都能用同一个值） */
+    --color-slate-50: #0a1020;
+    --color-slate-100: #131c33;
+    --color-slate-200: #202c46;
+    --color-slate-500: #94a3b8;
+    --color-slate-600: #c3cddd;
+    --color-slate-700: #d8e1ee;
+    --color-slate-800: #e8eef6;
+    --color-slate-900: #f5f8fc;
+
+    /* 浅色强调底 → 暗色淡底（保持色相，避免出现刺眼的浅色块） */
+    --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 16%, var(--color-slate-50));
+    --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 26%, var(--color-slate-50));
+    --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 14%, var(--color-slate-50));
+    --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 24%, var(--color-slate-50));
+    --color-rose-50: color-mix(in oklab, var(--color-rose-500) 14%, var(--color-slate-50));
+    --color-rose-100: color-mix(in oklab, var(--color-rose-500) 24%, var(--color-slate-50));
+    --color-amber-50: color-mix(in oklab, var(--color-amber-500) 14%, var(--color-slate-50));
+    --color-amber-100: color-mix(in oklab, var(--color-amber-500) 24%, var(--color-slate-50));
+    --color-sky-50: color-mix(in oklab, var(--color-sky-500) 14%, var(--color-slate-50));
+    --color-sky-100: color-mix(in oklab, var(--color-sky-500) 24%, var(--color-slate-50));
+    --color-violet-50: color-mix(in oklab, var(--color-violet-500) 16%, var(--color-slate-50));
+    --color-violet-100: color-mix(in oklab, var(--color-violet-500) 26%, var(--color-slate-50));
+    --color-purple-50: color-mix(in oklab, var(--color-purple-500) 16%, var(--color-slate-50));
+    --color-purple-100: color-mix(in oklab, var(--color-purple-500) 26%, var(--color-slate-50));
+    --color-teal-50: color-mix(in oklab, var(--color-teal-500) 14%, var(--color-slate-50));
+    --color-teal-100: color-mix(in oklab, var(--color-teal-500) 24%, var(--color-slate-50));
+    --color-cyan-50: color-mix(in oklab, var(--color-cyan-500) 14%, var(--color-slate-50));
+    --color-cyan-100: color-mix(in oklab, var(--color-cyan-500) 24%, var(--color-slate-50));
+    --color-blue-50: color-mix(in oklab, var(--color-blue-500) 14%, var(--color-slate-50));
+    --color-blue-100: color-mix(in oklab, var(--color-blue-500) 24%, var(--color-slate-50));
+    --color-orange-50: color-mix(in oklab, var(--color-orange-500) 14%, var(--color-slate-50));
+    --color-orange-100: color-mix(in oklab, var(--color-orange-500) 24%, var(--color-slate-50));
+    --color-fuchsia-50: color-mix(in oklab, var(--color-fuchsia-500) 16%, var(--color-slate-50));
+    --color-fuchsia-100: color-mix(in oklab, var(--color-fuchsia-500) 26%, var(--color-slate-50));
+    --color-pink-50: color-mix(in oklab, var(--color-pink-500) 14%, var(--color-slate-50));
+    --color-pink-100: color-mix(in oklab, var(--color-pink-500) 24%, var(--color-slate-50));
+    --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 16%, var(--color-slate-50));
+    --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 26%, var(--color-slate-50));
+}
+
+/* 白色文字、描边都用在彩色按钮或深色渐变上，黑夜模式下保持白色 */
+.dark [class*='text-white'] {
+    color: var(--origin-white);
+}
+
+/*
+| 保持初始配色：这些区块在白天就是深色设计（页面头部渐变、视频 / 播放器区、
+| 代码块、后台侧栏、后台登录页等），黑夜模式下恢复初始配色，避免被反相。
+*/
+.dark :is(
+        .theme-fixed,
+        .bg-slate-900,
+        .bg-slate-950,
+        .bg-slate-800,
+        [class*='from-slate-900'],
+        [class*='via-slate-800'],
+        [class*='to-slate-900'],
+        .article-body pre,
+        .prose pre,
+        .rich-editor .ql-container .ql-editor pre
+    ) {
+    --color-white: var(--origin-white);
+    --color-slate-50: var(--origin-slate-50);
+    --color-slate-100: var(--origin-slate-100);
+    --color-slate-200: var(--origin-slate-200);
+    --color-slate-300: var(--origin-slate-300);
+    --color-slate-400: var(--origin-slate-400);
+    --color-slate-500: var(--origin-slate-500);
+    --color-slate-600: var(--origin-slate-600);
+    --color-slate-700: var(--origin-slate-700);
+    --color-slate-800: var(--origin-slate-800);
+    --color-slate-900: var(--origin-slate-900);
+}
+
+/* 暗色下把「作为文字使用」的强调色提亮一档，保证在深色卡片上的可读性（按钮底色不受影响） */
+.dark :is([class*='text-indigo-600'], [class*='text-indigo-700']) {
+    color: var(--color-indigo-300);
+}
+
+.dark :is([class*='text-emerald-600'], [class*='text-emerald-700']) {
+    color: var(--color-emerald-300);
+}
+
+.dark :is([class*='text-teal-600'], [class*='text-teal-700']) {
+    color: var(--color-teal-300);
+}
+
+.dark :is([class*='text-rose-600'], [class*='text-rose-700']) {
+    color: var(--color-rose-300);
+}
+
+.dark :is([class*='text-amber-600'], [class*='text-amber-700']) {
+    color: var(--color-amber-300);
+}
+
+.dark :is([class*='text-orange-600'], [class*='text-orange-700']) {
+    color: var(--color-orange-300);
+}
+
+.dark :is([class*='text-sky-600'], [class*='text-sky-700']) {
+    color: var(--color-sky-300);
+}
+
+.dark :is([class*='text-blue-600'], [class*='text-blue-700']) {
+    color: var(--color-blue-300);
+}
+
+.dark :is([class*='text-cyan-600'], [class*='text-cyan-700']) {
+    color: var(--color-cyan-300);
+}
+
+.dark :is([class*='text-violet-600'], [class*='text-violet-700']) {
+    color: var(--color-violet-300);
+}
+
+.dark :is([class*='text-purple-600'], [class*='text-purple-700']) {
+    color: var(--color-purple-300);
+}
+
+.dark :is([class*='text-fuchsia-600'], [class*='text-fuchsia-700']) {
+    color: var(--color-fuchsia-300);
+}
+
+.dark :is([class*='text-pink-600'], [class*='text-pink-700']) {
+    color: var(--color-pink-300);
+}
+
+.dark :is([class*='text-red-600'], [class*='text-red-700']) {
+    color: var(--color-red-300);
+}
+
+.dark :is([class*='text-green-600'], [class*='text-green-700']) {
+    color: var(--color-green-300);
+}
+
+/*
+| 半透明浅底（bg-slate-50/70、bg-indigo-50/60 这类写法会被编译成固定浅色，
+| 无法随主题变化），这里统一换成暗色淡底。
+*/
+.dark :is([class*='bg-slate-50/'], [class*='bg-slate-100/']) {
+    background-color: color-mix(in oklab, var(--color-slate-300) 26%, transparent);
+}
+
+.dark [class*='bg-indigo-50/'] {
+    background-color: color-mix(in oklab, var(--color-indigo-500) 16%, transparent);
+}
+
+.dark [class*='bg-sky-50/'] {
+    background-color: color-mix(in oklab, var(--color-sky-500) 16%, transparent);
+}
+
+.dark [class*='bg-emerald-50/'] {
+    background-color: color-mix(in oklab, var(--color-emerald-500) 16%, transparent);
+}
+
+/* 正文引用与富文本工具栏（样式写在 CSS 里的部分一并适配） */
+.dark :is(.article-body blockquote, .rich-editor .ql-container .ql-editor blockquote) {
+    background-color: color-mix(in oklab, var(--color-indigo-500) 16%, transparent);
+}
+
+.dark .rich-editor .ql-toolbar.ql-snow {
+    background-color: color-mix(in oklab, var(--color-slate-300) 26%, transparent);
+}
+
+/* 跟随主题的半透明表面：bg-white/85 这类写法会被编译成固定白色，用它替代 */
+@utility glass {
+    background-color: color-mix(in oklab, var(--color-white) 88%, transparent);
+}
+
 /* 后台富文本编辑器（Quill）样式微调 */
 .rich-editor .ql-toolbar.ql-snow {
     @apply border-0 border-b border-slate-200 bg-slate-50/80 px-3 py-2;

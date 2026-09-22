@@ -17,13 +17,25 @@
     @if ($site['favicon'] !== '')
         <link rel="icon" href="{{ $site['favicon'] }}">
     @endif
+    {{-- 皮肤（白天 / 黑夜）：先于样式应用，避免黑夜模式下闪一下白底 --}}
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (error) {
+                /* 隐私模式下读取失败时按白天处理 */
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('vite')
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-700 antialiased">
 {{-- 页面容器：站内切换只替换这一块；播放器在容器之外，因此音频不会中断 --}}
 <div id="page-shell" class="flex min-h-screen flex-col">
-<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur">
+<header class="sticky top-0 z-30 border-b border-slate-200 glass backdrop-blur">
     <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-lg font-semibold text-slate-900">
             @if ($site['logo'] !== '')
@@ -73,6 +85,21 @@
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">
+            {{-- 皮肤切换：白天 / 黑夜（图标与提示由 app.js 同步） --}}
+            <button type="button"
+                    data-theme-toggle
+                    aria-label="切换到黑夜模式"
+                    title="切换到黑夜模式"
+                    class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-indigo-300 hover:text-indigo-600">
+                <svg data-theme-icon="dark" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg data-theme-icon="light" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+            </button>
+
             <a href="{{ route('admin.dashboard') }}"
                class="hidden rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 lg:inline-flex">
                 后台管理
@@ -157,7 +184,7 @@
 {{-- 右下角悬浮操作区：返回顶部（滚动后出现）与打赏入口；位于 #page-shell 之外，切页不重建 --}}
 <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
     <button type="button" data-back-to-top aria-label="返回顶部" title="返回顶部"
-            class="pointer-events-none flex h-11 w-11 translate-y-2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-500 opacity-0 shadow-lg transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200">
+            class="pointer-events-none flex h-11 w-11 translate-y-2 items-center justify-center rounded-full border border-slate-200 glass text-slate-500 opacity-0 shadow-lg transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 19V5"></path>
             <path d="M5 12l7-7 7 7"></path>

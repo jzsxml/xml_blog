@@ -70,7 +70,7 @@
                 @if ($interfaces === [])
                     <p class="rounded-xl border border-dashed border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-700">
                         还没有配置解析接口，前台无法使用。请到后台「网站配置 → VIP 视频解析」的「解析接口列表」中按
-                        <code class="rounded bg-white/70 px-1 py-0.5 text-xs">接口名称|地址前缀</code> 每行一个添加。
+                        <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">接口名称|地址前缀</code> 每行一个添加。
                     </p>
                 @else
                     <div class="grid gap-4 sm:grid-cols-2">

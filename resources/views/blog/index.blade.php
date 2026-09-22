@@ -12,7 +12,7 @@
 
         <form action="{{ route('home') }}" method="GET" class="mt-8 flex max-w-xl gap-2">
             <input type="search" name="q" value="{{ $search }}" placeholder="搜索文章标题或内容…"
-                   class="w-full rounded-xl border-0 bg-white/95 px-4 py-3 text-sm text-slate-700 shadow-sm outline-none ring-1 ring-white/40 placeholder:text-slate-400 focus:ring-2 focus:ring-white">
+                   class="w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none ring-1 ring-white/40 placeholder:text-slate-400 focus:ring-2 focus:ring-white">
             @if ($activeCategory)
                 <input type="hidden" name="category" value="{{ $activeCategory }}">
             @endif
