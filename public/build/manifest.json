@@ -1,0 +1,989 @@
+{
+  "_calendar-utils-BikLYdDr.js": {
+    "file": "assets/calendar-utils-BikLYdDr.js",
+    "name": "calendar-utils",
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js"
+    ]
+  },
+  "_crypto-js-CVnec8Z5.js": {
+    "file": "assets/crypto-js-CVnec8Z5.js",
+    "name": "crypto-js",
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js"
+    ]
+  },
+  "_esm-Dnt3XeLP.js": {
+    "file": "assets/esm-Dnt3XeLP.js",
+    "name": "esm",
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js"
+    ]
+  },
+  "_fonts-C9MNnjVw.css": {
+    "file": "assets/fonts-C9MNnjVw.css",
+    "src": "_fonts-C9MNnjVw.css"
+  },
+  "_html-minify-DGz9DBgm.js": {
+    "file": "assets/html-minify-DGz9DBgm.js",
+    "name": "html-minify"
+  },
+  "_instrument-sans-400-normal-D1W7dsQl.woff": {
+    "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
+    "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
+  },
+  "_instrument-sans-400-normal-DRC__1Mx.woff2": {
+    "file": "assets/instrument-sans-400-normal-DRC__1Mx.woff2",
+    "src": "_instrument-sans-400-normal-DRC__1Mx.woff2"
+  },
+  "_instrument-sans-500-normal-Dk9ku72i.woff2": {
+    "file": "assets/instrument-sans-500-normal-Dk9ku72i.woff2",
+    "src": "_instrument-sans-500-normal-Dk9ku72i.woff2"
+  },
+  "_instrument-sans-500-normal-Z6ESRlEs.woff": {
+    "file": "assets/instrument-sans-500-normal-Z6ESRlEs.woff",
+    "src": "_instrument-sans-500-normal-Z6ESRlEs.woff"
+  },
+  "_instrument-sans-600-normal-B7fBEWYG.woff2": {
+    "file": "assets/instrument-sans-600-normal-B7fBEWYG.woff2",
+    "src": "_instrument-sans-600-normal-B7fBEWYG.woff2"
+  },
+  "_instrument-sans-600-normal-B9e8oLYv.woff": {
+    "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
+    "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
+  },
+  "_json-utils-D7LK_5Pv.js": {
+    "file": "assets/json-utils-D7LK_5Pv.js",
+    "name": "json-utils"
+  },
+  "_markup-utils-BbD3GTYp.js": {
+    "file": "assets/markup-utils-BbD3GTYp.js",
+    "name": "markup-utils"
+  },
+  "_parse-guard-CKiaoF9u.js": {
+    "file": "assets/parse-guard-CKiaoF9u.js",
+    "name": "parse-guard"
+  },
+  "_preload-helper-CwIXHf_L.js": {
+    "file": "assets/preload-helper-CwIXHf_L.js",
+    "name": "preload-helper"
+  },
+  "_rolldown-runtime-Dd_uD5pT.js": {
+    "file": "assets/rolldown-runtime-Dd_uD5pT.js",
+    "name": "rolldown-runtime"
+  },
+  "_shared-pVM0hZZn.js": {
+    "file": "assets/shared-pVM0hZZn.js",
+    "name": "shared"
+  },
+  "node_modules/csso/lib/index.js": {
+    "file": "assets/lib-BvtjpejU.js",
+    "name": "lib",
+    "src": "node_modules/csso/lib/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js"
+    ]
+  },
+  "node_modules/jsencrypt/lib/index.js": {
+    "file": "assets/lib-C_RDLNg1.js",
+    "name": "lib",
+    "src": "node_modules/jsencrypt/lib/index.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/prettier/plugins/babel.mjs": {
+    "file": "assets/babel-Bi_28hhi.js",
+    "name": "babel",
+    "src": "node_modules/prettier/plugins/babel.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/prettier/plugins/estree.mjs": {
+    "file": "assets/estree-DGmLqopC.js",
+    "name": "estree",
+    "src": "node_modules/prettier/plugins/estree.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/prettier/plugins/html.mjs": {
+    "file": "assets/html-BryNQ_yx.js",
+    "name": "html",
+    "src": "node_modules/prettier/plugins/html.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/prettier/plugins/postcss.mjs": {
+    "file": "assets/postcss-BGPku9Nr.js",
+    "name": "postcss",
+    "src": "node_modules/prettier/plugins/postcss.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/prettier/standalone.mjs": {
+    "file": "assets/standalone-DbyFjvTU.js",
+    "name": "standalone",
+    "src": "node_modules/prettier/standalone.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/terser/main.js": {
+    "file": "assets/main-CpRtNLAl.js",
+    "name": "main",
+    "src": "node_modules/terser/main.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js"
+    ]
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-DsQNgu5q.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/admin.js": {
+    "file": "assets/admin-DZITasHO.js",
+    "name": "admin",
+    "src": "resources/js/admin.js",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DxCpnnT4.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/editor.js": {
+    "file": "assets/editor-_bjAOOqh.js",
+    "name": "editor",
+    "src": "resources/js/editor.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js"
+    ],
+    "css": [
+      "assets/editor-DVB7LGv8.css"
+    ]
+  },
+  "resources/js/tools/calendar.js": {
+    "file": "assets/calendar-C0XHCSBA.js",
+    "name": "calendar",
+    "src": "resources/js/tools/calendar.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js",
+      "_calendar-utils-BikLYdDr.js"
+    ]
+  },
+  "resources/js/tools/case.js": {
+    "file": "assets/case-BCNjXSZn.js",
+    "name": "case",
+    "src": "resources/js/tools/case.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/chinese.js": {
+    "file": "assets/chinese-CDJbIkrZ.js",
+    "name": "chinese",
+    "src": "resources/js/tools/chinese.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/code.js": {
+    "file": "assets/code-_6kYamIS.js",
+    "name": "code",
+    "src": "resources/js/tools/code.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js",
+      "_html-minify-DGz9DBgm.js",
+      "_preload-helper-CwIXHf_L.js"
+    ],
+    "dynamicImports": [
+      "node_modules/prettier/standalone.mjs",
+      "node_modules/prettier/plugins/babel.mjs",
+      "node_modules/prettier/plugins/estree.mjs",
+      "node_modules/terser/main.js",
+      "node_modules/prettier/plugins/postcss.mjs",
+      "node_modules/csso/lib/index.js",
+      "node_modules/prettier/plugins/html.mjs",
+      "_esm-Dnt3XeLP.js"
+    ]
+  },
+  "resources/js/tools/crypto-extra.js": {
+    "file": "assets/crypto-extra-KdITwkkN.js",
+    "name": "crypto-extra",
+    "src": "resources/js/tools/crypto-extra.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js",
+      "_shared-pVM0hZZn.js",
+      "_preload-helper-CwIXHf_L.js",
+      "_crypto-js-CVnec8Z5.js"
+    ],
+    "dynamicImports": [
+      "node_modules/jsencrypt/lib/index.js"
+    ]
+  },
+  "resources/js/tools/crypto.js": {
+    "file": "assets/crypto-DUgTTThQ.js",
+    "name": "crypto",
+    "src": "resources/js/tools/crypto.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js",
+      "_shared-pVM0hZZn.js",
+      "_json-utils-D7LK_5Pv.js",
+      "_crypto-js-CVnec8Z5.js"
+    ]
+  },
+  "resources/js/tools/datetime.js": {
+    "file": "assets/datetime-CyNwqGFW.js",
+    "name": "datetime",
+    "src": "resources/js/tools/datetime.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js",
+      "_shared-pVM0hZZn.js",
+      "_calendar-utils-BikLYdDr.js"
+    ]
+  },
+  "resources/js/tools/device.js": {
+    "file": "assets/device-DIfsR3Cf.js",
+    "name": "device",
+    "src": "resources/js/tools/device.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/format.js": {
+    "file": "assets/format-0j6T8ELC.js",
+    "name": "format",
+    "src": "resources/js/tools/format.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js",
+      "_shared-pVM0hZZn.js",
+      "_html-minify-DGz9DBgm.js",
+      "_preload-helper-CwIXHf_L.js",
+      "_markup-utils-BbD3GTYp.js",
+      "_esm-Dnt3XeLP.js"
+    ],
+    "dynamicImports": [
+      "node_modules/csso/lib/index.js",
+      "node_modules/terser/main.js"
+    ]
+  },
+  "resources/js/tools/games.js": {
+    "file": "assets/games-Bi1pTlNO.js",
+    "name": "games",
+    "src": "resources/js/tools/games.js",
+    "isEntry": true,
+    "imports": [
+      "_preload-helper-CwIXHf_L.js"
+    ],
+    "dynamicImports": [
+      "resources/js/tools/games/archery.js",
+      "resources/js/tools/games/asteroids.js",
+      "resources/js/tools/games/battleship.js",
+      "resources/js/tools/games/blackjack.js",
+      "resources/js/tools/games/breakout.js",
+      "resources/js/tools/games/bubble-shooter.js",
+      "resources/js/tools/games/candy-crush.js",
+      "resources/js/tools/games/checkers.js",
+      "resources/js/tools/games/chess.js",
+      "resources/js/tools/games/connect-four.js",
+      "resources/js/tools/games/crossy-road.js",
+      "resources/js/tools/games/dice-roll.js",
+      "resources/js/tools/games/doodle-jump.js",
+      "resources/js/tools/games/emoji-catcher.js",
+      "resources/js/tools/games/flappy-bird.js",
+      "resources/js/tools/games/frogger.js",
+      "resources/js/tools/games/fruit-slicer.js",
+      "resources/js/tools/games/g2048.js",
+      "resources/js/tools/games/hangman.js",
+      "resources/js/tools/games/insect-catch.js",
+      "resources/js/tools/games/lights-out.js",
+      "resources/js/tools/games/mahjong-solitaire.js",
+      "resources/js/tools/games/mastermind.js",
+      "resources/js/tools/games/memory.js",
+      "resources/js/tools/games/minesweeper.js",
+      "resources/js/tools/games/nonogram.js",
+      "resources/js/tools/games/number-guessing.js",
+      "resources/js/tools/games/pac-man.js",
+      "resources/js/tools/games/ping-pong.js",
+      "resources/js/tools/games/poker.js",
+      "resources/js/tools/games/quiz.js",
+      "resources/js/tools/games/reversi.js",
+      "resources/js/tools/games/rock-paper-scissors.js",
+      "resources/js/tools/games/shape-clicker.js",
+      "resources/js/tools/games/shell.js",
+      "resources/js/tools/games/simon-says.js",
+      "resources/js/tools/games/sliding-puzzle.js",
+      "resources/js/tools/games/snake.js",
+      "resources/js/tools/games/solitaire.js",
+      "resources/js/tools/games/space-invaders.js",
+      "resources/js/tools/games/speak-number.js",
+      "resources/js/tools/games/speed-typing.js",
+      "resources/js/tools/games/sudoku.js",
+      "resources/js/tools/games/tetris.js",
+      "resources/js/tools/games/tictactoe.js",
+      "resources/js/tools/games/tilting-maze.js",
+      "resources/js/tools/games/tower-blocks.js",
+      "resources/js/tools/games/typing-game.js",
+      "resources/js/tools/games/typing-test.js",
+      "resources/js/tools/games/whack.js",
+      "resources/js/tools/games/wordle.js"
+    ]
+  },
+  "resources/js/tools/games/archery.js": {
+    "file": "assets/archery-DlSYQhzl.js",
+    "name": "archery",
+    "src": "resources/js/tools/games/archery.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/asteroids.js": {
+    "file": "assets/asteroids-C2Cr_fUj.js",
+    "name": "asteroids",
+    "src": "resources/js/tools/games/asteroids.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/battleship.js": {
+    "file": "assets/battleship-CebeaXtH.js",
+    "name": "battleship",
+    "src": "resources/js/tools/games/battleship.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/blackjack.js": {
+    "file": "assets/blackjack-CJipg4t5.js",
+    "name": "blackjack",
+    "src": "resources/js/tools/games/blackjack.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/breakout.js": {
+    "file": "assets/breakout-JiaK5dHg.js",
+    "name": "breakout",
+    "src": "resources/js/tools/games/breakout.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/bubble-shooter.js": {
+    "file": "assets/bubble-shooter-A4lIqBnk.js",
+    "name": "bubble-shooter",
+    "src": "resources/js/tools/games/bubble-shooter.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/candy-crush.js": {
+    "file": "assets/candy-crush-BzAkYl_5.js",
+    "name": "candy-crush",
+    "src": "resources/js/tools/games/candy-crush.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/checkers.js": {
+    "file": "assets/checkers-d_HT-cvY.js",
+    "name": "checkers",
+    "src": "resources/js/tools/games/checkers.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/chess.js": {
+    "file": "assets/chess-BAC90GOk.js",
+    "name": "chess",
+    "src": "resources/js/tools/games/chess.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/connect-four.js": {
+    "file": "assets/connect-four-BwdvQBeL.js",
+    "name": "connect-four",
+    "src": "resources/js/tools/games/connect-four.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/crossy-road.js": {
+    "file": "assets/crossy-road-Do4cS3jH.js",
+    "name": "crossy-road",
+    "src": "resources/js/tools/games/crossy-road.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/dice-roll.js": {
+    "file": "assets/dice-roll-xGprLrkk.js",
+    "name": "dice-roll",
+    "src": "resources/js/tools/games/dice-roll.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/doodle-jump.js": {
+    "file": "assets/doodle-jump-CYuKQxhK.js",
+    "name": "doodle-jump",
+    "src": "resources/js/tools/games/doodle-jump.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/emoji-catcher.js": {
+    "file": "assets/emoji-catcher-DxtYRvzu.js",
+    "name": "emoji-catcher",
+    "src": "resources/js/tools/games/emoji-catcher.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/flappy-bird.js": {
+    "file": "assets/flappy-bird-CjiO74P1.js",
+    "name": "flappy-bird",
+    "src": "resources/js/tools/games/flappy-bird.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/frogger.js": {
+    "file": "assets/frogger-Bg6LcPO0.js",
+    "name": "frogger",
+    "src": "resources/js/tools/games/frogger.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/fruit-slicer.js": {
+    "file": "assets/fruit-slicer-Apvv0KUp.js",
+    "name": "fruit-slicer",
+    "src": "resources/js/tools/games/fruit-slicer.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/g2048.js": {
+    "file": "assets/g2048-eP6W81FR.js",
+    "name": "g2048",
+    "src": "resources/js/tools/games/g2048.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/hangman.js": {
+    "file": "assets/hangman-C8j9ciIb.js",
+    "name": "hangman",
+    "src": "resources/js/tools/games/hangman.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/insect-catch.js": {
+    "file": "assets/insect-catch-D2eiEAb0.js",
+    "name": "insect-catch",
+    "src": "resources/js/tools/games/insect-catch.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/lights-out.js": {
+    "file": "assets/lights-out-CXG_lY7D.js",
+    "name": "lights-out",
+    "src": "resources/js/tools/games/lights-out.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/mahjong-solitaire.js": {
+    "file": "assets/mahjong-solitaire-2p4NZoeI.js",
+    "name": "mahjong-solitaire",
+    "src": "resources/js/tools/games/mahjong-solitaire.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/mastermind.js": {
+    "file": "assets/mastermind-PxKqvNjb.js",
+    "name": "mastermind",
+    "src": "resources/js/tools/games/mastermind.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/memory.js": {
+    "file": "assets/memory-C0ejxwHs.js",
+    "name": "memory",
+    "src": "resources/js/tools/games/memory.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/minesweeper.js": {
+    "file": "assets/minesweeper-Bz6uOFSB.js",
+    "name": "minesweeper",
+    "src": "resources/js/tools/games/minesweeper.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/nonogram.js": {
+    "file": "assets/nonogram-pJcF6UDx.js",
+    "name": "nonogram",
+    "src": "resources/js/tools/games/nonogram.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/number-guessing.js": {
+    "file": "assets/number-guessing-BavEOKMV.js",
+    "name": "number-guessing",
+    "src": "resources/js/tools/games/number-guessing.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/pac-man.js": {
+    "file": "assets/pac-man-B7HOSjsQ.js",
+    "name": "pac-man",
+    "src": "resources/js/tools/games/pac-man.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/ping-pong.js": {
+    "file": "assets/ping-pong-9qk7mqGO.js",
+    "name": "ping-pong",
+    "src": "resources/js/tools/games/ping-pong.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/poker.js": {
+    "file": "assets/poker-CZFmtEUm.js",
+    "name": "poker",
+    "src": "resources/js/tools/games/poker.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/quiz.js": {
+    "file": "assets/quiz-B8baCzHw.js",
+    "name": "quiz",
+    "src": "resources/js/tools/games/quiz.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/reversi.js": {
+    "file": "assets/reversi-B7soKpQs.js",
+    "name": "reversi",
+    "src": "resources/js/tools/games/reversi.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/rock-paper-scissors.js": {
+    "file": "assets/rock-paper-scissors-BMR4meKY.js",
+    "name": "rock-paper-scissors",
+    "src": "resources/js/tools/games/rock-paper-scissors.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/shape-clicker.js": {
+    "file": "assets/shape-clicker-WaLHXlnm.js",
+    "name": "shape-clicker",
+    "src": "resources/js/tools/games/shape-clicker.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/shell.js": {
+    "file": "assets/shell-CKscAe9Z.js",
+    "name": "shell",
+    "src": "resources/js/tools/games/shell.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/tools/games/simon-says.js": {
+    "file": "assets/simon-says-Cm2C5cKw.js",
+    "name": "simon-says",
+    "src": "resources/js/tools/games/simon-says.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/sliding-puzzle.js": {
+    "file": "assets/sliding-puzzle-BDSiYZfc.js",
+    "name": "sliding-puzzle",
+    "src": "resources/js/tools/games/sliding-puzzle.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/snake.js": {
+    "file": "assets/snake-CVL27R0e.js",
+    "name": "snake",
+    "src": "resources/js/tools/games/snake.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/solitaire.js": {
+    "file": "assets/solitaire-BfbAKDjZ.js",
+    "name": "solitaire",
+    "src": "resources/js/tools/games/solitaire.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/space-invaders.js": {
+    "file": "assets/space-invaders-CmFvHUYC.js",
+    "name": "space-invaders",
+    "src": "resources/js/tools/games/space-invaders.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/speak-number.js": {
+    "file": "assets/speak-number-B84SkUIc.js",
+    "name": "speak-number",
+    "src": "resources/js/tools/games/speak-number.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/speed-typing.js": {
+    "file": "assets/speed-typing-DTft-5fU.js",
+    "name": "speed-typing",
+    "src": "resources/js/tools/games/speed-typing.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/sudoku.js": {
+    "file": "assets/sudoku-C3jasqgp.js",
+    "name": "sudoku",
+    "src": "resources/js/tools/games/sudoku.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/tetris.js": {
+    "file": "assets/tetris-CNOkeZD_.js",
+    "name": "tetris",
+    "src": "resources/js/tools/games/tetris.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/tictactoe.js": {
+    "file": "assets/tictactoe-PSYiXHJ6.js",
+    "name": "tictactoe",
+    "src": "resources/js/tools/games/tictactoe.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/tilting-maze.js": {
+    "file": "assets/tilting-maze-H19PzZ2u.js",
+    "name": "tilting-maze",
+    "src": "resources/js/tools/games/tilting-maze.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/tower-blocks.js": {
+    "file": "assets/tower-blocks-DN6ziVC1.js",
+    "name": "tower-blocks",
+    "src": "resources/js/tools/games/tower-blocks.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/typing-game.js": {
+    "file": "assets/typing-game-BuCiFpn7.js",
+    "name": "typing-game",
+    "src": "resources/js/tools/games/typing-game.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/typing-test.js": {
+    "file": "assets/typing-test-CuQxNeRA.js",
+    "name": "typing-test",
+    "src": "resources/js/tools/games/typing-test.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/whack.js": {
+    "file": "assets/whack-CwZAla8b.js",
+    "name": "whack",
+    "src": "resources/js/tools/games/whack.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/wordle.js": {
+    "file": "assets/wordle-OgesNmF8.js",
+    "name": "wordle",
+    "src": "resources/js/tools/games/wordle.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/generate.js": {
+    "file": "assets/generate-BTo1VT5s.js",
+    "name": "generate",
+    "src": "resources/js/tools/generate.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/image.js": {
+    "file": "assets/image-CurARYEW.js",
+    "name": "image",
+    "src": "resources/js/tools/image.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/index.js": {
+    "file": "assets/index-Dbss41WG.js",
+    "name": "index",
+    "src": "resources/js/tools/index.js",
+    "isEntry": true
+  },
+  "resources/js/tools/ip.js": {
+    "file": "assets/ip-Di--2arb.js",
+    "name": "ip",
+    "src": "resources/js/tools/ip.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/json.js": {
+    "file": "assets/json-DxISHLWh.js",
+    "name": "json",
+    "src": "resources/js/tools/json.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js",
+      "_json-utils-D7LK_5Pv.js"
+    ]
+  },
+  "resources/js/tools/markup.js": {
+    "file": "assets/markup-DuHTfJjp.js",
+    "name": "markup",
+    "src": "resources/js/tools/markup.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js",
+      "_markup-utils-BbD3GTYp.js"
+    ]
+  },
+  "resources/js/tools/number.js": {
+    "file": "assets/number-B6TYoV_3.js",
+    "name": "number",
+    "src": "resources/js/tools/number.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/pdf.js": {
+    "file": "assets/pdf-5T1w6Es1.js",
+    "name": "pdf",
+    "src": "resources/js/tools/pdf.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/pinyin.js": {
+    "file": "assets/pinyin-vizSxfJF.js",
+    "name": "pinyin",
+    "src": "resources/js/tools/pinyin.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/punycode.js": {
+    "file": "assets/punycode-Cp1jjYTL.js",
+    "name": "punycode",
+    "src": "resources/js/tools/punycode.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/qrcode.js": {
+    "file": "assets/qrcode-CKtKkO-O.js",
+    "name": "qrcode",
+    "src": "resources/js/tools/qrcode.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js",
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/random.js": {
+    "file": "assets/random-BkLM5u7H.js",
+    "name": "random",
+    "src": "resources/js/tools/random.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/rmb.js": {
+    "file": "assets/rmb-CeiR7Sbm.js",
+    "name": "rmb",
+    "src": "resources/js/tools/rmb.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/short-video.js": {
+    "file": "assets/short-video-DvgbU3fT.js",
+    "name": "short-video",
+    "src": "resources/js/tools/short-video.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js",
+      "_parse-guard-CKiaoF9u.js"
+    ]
+  },
+  "resources/js/tools/text-extra.js": {
+    "file": "assets/text-extra-U1AGLzKY.js",
+    "name": "text-extra",
+    "src": "resources/js/tools/text-extra.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/text.js": {
+    "file": "assets/text-Da3Lrwyz.js",
+    "name": "text",
+    "src": "resources/js/tools/text.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/video-process.js": {
+    "file": "assets/video-process-DXba9iEv.js",
+    "name": "video-process",
+    "src": "resources/js/tools/video-process.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/video.js": {
+    "file": "assets/video-QnIbdzjD.js",
+    "name": "video",
+    "src": "resources/js/tools/video.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js",
+      "_parse-guard-CKiaoF9u.js"
+    ]
+  },
+  "resources/js/tools/vip-video.js": {
+    "file": "assets/vip-video-DlXv2_qP.js",
+    "name": "vip-video",
+    "src": "resources/js/tools/vip-video.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/web-codec.js": {
+    "file": "assets/web-codec-C5RJ2mlp.js",
+    "name": "web-codec",
+    "src": "resources/js/tools/web-codec.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/web-fetch.js": {
+    "file": "assets/web-fetch-De7XYwf2.js",
+    "name": "web-fetch",
+    "src": "resources/js/tools/web-fetch.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  }
+}
