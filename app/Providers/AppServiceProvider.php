@@ -18,7 +18,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // TCPDF 必须在加载前完成这两个常量设置：
+        // 1. K_TCPDF_EXTERNAL_CONFIG —— 跳过 vendor 自带的配置（它会强制把异常模式关掉）；
+        // 2. K_TCPDF_THROW_EXCEPTION_ERROR —— 出错时抛异常而不是 die()，便于转换成可读提示。
+        if (! defined('K_TCPDF_EXTERNAL_CONFIG')) {
+            define('K_TCPDF_EXTERNAL_CONFIG', true);
+        }
+
+        if (! defined('K_TCPDF_THROW_EXCEPTION_ERROR')) {
+            define('K_TCPDF_THROW_EXCEPTION_ERROR', true);
+        }
     }
 
     /**

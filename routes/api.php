@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
 use App\Http\Controllers\Api\Tools\ImageController;
 use App\Http\Controllers\Api\Tools\IpController;
+use App\Http\Controllers\Api\Tools\PdfController;
 use App\Http\Controllers\Api\Tools\PinyinController;
 use App\Http\Controllers\Api\Tools\RecordController;
 use App\Http\Controllers\Api\Tools\RmbController;
@@ -42,6 +43,9 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
 
     // 图片处理：压缩优化 / 裁剪 / 水印，直接返回处理后的图片文件
     Route::post('image', ImageController::class)->name('api.tools.image');
+
+    // PDF 工具：合并 / 拆分 / 水印 / 加密 / 转 PDF，直接返回处理后的 PDF（或多文件时的 ZIP）
+    Route::post('pdf', PdfController::class)->name('api.tools.pdf');
 });
 
 // 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额

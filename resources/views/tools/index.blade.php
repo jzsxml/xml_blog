@@ -8,8 +8,8 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 17 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
-            汉字拼音、简繁转换、金额大写、IP 查询、视频解析与图片处理由服务端接口计算，数据不会长期保存。
+            共 18 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            汉字拼音、简繁转换、金额大写、IP 查询、视频解析、图片处理与 PDF 处理由服务端接口计算，数据不会长期保存。
         </p>
     </header>
 
@@ -135,6 +135,14 @@
                     'tags' => ['压缩优化', '裁剪', '水印'],
                     'icon' => '🖼',
                     'color' => 'from-emerald-500 to-cyan-500',
+                ],
+                [
+                    'route' => 'tools.pdf',
+                    'name' => 'PDF 工具',
+                    'desc' => '合并多个 PDF、按页拆分打包、添加文字或图片水印、设置打开密码与操作权限，也能把图片与文本文件转成 PDF。',
+                    'tags' => ['合并 / 拆分', '水印', '加密 / 转 PDF'],
+                    'icon' => 'PDF',
+                    'color' => 'from-rose-500 to-orange-500',
                 ],
                 [
                     'route' => 'tools.generate',

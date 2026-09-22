@@ -25,6 +25,7 @@ class ToolRecord extends Model
         'short-video' => '短视频去水印',
         'vip-video' => 'VIP 视频解析',
         'image' => '图片处理',
+        'pdf' => 'PDF 工具',
     ];
 
     /**
@@ -198,6 +199,11 @@ class ToolRecord extends Model
                 $result['operations_label'] ?? null,
                 $result['format_label'] ?? null,
                 isset($result['saved_percent']) ? '体积 ↓'.round((float) $result['saved_percent']).'%' : null,
+            ],
+            'pdf' => [
+                $result['action_label'] ?? null,
+                isset($result['pages']) && (int) $result['pages'] > 0 ? (int) $result['pages'].' 页' : null,
+                $result['size_text'] ?? null,
             ],
             default => [],
         };
