@@ -1,0 +1,304 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| 在线工具分类（前台工具包单一数据源）
+|--------------------------------------------------------------------------
+|
+| 左侧工具包与工具首页都读取这里的配置，调整分类时只需要改 groups，
+| 不要在两个视图里各维护一份，避免出现「侧栏有、首页没有」的漂移。
+|
+| catalog：每个工具的卡片元数据（name 卡片标题 / nav 侧栏短标题 / desc / tags / icon / color）
+| groups ：分类 => 该分类下的工具路由，数组顺序即前台展示顺序
+|
+*/
+
+return [
+    'catalog' => [
+        'tools.json' => [
+            'name' => 'JSON 解析 / 格式化',
+            'nav' => 'JSON 解析格式化',
+            'desc' => '校验语法并定位错误行列，一键格式化、压缩、转义，转换为 JS 对象、TypeScript 接口与 PHP 数组。',
+            'tags' => ['格式化', '压缩', '校验', 'TS / PHP'],
+            'icon' => '{ }',
+            'color' => 'from-amber-500 to-orange-500',
+        ],
+        'tools.format' => [
+            'name' => '代码格式化与 HTML 工具',
+            'nav' => '代码格式化与 HTML',
+            'desc' => 'HTML、XML、JavaScript、CSS、JSON、SQL、YAML 美化与压缩对比；HTML Meta 信息提取与结构统计、标签与属性过滤、文本转 HTML / Markdown 表格、实体转义，以及 Markdown 实时预览与导出。',
+            'tags' => ['多语言格式化', 'Meta / 标签过滤', 'Markdown'],
+            'icon' => '</>',
+            'color' => 'from-emerald-500 to-teal-600',
+        ],
+        'tools.code' => [
+            'name' => '代码压缩 / 格式化',
+            'nav' => '代码压缩格式化',
+            'desc' => '支持 JavaScript、CSS、HTML、JSON、SQL 的压缩与美化，实时显示体积与压缩比。',
+            'tags' => ['JS / CSS', 'HTML / SQL', '压缩比'],
+            'icon' => '</>',
+            'color' => 'from-sky-500 to-blue-500',
+        ],
+        'tools.markup' => [
+            'name' => 'JS / HTML 转换',
+            'nav' => 'JS / HTML 转换',
+            'desc' => 'HTML 转义为 JS 字符串、模板字符串或 document.write，也可反向还原并处理 HTML 实体。',
+            'tags' => ['转义', 'document.write', '实体'],
+            'icon' => '⇄',
+            'color' => 'from-slate-500 to-slate-700',
+        ],
+        'tools.web-codec' => [
+            'name' => 'URL 与编码查询',
+            'nav' => 'URL 参数与编码查询',
+            'desc' => '链接结构拆解、查询参数与 JSON 互转、按模板批量生成链接；查询字符的 ASCII、Unicode、UTF-8、UTF-16 与 GBK 编码，并提供 Emoji 表情与特殊符号大全。',
+            'tags' => ['URL 参数', '编码表', 'Emoji 符号'],
+            'icon' => '🔗',
+            'color' => 'from-cyan-500 to-teal-500',
+        ],
+
+        'tools.text' => [
+            'name' => '文本处理',
+            'nav' => '文本处理',
+            'desc' => '批量去重、排序、去空行、加行号，并统计字符数、词数、行数与 UTF-8 字节数。',
+            'tags' => ['去重', '排序', '统计'],
+            'icon' => '¶',
+            'color' => 'from-orange-500 to-amber-500',
+        ],
+        'tools.text-extra' => [
+            'name' => '文本进阶处理',
+            'nav' => '文本对比与行处理',
+            'desc' => '逐行与逐词对比差异、重复行统计排行、按长度过滤、按字符或分隔符分割、拼接为 SQL / JSON / Markdown、转义反转义、字数统计、中英标点转换、目录树生成、键值对转代码与正则测试。',
+            'tags' => ['文本对比', '分割拼接', '正则测试'],
+            'icon' => '¶',
+            'color' => 'from-orange-500 to-rose-500',
+        ],
+        'tools.case' => [
+            'name' => '大小写 / 全角半角',
+            'nav' => '大小写 / 全角半角',
+            'desc' => '大小写切换、camelCase、snake_case 等命名风格转换，以及全角半角互转与空白处理。',
+            'tags' => ['命名风格', '全角半角', '空白'],
+            'icon' => 'Aa',
+            'color' => 'from-indigo-500 to-blue-500',
+        ],
+
+        'tools.pinyin' => [
+            'name' => '汉字转拼音',
+            'nav' => '汉字转拼音',
+            'desc' => '服务端词库识别多音字，支持整句、词组、姓名、首字母缩写与 URL slug，声调可选符号或数字。',
+            'tags' => ['多音字', '首字母', 'slug'],
+            'icon' => 'ㄆ',
+            'color' => 'from-rose-500 to-pink-500',
+        ],
+        'tools.chinese' => [
+            'name' => '简体 / 繁体转换',
+            'nav' => '简繁转换',
+            'desc' => '基于 OpenCC 词典，支持台湾正体、香港繁体与日本新字体，可选择词汇级本地化用词转换。',
+            'tags' => ['OpenCC', '台湾 / 香港', '词汇级'],
+            'icon' => '简',
+            'color' => 'from-emerald-500 to-teal-500',
+        ],
+        'tools.rmb' => [
+            'name' => '人民币金额大写',
+            'nav' => '金额大写',
+            'desc' => '数字与大写金额双向转换，自动处理零、万、亿进位与元角分规则，支持千分位与四舍五入。',
+            'tags' => ['壹贰叁', '元角分', '双向'],
+            'icon' => '¥',
+            'color' => 'from-red-500 to-rose-500',
+        ],
+
+        'tools.crypto' => [
+            'name' => '加密 / 编码',
+            'nav' => '编码与哈希',
+            'desc' => 'Base64、URL、十六进制编解码，MD5 与 SHA 系列哈希计算，AES 对称加密解密。',
+            'tags' => ['Base64', 'MD5 / SHA', 'AES'],
+            'icon' => '🔒',
+            'color' => 'from-violet-500 to-purple-500',
+        ],
+        'tools.crypto-extra' => [
+            'name' => '摘要与加密增强',
+            'nav' => '摘要与加密增强',
+            'desc' => 'MD5、SHA 系列、SM3、RIPEMD160 摘要与 HMAC，CRC32 / BCC / LRC 校验与文件哈希；DES、3DES、RC4、Rabbit、SM4、异或对称加密；RSA 与 SM2 加解密与签名验签；摩斯、凯撒、栅栏、维吉尼亚古典密码。',
+            'tags' => ['SM3 / SM4', 'RSA / SM2', '校验和'],
+            'icon' => '🔐',
+            'color' => 'from-violet-500 to-indigo-600',
+        ],
+
+        'tools.number' => [
+            'name' => '数字工具',
+            'nav' => '进制与数值计算',
+            'desc' => '进制转换（支持负数与超大整数）、IEEE 754 浮点位布局、原码反码补码、chmod 权限互转、屏幕 PPI 与点距、大小端与二进制逆序、模幂计算、数字排序去重统计。',
+            'tags' => ['进制 / 补码', 'chmod / PPI', '大小端'],
+            'icon' => '01',
+            'color' => 'from-slate-600 to-slate-800',
+        ],
+        'tools.random' => [
+            'name' => '随机数与 ID 生成',
+            'nav' => '随机数与 ID 生成',
+            'desc' => '基于加密安全随机源生成随机数（范围、数量、小数位、去重、排序）、随机字符串与密码（自定义字符集、排除易混淆），以及 UUID v4 / v7、ULID、NanoID、ObjectId、短 ID，另有抽签、洗牌与掷骰子。',
+            'tags' => ['随机数 / 密码', 'UUID / ULID', '抽签洗牌'],
+            'icon' => '🎲',
+            'color' => 'from-fuchsia-500 to-purple-500',
+        ],
+        'tools.generate' => [
+            'name' => '生成 / 转换',
+            'nav' => '生成与转换',
+            'desc' => 'UUID、随机密码、随机字符串与占位文本生成，Unix 时间戳、颜色、进制之间相互转换。',
+            'tags' => ['UUID', '时间戳', '颜色 / 进制'],
+            'icon' => '⚙',
+            'color' => 'from-cyan-500 to-sky-500',
+        ],
+
+        'tools.datetime' => [
+            'name' => 'Cron 与世界时间',
+            'nav' => 'Cron 与世界时间',
+            'desc' => 'Cron 表达式解析与下次执行时间预测、20 个城市的世界时间对照与时区换算、在线秒表计时计次、公历闰年判断与农历闰月查询。',
+            'tags' => ['Cron 表达式', '世界时间', '秒表 / 闰月'],
+            'icon' => '⏱',
+            'color' => 'from-sky-500 to-indigo-500',
+        ],
+        'tools.calendar' => [
+            'name' => '万年历',
+            'nav' => '万年历',
+            'desc' => '公历农历对照日历，查看节气节日、干支生肖、宜忌冲煞与法定节假日，并支持日期相差、日期加减、农历与公历互转。',
+            'tags' => ['农历 / 节气', '宜忌黄历', '日期计算'],
+            'icon' => '历',
+            'color' => 'from-amber-500 to-yellow-600',
+        ],
+
+        'tools.image' => [
+            'name' => '图片处理',
+            'nav' => '图片处理',
+            'desc' => '上传图片即可压缩优化、按尺寸裁剪，并添加文字或图片水印；支持转成 JPEG / PNG / WebP，处理结果直接下载。',
+            'tags' => ['压缩优化', '裁剪', '水印'],
+            'icon' => '🖼',
+            'color' => 'from-emerald-500 to-cyan-500',
+        ],
+        'tools.qrcode' => [
+            'name' => '二维码生成 / 解析',
+            'nav' => '二维码生成解析',
+            'desc' => '把文本或链接生成二维码，可调尺寸、容错级别与配色并下载 PNG；也可上传图片识别内容。',
+            'tags' => ['生成', '下载 PNG', '识别'],
+            'icon' => '▦',
+            'color' => 'from-teal-500 to-emerald-500',
+        ],
+        'tools.pdf' => [
+            'name' => 'PDF 工具',
+            'nav' => 'PDF 工具',
+            'desc' => '合并多个 PDF、按页拆分打包、添加文字或图片水印、设置打开密码与操作权限，也能把图片与文本文件转成 PDF。',
+            'tags' => ['合并 / 拆分', '水印', '加密 / 转 PDF'],
+            'icon' => 'PDF',
+            'color' => 'from-rose-500 to-orange-500',
+        ],
+
+        'tools.video-process' => [
+            'name' => '视频处理',
+            'nav' => '视频处理',
+            'desc' => '视频转码（MP4 H.264 / H.265、WebM VP9）、按时间点截图、多视频合并、图片或文字水印、提取音频（MP3 / M4A / WAV / FLAC）。',
+            'tags' => ['转码 / 合并', '截图 / 水印', '提取音频'],
+            'icon' => '🎞',
+            'color' => 'from-violet-500 to-purple-600',
+        ],
+        'tools.video' => [
+            'name' => 'B 站视频解析',
+            'nav' => 'B 站视频解析',
+            'desc' => '粘贴 B 站视频地址即可解析真实播放地址，支持清晰度与格式选择、在线预览、直链复制与下载。',
+            'tags' => ['BV / av', '真实地址', '在线预览'],
+            'icon' => '▶',
+            'color' => 'from-pink-500 to-rose-500',
+        ],
+        'tools.short-video' => [
+            'name' => '短视频去水印',
+            'nav' => '短视频去水印',
+            'desc' => '粘贴抖音、快手、小红书、微博、今日头条、皮皮虾分享链接，解析无水印视频、封面、作者与背景音乐，支持图集与实况图。',
+            'tags' => ['抖音 / 快手', '无水印', '图集'],
+            'icon' => '🎬',
+            'color' => 'from-fuchsia-500 to-pink-500',
+        ],
+        'tools.vip-video' => [
+            'name' => 'VIP 视频解析',
+            'nav' => 'VIP 视频解析',
+            'desc' => '粘贴腾讯、爱奇艺、优酷、芒果等平台的播放地址，选择解析接口后即可在页面内直接播放；解析接口由站长在后台自定义。',
+            'tags' => ['多平台', '在线播放', '接口自定义'],
+            'icon' => 'VIP',
+            'color' => 'from-orange-500 to-amber-500',
+        ],
+
+        'tools.ip' => [
+            'name' => 'IP 地址查询',
+            'nav' => 'IP 地址查询',
+            'desc' => '离线库查询 IP 的国家、地区、城市与运营商，并判断地址类型、换算格式、计算 IPv4 网段。',
+            'tags' => ['归属地', '私网判断', '网段计算'],
+            'icon' => 'IP',
+            'color' => 'from-blue-500 to-indigo-500',
+        ],
+        'tools.punycode' => [
+            'name' => '中文域名转码',
+            'nav' => '中文域名转码',
+            'desc' => '把中文域名（IDN）转换成 Punycode 标准编码（xn-- 前缀），支持粘贴整条链接、逐段对照与一键复制。',
+            'tags' => ['Punycode', 'IDN', 'xn--'],
+            'icon' => '域',
+            'color' => 'from-cyan-500 to-blue-500',
+        ],
+
+        'tools.device' => [
+            'name' => '设备测试与生活计算',
+            'nav' => '设备测试与生活计算',
+            'desc' => '键盘按键与 KeyCode、鼠标按键与坐标、麦克风电平、摄像头预览、屏幕分辨率与刷新率检测；并提供单位换算（长度到压力共 9 类）、年龄计算、房贷计算与 BMI 评估。',
+            'tags' => ['键鼠 / 麦克风', '摄像头 / 屏幕', '单位 / 房贷 / BMI'],
+            'icon' => '⌨',
+            'color' => 'from-amber-500 to-orange-600',
+        ],
+    ],
+
+    // 分类顺序即前台展示顺序；每个工具只归属一个分类
+    'groups' => [
+        '开发工具' => [
+            'tools.json',
+            'tools.format',
+            'tools.code',
+            'tools.markup',
+            'tools.web-codec',
+        ],
+        '文本处理' => [
+            'tools.text',
+            'tools.text-extra',
+            'tools.case',
+        ],
+        '中文工具' => [
+            'tools.pinyin',
+            'tools.chinese',
+            'tools.rmb',
+        ],
+        '编码与加密' => [
+            'tools.crypto',
+            'tools.crypto-extra',
+        ],
+        '数字与随机' => [
+            'tools.number',
+            'tools.random',
+            'tools.generate',
+        ],
+        '日期时间' => [
+            'tools.datetime',
+            'tools.calendar',
+        ],
+        '图片与文档' => [
+            'tools.image',
+            'tools.qrcode',
+            'tools.pdf',
+        ],
+        '视频工具' => [
+            'tools.video-process',
+            'tools.video',
+            'tools.short-video',
+            'tools.vip-video',
+        ],
+        '网络工具' => [
+            'tools.ip',
+            'tools.punycode',
+        ],
+        '设备与生活' => [
+            'tools.device',
+        ],
+    ],
+];

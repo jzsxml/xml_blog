@@ -32,6 +32,14 @@ export default defineConfig({
                 'resources/js/tools/case.js',
                 'resources/js/tools/markup.js',
                 'resources/js/tools/ip.js',
+                'resources/js/tools/number.js',
+                'resources/js/tools/random.js',
+                'resources/js/tools/text-extra.js',
+                'resources/js/tools/web-codec.js',
+                'resources/js/tools/datetime.js',
+                'resources/js/tools/crypto-extra.js',
+                'resources/js/tools/format.js',
+                'resources/js/tools/device.js',
             ],
             // 开发服务器的标记文件默认写在 public/hot，会被当作静态文件直接返回，
             // 从而「劫持」同名的 /hot 路由（见 AppServiceProvider 中的说明）。这里改个不会与路由冲突的名字。

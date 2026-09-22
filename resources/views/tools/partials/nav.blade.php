@@ -1,32 +1,16 @@
 @php
-    $toolGroups = [
-        '开发工具' => [
-            ['route' => 'tools.json', 'name' => 'JSON 格式化转换'],
-            ['route' => 'tools.code', 'name' => '代码压缩格式化'],
-            ['route' => 'tools.crypto', 'name' => '加密与编码'],
-            ['route' => 'tools.markup', 'name' => 'JS / HTML 转换'],
-        ],
-        '中文处理' => [
-            ['route' => 'tools.pinyin', 'name' => '汉字转拼音'],
-            ['route' => 'tools.chinese', 'name' => '简繁转换'],
-            ['route' => 'tools.rmb', 'name' => '金额大写'],
-            ['route' => 'tools.case', 'name' => '大小写 / 全角半角'],
-            ['route' => 'tools.text', 'name' => '文本处理'],
-            ['route' => 'tools.punycode', 'name' => '中文域名转码'],
-        ],
-        '实用工具' => [
-            ['route' => 'tools.qrcode', 'name' => '二维码生成解析'],
-            ['route' => 'tools.image', 'name' => '图片处理'],
-            ['route' => 'tools.pdf', 'name' => 'PDF 工具'],
-            ['route' => 'tools.video-process', 'name' => '视频处理'],
-            ['route' => 'tools.calendar', 'name' => '万年历'],
-            ['route' => 'tools.generate', 'name' => '生成与转换'],
-            ['route' => 'tools.ip', 'name' => 'IP 地址查询'],
-            ['route' => 'tools.video', 'name' => 'B 站视频解析'],
-            ['route' => 'tools.short-video', 'name' => '短视频去水印'],
-            ['route' => 'tools.vip-video', 'name' => 'VIP 视频解析'],
-        ],
-    ];
+    // 分类与标题统一来自 config/tools.php，避免与工具首页各维护一份
+    $catalog = config('tools.catalog');
+    $toolGroups = collect(config('tools.groups'))
+        ->map(fn (array $routes) => array_map(
+            fn (string $route) => [
+                'route' => $route,
+                'name' => $catalog[$route]['nav'] ?? $catalog[$route]['name'] ?? $route,
+            ],
+            $routes,
+        ))
+        ->all();
+    $toolCount = count($catalog);
 @endphp
 
 @push('vite')
@@ -38,7 +22,7 @@
         <a href="{{ route('tools.index') }}"
            class="tool-nav-link {{ request()->routeIs('tools.index') ? 'tool-nav-link-active' : '' }}">
             <span>全部工具</span>
-            <span class="text-[11px] text-slate-400">共 20 个</span>
+            <span class="text-[11px] text-slate-400">共 {{ $toolCount }} 个</span>
         </a>
 
         @foreach ($toolGroups as $group => $items)

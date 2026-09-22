@@ -204,3 +204,122 @@
         @apply bg-white text-indigo-600 shadow-sm;
     }
 }
+
+/* Markdown 预览排版：内容由脚本渲染，无法使用 Tailwind 类，这里用普通选择器写基础样式 */
+.md-preview > *:first-child {
+    margin-top: 0;
+}
+
+.md-preview h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 1.6em 0 0.6em;
+    color: var(--color-slate-900);
+}
+
+.md-preview h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 1.5em 0 0.5em;
+    color: var(--color-slate-900);
+}
+
+.md-preview h3,
+.md-preview h4,
+.md-preview h5,
+.md-preview h6 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 1.3em 0 0.5em;
+    color: var(--color-slate-800);
+}
+
+.md-preview p {
+    margin: 0.75em 0;
+}
+
+.md-preview ul,
+.md-preview ol {
+    margin: 0.75em 0;
+    padding-left: 1.5rem;
+}
+
+.md-preview ul {
+    list-style: disc;
+}
+
+.md-preview ol {
+    list-style: decimal;
+}
+
+.md-preview li {
+    margin: 0.25em 0;
+}
+
+.md-preview a {
+    color: var(--color-indigo-600);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.md-preview code {
+    background: var(--color-slate-100);
+    border-radius: 4px;
+    padding: 0.15em 0.4em;
+    font-size: 0.9em;
+}
+
+.md-preview pre {
+    margin: 1em 0;
+    overflow: auto;
+    border-radius: 12px;
+    background: var(--color-slate-900);
+    padding: 1rem;
+    color: var(--color-slate-100);
+}
+
+.md-preview pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+}
+
+.md-preview blockquote {
+    margin: 1em 0;
+    border-left: 4px solid var(--color-indigo-200);
+    border-radius: 0 12px 12px 0;
+    background: var(--color-indigo-50);
+    padding: 0.5rem 1rem;
+    color: var(--color-slate-600);
+}
+
+.md-preview table {
+    width: 100%;
+    margin: 1em 0;
+    border-collapse: collapse;
+}
+
+.md-preview th,
+.md-preview td {
+    border: 1px solid var(--color-slate-200);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+}
+
+.md-preview th {
+    background: var(--color-slate-50);
+}
+
+.md-preview img {
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+.md-preview hr {
+    margin: 1.5em 0;
+    border-color: var(--color-slate-200);
+}
+
+.md-preview input[type='checkbox'] {
+    margin-right: 0.4em;
+}

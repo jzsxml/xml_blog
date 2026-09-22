@@ -100,6 +100,16 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('pdf', 'tools.pdf')->name('pdf');
     Route::view('video-process', 'tools.video-process')->name('video-process');
     Route::view('calendar', 'tools.calendar')->name('calendar');
+
+    // 扩展工具包（侧栏新增独立分组）
+    Route::view('number', 'tools.number')->name('number');
+    Route::view('random', 'tools.random')->name('random');
+    Route::view('text-extra', 'tools.text-extra')->name('text-extra');
+    Route::view('web-codec', 'tools.web-codec')->name('web-codec');
+    Route::view('datetime', 'tools.datetime')->name('datetime');
+    Route::view('crypto-extra', 'tools.crypto-extra')->name('crypto-extra');
+    Route::view('format', 'tools.format')->name('format');
+    Route::view('device', 'tools.device')->name('device');
 });
 
 /*
