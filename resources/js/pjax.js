@@ -29,6 +29,22 @@ let baseScripts = new Set();
 let injected = [];
 let navigating = false;
 
+// 当前 #page-shell 对应的地址，用于区分「真正的换页」与「仅锚点变化」
+let loadedUrl = window.location.href;
+
+/**
+ * 同页锚点跳转：由脚本自己滚动。
+ *
+ * 部分浏览器在 hash 变化时也会触发 popstate，pjax 若把它当成换页会重新拉取页面
+ * 并 scrollTo(0)，表现就是「点了分类却没跳」。这里统一接管，滚动 + 同步 hash。
+ */
+function scrollToAnchor(element) {
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    window.history.replaceState(window.history.state, '', `#${element.id}`);
+}
+
 function normalize(url) {
     return new URL(url, window.location.href).href;
 }
@@ -37,6 +53,24 @@ function shouldSkip(url) {
     const { pathname } = new URL(url, window.location.href);
 
     return SKIP_PATTERNS.some((pattern) => pattern.test(pathname));
+}
+
+/**
+ * 是否是「同页锚点」链接（如 href="#tool-group-1"）。
+ * 只认纯片段写法：href="#" 的空占位链接与 target="_blank" 不在此列，保持原行为。
+ */
+function isSamePageAnchor(anchor) {
+    if (!anchor || anchor.hasAttribute('download') || anchor.hasAttribute('target')) {
+        return false;
+    }
+
+    if ((anchor.getAttribute('rel') || '').split(/\s+/).includes('external')) {
+        return false;
+    }
+
+    const href = anchor.getAttribute('href') ?? '';
+
+    return href.startsWith('#') && href.length > 1;
 }
 
 function isInternalLink(anchor) {
@@ -160,6 +194,8 @@ async function navigate(url, { push = true } = {}) {
             window.history.pushState({ pjax: true }, '', url);
         }
 
+        loadedUrl = window.location.href;
+
         window.scrollTo({ top: 0, behavior: 'auto' });
 
         document.dispatchEvent(new CustomEvent('pjax:navigate', { detail: { url } }));
@@ -186,14 +222,26 @@ function initPjax() {
 
         const anchor = event.target.closest('a');
 
+        // 同页锚点：自己平滑滚动，不重新加载页面（后台这类链接同样适用）
+        if (isSamePageAnchor(anchor)) {
+            const element = document.getElementById(decodeURIComponent(anchor.getAttribute('href').slice(1)));
+
+            if (element) {
+                event.preventDefault();
+                scrollToAnchor(element);
+            }
+
+            return;
+        }
+
         if (!isInternalLink(anchor)) {
             return;
         }
 
-        // 同页锚点跳过
+        // 兜底：写成完整地址的同页锚点（如 /tools#tool-group-1）也不走无刷新换页
         const target = new URL(anchor.href, window.location.href);
 
-        if (target.pathname === window.location.pathname && target.hash !== '') {
+        if (target.pathname === window.location.pathname && target.search === window.location.search && target.hash !== '') {
             return;
         }
 
@@ -222,7 +270,19 @@ function initPjax() {
         navigate(action.href);
     });
 
-    window.addEventListener('popstate', () => navigate(window.location.href, { push: false }));
+    window.addEventListener('popstate', () => {
+        const next = new URL(window.location.href);
+        const current = new URL(loadedUrl);
+
+        // 只是锚点变化（部分浏览器会在这里触发 popstate）：交给浏览器滚动，不重新加载页面
+        if (next.pathname === current.pathname && next.search === current.search && next.hash !== current.hash) {
+            document.getElementById(decodeURIComponent(next.hash.slice(1)))?.scrollIntoView({ block: 'start' });
+
+            return;
+        }
+
+        navigate(window.location.href, { push: false });
+    });
 
     window.Pjax = { navigate };
 }

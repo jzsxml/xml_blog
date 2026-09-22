@@ -154,16 +154,29 @@
 </footer>
 </div>{{-- /#page-shell --}}
 
-{{-- 打赏入口：后台「网站配置 → 打赏二维码」维护，未配置收款码时不输出 --}}
-@if ($site['donation']['visible'])
-    <button type="button" id="site-donate-trigger"
-            class="fixed bottom-5 right-5 z-40 flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 21s-7.5-4.35-9.5-8.5C1.1 9.4 3 6 6.4 6c2 0 3.3 1.1 4.1 2.3.3.5 1.1.5 1.4 0C12.7 7.1 14 6 16 6c3.4 0 5.3 3.4 3.9 6.5C17.9 16.65 12 21 12 21z"/>
+{{-- 右下角悬浮操作区：返回顶部（滚动后出现）与打赏入口；位于 #page-shell 之外，切页不重建 --}}
+<div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <button type="button" data-back-to-top aria-label="返回顶部" title="返回顶部"
+            class="pointer-events-none flex h-11 w-11 translate-y-2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-500 opacity-0 shadow-lg transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5"></path>
+            <path d="M5 12l7-7 7 7"></path>
         </svg>
-        {{ $site['donation']['title'] }}
     </button>
 
+    @if ($site['donation']['visible'])
+        {{-- 打赏入口：后台「网站配置 → 打赏二维码」维护，未配置收款码时不输出 --}}
+        <button type="button" id="site-donate-trigger"
+                class="flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21s-7.5-4.35-9.5-8.5C1.1 9.4 3 6 6.4 6c2 0 3.3 1.1 4.1 2.3.3.5 1.1.5 1.4 0C12.7 7.1 14 6 16 6c3.4 0 5.3 3.4 3.9 6.5C17.9 16.65 12 21 12 21z"/>
+            </svg>
+            {{ $site['donation']['title'] }}
+        </button>
+    @endif
+</div>
+
+@if ($site['donation']['visible'])
     <div id="site-donate-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 p-4 backdrop-blur-sm">
         <div class="flex min-h-full items-center justify-center">
             <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" role="dialog" aria-modal="true"

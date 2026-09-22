@@ -109,14 +109,64 @@ function initMobileNav() {
     document.addEventListener('pjax:navigate', close);
 }
 
+/**
+ * 返回顶部：向下滚动一屏后出现在右下角，点击平滑回到页面顶部。
+ *
+ * 按钮位于 #page-shell 之外（pjax 切页不会重建），只需绑定一次；
+ * 切页时 pjax 会把滚动位置重置到顶部，这里在换页后再重算一次可见状态。
+ */
+function initBackToTop() {
+    const button = document.querySelector('[data-back-to-top]');
+
+    if (! button) {
+        return;
+    }
+
+    const THRESHOLD = 320;
+    let frame = null;
+
+    function paint() {
+        frame = null;
+
+        const visible = window.scrollY > THRESHOLD;
+
+        button.classList.toggle('opacity-0', ! visible);
+        button.classList.toggle('translate-y-2', ! visible);
+        button.classList.toggle('pointer-events-none', ! visible);
+        button.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        button.tabIndex = visible ? 0 : -1;
+    }
+
+    function schedule() {
+        if (frame === null) {
+            frame = window.requestAnimationFrame(paint);
+        }
+    }
+
+    button.addEventListener('click', () => {
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    document.addEventListener('pjax:navigate', schedule);
+    document.addEventListener('pjax:loaded', schedule);
+
+    paint();
+}
+
 if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             initCopyText();
             initMobileNav();
+            initBackToTop();
         });
     } else {
         initCopyText();
         initMobileNav();
+        initBackToTop();
     }
 }
