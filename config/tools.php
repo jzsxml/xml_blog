@@ -248,6 +248,14 @@ return [
             'icon' => '🕸',
             'color' => 'from-slate-600 to-indigo-700',
         ],
+        'tools.games' => [
+            'name' => '在线小游戏',
+            'nav' => '在线小游戏',
+            'desc' => '50 个经典小游戏合集：俄罗斯方块、吃豆人、纸牌接龙、数独、国际象棋、数织、泡泡龙、打字测速等，全部在浏览器本地运行、不联网，每个游戏单独分包加载，最高分保存在浏览器里；玩法移植自开源项目 he-is-talha/html-css-javascript-games（MIT 许可）。',
+            'tags' => ['街机 / 方块', '棋类 / 纸牌', '解谜 / 打字'],
+            'icon' => '🎮',
+            'color' => 'from-fuchsia-500 to-indigo-600',
+        ],
         'tools.device' => [
             'name' => '设备测试与生活计算',
             'nav' => '设备测试与生活计算',
@@ -308,6 +316,9 @@ return [
         ],
         '设备与生活' => [
             'tools.device',
+        ],
+        '游戏' => [
+            'tools.games',
         ],
     ],
 ];

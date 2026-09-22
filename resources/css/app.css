@@ -535,3 +535,321 @@
 .md-preview input[type='checkbox'] {
     margin-right: 0.4em;
 }
+
+/*
+|--------------------------------------------------------------------------
+| 在线小游戏
+|--------------------------------------------------------------------------
+| 玩法逻辑移植自开源项目 he-is-talha/html-css-javascript-games（MIT），
+| 这里是与本站风格统一后的棋盘、翻牌、地鼠等样式（颜色都走主题变量，自动适配黑夜模式）。
+*/
+
+/* 贪吃蛇：30×30 网格，元素用 grid-area 定位（与原实现一致） */
+.game-snake-board {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(30, 1fr);
+    grid-template-columns: repeat(30, 1fr);
+    gap: 1px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--color-slate-200);
+    touch-action: none;
+}
+
+.game-snake-food,
+.game-snake-body {
+    border-radius: 3px;
+}
+
+.game-snake-food {
+    background: #f97316;
+}
+
+.game-snake-body {
+    background: #6366f1;
+}
+
+.game-snake-head {
+    background: #3730a3;
+}
+
+/* 扫雷：8×8 棋盘 */
+.game-mine-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    user-select: none;
+}
+
+.game-mine-tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: var(--color-slate-200);
+    color: var(--color-slate-700);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.game-mine-tile:hover {
+    background: var(--color-slate-300);
+}
+
+.game-mine-tile:active {
+    transform: scale(0.96);
+}
+
+.game-mine-open {
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--color-slate-200);
+    cursor: default;
+}
+
+.game-mine-flag {
+    background: var(--color-amber-100);
+}
+
+.game-mine-boom {
+    background: var(--color-rose-100);
+}
+
+/* 记忆翻牌：3D 翻牌 + 不匹配抖动 */
+.game-memory-card {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    perspective: 800px;
+}
+
+.game-memory-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease;
+}
+
+.game-memory-card.is-flipped .game-memory-inner {
+    transform: rotateY(180deg);
+}
+
+.game-memory-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: clamp(1.25rem, 6vw, 1.9rem);
+    backface-visibility: hidden;
+}
+
+.game-memory-front {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    font-weight: 700;
+}
+
+.game-memory-back {
+    transform: rotateY(180deg);
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--color-slate-200);
+}
+
+.game-memory-card.is-matched .game-memory-back {
+    background: var(--color-emerald-100);
+}
+
+@keyframes game-shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-6px);
+    }
+
+    75% {
+        transform: translateX(6px);
+    }
+}
+
+.game-memory-card.is-shake {
+    animation: game-shake 0.3s ease;
+}
+
+/* 井字棋 */
+.game-ttt-cell {
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--color-slate-100);
+    color: var(--color-slate-400);
+    font-size: clamp(1.75rem, 9vw, 2.75rem);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.game-ttt-cell:hover {
+    background: var(--color-slate-200);
+}
+
+.game-ttt-cell.is-x {
+    color: #4f46e5;
+}
+
+.game-ttt-cell.is-o {
+    color: #e11d48;
+}
+
+.game-ttt-cell.is-win {
+    background: var(--color-emerald-100);
+    box-shadow: inset 0 0 0 2px #10b981;
+}
+
+/* 打地鼠 */
+.game-whack-hole {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 90%, var(--color-slate-300), var(--color-slate-100));
+    box-shadow: inset 0 6px 14px rgb(15 23 42 / 0.16);
+    cursor: pointer;
+}
+
+.game-whack-mole {
+    position: absolute;
+    inset: auto 0 -100%;
+    display: grid;
+    place-items: center;
+    font-size: clamp(1.5rem, 8vw, 2.25rem);
+    transition: bottom 0.18s ease-out;
+    user-select: none;
+}
+
+.game-whack-hole.is-up .game-whack-mole {
+    bottom: 12%;
+}
+
+.game-whack-hole.is-hit {
+    background: var(--color-amber-100);
+}
+
+/*
+|--------------------------------------------------------------------------
+| 游戏区全屏
+|--------------------------------------------------------------------------
+| 优先用 Fullscreen API（.is-game-fullscreen），不支持时降级为覆盖整屏的浮层
+| （.is-game-pseudo-fullscreen）。全屏里会把游戏场地放大，并显示「切换游戏」下拉，
+| 这样不用退出全屏也能换游戏。
+*/
+
+/* 切换游戏下拉：只在全屏时出现 */
+[data-game-switch] {
+    display: none;
+    max-width: 11rem;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.5rem;
+    background: var(--color-white);
+    padding: 0.35rem 1.6rem 0.35rem 0.6rem;
+    font-size: 0.75rem;
+    color: var(--color-slate-600);
+}
+
+[data-game-panel] {
+    transition: background-color 0.2s ease;
+}
+
+/* 全屏时锁住外层滚动，避免出现两条滚动条 */
+body.has-game-fullscreen {
+    overflow: hidden;
+}
+
+[data-game-panel].is-game-fullscreen,
+[data-game-panel].is-game-pseudo-fullscreen {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+    border-radius: 0;
+    background: #0b1224;
+    padding: 1.5rem;
+    box-shadow: none;
+}
+
+[data-game-panel].is-game-pseudo-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+}
+
+[data-game-panel].is-game-fullscreen .tool-label,
+[data-game-panel].is-game-pseudo-fullscreen .tool-label {
+    color: #94a3b8;
+}
+
+[data-game-panel].is-game-fullscreen [data-game-name],
+[data-game-panel].is-game-pseudo-fullscreen [data-game-name] {
+    color: #f8fafc;
+}
+
+[data-game-panel].is-game-fullscreen [data-game-desc],
+[data-game-panel].is-game-pseudo-fullscreen [data-game-desc] {
+    color: #94a3b8;
+}
+
+[data-game-panel].is-game-fullscreen [data-game-tags] span,
+[data-game-panel].is-game-pseudo-fullscreen [data-game-tags] span {
+    background: rgb(51 65 85 / 0.9);
+    color: #cbd5e1;
+}
+
+[data-game-panel].is-game-fullscreen [data-game-switch],
+[data-game-panel].is-game-pseudo-fullscreen [data-game-switch] {
+    display: block;
+}
+
+/* 游戏场地居中并放大：去掉原来的白色底与宽度限制 */
+[data-game-panel].is-game-fullscreen [data-game-stage],
+[data-game-panel].is-game-pseudo-fullscreen [data-game-stage] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0;
+}
+
+[data-game-panel].is-game-fullscreen [data-game-stage] > div,
+[data-game-panel].is-game-pseudo-fullscreen [data-game-stage] > div {
+    max-width: min(94vw, 72rem);
+    background: transparent;
+}
+
+[data-game-panel].is-game-fullscreen canvas,
+[data-game-panel].is-game-pseudo-fullscreen canvas {
+    max-width: min(94vw, 72rem);
+}
+
+[data-game-panel].is-game-fullscreen details,
+[data-game-panel].is-game-pseudo-fullscreen details {
+    background: rgb(30 41 59 / 0.85);
+    color: #cbd5e1;
+}
+
+[data-game-panel].is-game-fullscreen details summary,
+[data-game-panel].is-game-pseudo-fullscreen details summary {
+    color: #e2e8f0;
+}
+
+[data-game-panel].is-game-fullscreen details ul,
+[data-game-panel].is-game-pseudo-fullscreen details ul {
+    color: #94a3b8;
+}
