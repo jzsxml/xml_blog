@@ -17,6 +17,14 @@
     @if ($site['favicon'] !== '')
         <link rel="icon" href="{{ $site['favicon'] }}">
     @endif
+    {{-- 社交分享（微信 / QQ / Twitter 等卡片） --}}
+    <meta property="og:site_name" content="{{ $site['name'] }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $documentTitle }}">
+    <meta property="og:description" content="{{ $documentDescription }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/og.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
     {{-- 皮肤（白天 / 黑夜）：先于样式应用，避免黑夜模式下闪一下白底 --}}
     <script>
         (function () {
@@ -100,11 +108,6 @@
                 </svg>
             </button>
 
-            <a href="{{ route('admin.dashboard') }}"
-               class="hidden rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 lg:inline-flex">
-                后台管理
-            </a>
-
             {{-- 窄屏菜单开关：点击展开全部栏目（图标状态由 app.js 切换） --}}
             <button type="button"
                     data-nav-toggle
@@ -131,11 +134,6 @@
                     {{ $item['label'] }}
                 </a>
             @endforeach
-
-            <a href="{{ route('admin.dashboard') }}"
-               class="mt-1 rounded-lg border border-slate-200 px-3 py-2.5 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600">
-                后台管理
-            </a>
         </nav>
     </div>
 </header>

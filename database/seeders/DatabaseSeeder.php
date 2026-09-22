@@ -159,7 +159,7 @@ class DatabaseSeeder extends Seeder
             [
                 'slug' => 'about',
                 'title' => '关于我们',
-                'description' => '了解这个博客的技术栈、包含的功能、联系方式与演示账号。',
+                'description' => '了解本站包含的功能、联系方式与留言渠道。',
                 'sort_order' => 1,
                 'show_in_nav' => true,
                 'content' => '<p>这是一个使用 Laravel 框架搭建的简单博客示例，包含前台展示与后台管理两部分。<br>本站所有正文内容都可以在后台维护，包括现在看到的这个页面。</p>'
@@ -169,20 +169,13 @@ class DatabaseSeeder extends Seeder
                     .'<li>后台：登录鉴权、数据概览、文章 / 分类 / 标签 / 单页 / 区块 / 资源 / 收藏夹 / 热榜管理与访客记录；</li>'
                     .'<li>在线工具：<a href="/tools">共 14 个</a>，含 JSON 转换、二维码、代码压缩格式化、加密编码、汉字拼音、简繁转换、金额大写等。</li>'
                     .'</ul>'
-                    .'<h2>技术栈</h2>'
-                    .'<ul>'
-                    .'<li>后端：Laravel 13 + SQLite（可切换 MySQL）</li>'
-                    .'<li>前端：Blade + Tailwind CSS 4 + Vite</li>'
-                    .'<li>服务端工具：overtrue/pinyin、overtrue/php-opencc</li>'
-                    .'</ul>'
                     .'<h2>联系方式</h2>'
                     .'<ul>'
                     .'<li>邮箱：<strong>hello@example.com</strong></li>'
                     .'<li>GitHub：github.com/example</li>'
                     .'<li>留言：可在后台管理中查看读者反馈（示例站点暂未开启评论）</li>'
                     .'</ul>'
-                    .'<p>对内容有任何建议，或者想交流技术，欢迎通过上面的任一方式联系。</p>'
-                    .'<p>演示账号：<strong>admin@example.com</strong> / <strong>password</strong>，后台入口为 <code>/admin</code>。</p>',
+                    .'<p>对内容有任何建议，或者想交流技术，欢迎通过上面的任一方式联系。</p>',
             ],
             [
                 'slug' => 'privacy',
@@ -252,7 +245,7 @@ class DatabaseSeeder extends Seeder
                 'is_enabled' => true,
                 'sort_order' => 1,
                 'description' => '纯文本类型会自动转义',
-                'content' => "本站为 Laravel 演示项目：文章、单页与广告位均由后台管理，欢迎参考实现思路。\n内容会随区块设置即时更新。",
+                'content' => "小茉莉知识学习站（apixml.top）：记录学习笔记，分享实用在线工具与资源。\n内容持续更新，欢迎常来逛逛。",
             ],
         ];
 
@@ -579,11 +572,10 @@ class DatabaseSeeder extends Seeder
             mkdir($directory, 0755, true);
         }
 
-        $readme = "Laravel 博客演示站点 · 使用说明\n\n"
-            ."1. 后台入口：/admin，演示账号 admin@example.com / password\n"
-            ."2. 内容管理：文章、多级分类、标签、单页、区块（广告位）\n"
-            ."3. 在线工具：/tools，含 JSON、二维码、代码压缩、加密编码、拼音、简繁、金额、IP 查询共 12 个工具\n"
-            ."4. 资源下载：/resources，即本文件所在页面\n";
+        $readme = "小茉莉知识学习站 · 演示资源说明\n\n"
+            ."1. 内容管理：文章、多级分类、标签、单页、区块（广告位）\n"
+            ."2. 在线工具：/tools，含 JSON、二维码、代码压缩、加密编码、拼音、简繁、金额、IP 查询等\n"
+            ."3. 资源下载：/resources，即本文件所在页面\n";
 
         $config = json_encode([
             'app' => ['name' => 'Laravel Blog Demo', 'url' => 'http://localhost:8000'],
@@ -610,11 +602,10 @@ class DatabaseSeeder extends Seeder
             [
                 'slug' => 'demo-readme',
                 'title' => '站点使用说明（TXT）',
-                'description' => '演示站的功能清单与后台入口说明，纯文本格式，便于快速了解项目结构。',
-                'content' => '<p>这份说明记录了演示站的功能分布，方便第一次接触项目的同学快速上手。</p>'
+                'description' => '本站的功能清单与使用说明，纯文本格式，便于快速了解站点内容。',
+                'content' => '<p>这份说明记录了本站的功能分布，方便第一次访问的同学快速上手。</p>'
                     .'<ul><li>前台：文章列表、分类与标签、单页、在线工具、资源下载；</li>'
-                    .'<li>后台：文章、分类、标签、单页、区块、资源六类内容管理；</li>'
-                    .'<li>账号：admin@example.com / password。</li></ul>',
+                    .'<li>管理：文章、分类、标签、单页、区块、资源等内容维护；</li></ul>',
                 'file' => $directory.'/demo-readme.txt',
                 'tags' => '使用说明, 文本',
                 'sort_order' => 1,

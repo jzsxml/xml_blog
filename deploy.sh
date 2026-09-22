@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# 自动部署脚本：配合宝塔 Webhook 插件或 post-receive 钩子使用
+# 用法：bash deploy.sh   （在服务器上执行）
+
+set -euo pipefail
+
+APP_DIR="/www/wwwroot/apixml.top"   # 按实际站点目录调整
+BRANCH="main"
+PHP_BIN="$(command -v php || echo /www/server/php/83/bin/php)"
+
+cd "$APP_DIR"
+
+echo "==> $(date '+%F %T') 开始部署（分支：$BRANCH）"
+
+echo "==> 备份 SQLite（保留最近 5 份）"
+if [ -f database/database.sqlite ]; then
+    cp database/database.sqlite "database/backup-$(date +%Y%m%d%H%M%S).sqlite"
+    ls -1t database/backup-*.sqlite 2>/dev/null | tail -n +6 | xargs -r rm -f
+fi
+
+echo "==> 拉取最新代码"
+git fetch origin "$BRANCH"
+git reset --hard "origin/$BRANCH"   # 注意：会覆盖服务器上手改的文件
+
+echo "==> 安装 Composer 依赖"
+composer install --no-dev --optimize-autoloader --no-interaction
+
+echo "==> 构建前端资源"
+if command -v node >/dev/null 2>&1; then
+    npm ci --no-audit --no-fund
+    npm run build
+else
+    if [ -d public/build ]; then
+        echo "    未检测到 Node，使用仓库中已提交的 public/build"
+    else
+        echo "!! 未检测到 Node 且无 public/build，前端样式将不可用" >&2
+        exit 1
+    fi
+fi
+
+echo "==> 执行数据库迁移"
+$PHP_BIN artisan migrate --force
+
+echo "==> 重建缓存"
+$PHP_BIN artisan config:cache
+$PHP_BIN artisan route:cache
+$PHP_BIN artisan view:cache
+
+echo "==> 修正目录权限"
+chown -R www:www storage bootstrap/cache database 2>/dev/null || true
+
+echo "✔ 部署完成 $(date '+%F %T')"

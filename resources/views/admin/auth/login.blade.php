@@ -53,7 +53,7 @@
 
             <div>
                 <label for="email" class="mb-1.5 block text-sm font-medium text-slate-600">邮箱</label>
-                <input id="email" type="email" name="email" value="{{ old('email', 'admin@example.com') }}" required autofocus
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
                        class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
             </div>
 
@@ -73,8 +73,6 @@
                     class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700">
                 登录
             </button>
-
-            <p class="text-center text-xs text-slate-400">演示账号：admin@example.com / password</p>
         </form>
 
         <p class="mt-6 text-center text-sm">

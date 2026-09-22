@@ -1,6 +1,6 @@
-# 我的博客和工具箱
+# 小茉莉知识学习站（apixml.top）
 
-一个基于 **Laravel 13** 的博客 + 在线工具箱项目。前台是可自由维护的博客站点（文章、分类、标签、单页、资源下载），后台是完整的内容管理系统，`/tools` 下另有 14 个开发与日常效率工具。
+一个基于 **Laravel 13** 的博客 + 在线工具箱项目（站点域名 `apixml.top`，备案名称「小茉莉知识学习站」）。前台是可自由维护的博客站点（文章、分类、标签、单页、资源下载、收藏夹），后台是完整的内容管理系统，`/tools` 下另有 17 个开发与日常效率工具。
 
 - 前台：文章列表 / 关键词搜索 / 分类筛选 / 详情与相关推荐 / 单页 / 资源下载
 - 后台：仪表盘 + 文章、分类、标签、单页、区块（广告位）、资源六类内容管理
@@ -247,6 +247,41 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `./vendor/bin/pint` | 代码风格格式化（Laravel Pint） |
 | `php artisan storage:link` | 建立封面图访问软链接 |
 | `php artisan optimize:clear` | 清理配置 / 路由 / 视图缓存 |
+
+## 上线部署（apixml.top）
+
+站点域名 `apixml.top`，备案名称「小茉莉知识学习站」。品牌资源：
+
+| 资源 | 位置 |
+| --- | --- |
+| LOGO（矢量 SVG） | `storage/app/private/site/logo.svg`，经 `/site-media/site/logo.svg` 输出，后台「网站配置 → LOGO 与图标」可随时替换 |
+| 浏览器标签图标 | 同 LOGO（现代浏览器支持 SVG favicon），默认回落 `public/favicon.ico` |
+| 分享图 og:image | `public/images/og.png`（1536×1024），前台 head 已输出 OG / Twitter Card meta |
+
+### 部署步骤（Linux + Nginx 为例）
+
+1. 上传代码到服务器（不含 `vendor/`、`node_modules/`），PHP 8.3+ 并启用 `mbstring`、`pdo_sqlite`（或 `pdo_mysql`）、`zip`、`fileinfo`、`gd`、`curl`；视频处理工具另需 `ffmpeg`
+2. `cp .env.production.example .env`，按需修改（数据库 / SMTP / 各工具 Cookie），执行 `php artisan key:generate`
+3. `composer install --optimize-autoloader --no-dev`
+4. `php artisan migrate --force`；演示数据（`db:seed`）仅在全新库且需要时执行，上线后务必修改演示账号 `admin@example.com` 的密码
+5. `npm install && npm run build`
+6. 缓存加速：`php artisan config:cache && php artisan route:cache && php artisan view:cache`（更新代码后需重新执行）
+7. Nginx 站点根目录指向 `public/`，配置 `try_files $uri $uri/ /index.php?$query_string`；全站 HTTPS，并在 `.env` 开启 `SESSION_SECURE_COOKIE=true`
+8. 常驻进程与调度：
+   - 队列：`php artisan queue:work --sleep=1 --tries=3`（用 supervisor 常驻）
+   - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`
+9. 目录权限：`storage/`、`bootstrap/cache/` 与 `database/`（SQLite 时含数据库文件）对 PHP 进程可写
+
+### 上线前检查清单
+
+- [ ] `.env`：`APP_ENV=production`、`APP_DEBUG=false`、`APP_URL=https://apixml.top`
+- [ ] 后台演示账号已改密（或删除），`/admin` 入口仅自己知晓
+- [ ] 后台「网站配置」已填**备案号**（页脚自动展示并可跳转工信部备案系统）
+- [ ] 「SEO 设置」关键词与描述确认；「允许搜索引擎收录」保持开启
+- [ ] `public/robots.txt` 已屏蔽 `/admin`、`/api`（仓库默认已配好）
+- [ ] 工具类接口限流 / 验证码配置符合预期（见 README「功能一览 → 接口」与 `config/app.php`）
+- [ ] 备份策略：SQLite 数据库文件（或 MySQL）+ `storage/app/private`（LOGO、收款码等上传图片）定期备份
+- [ ] 自检：`php artisan about` 无异常；`/`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
 
 ## 常见问题
 
