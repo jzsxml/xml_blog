@@ -8,7 +8,7 @@
         <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
         <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 19 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
+            共 20 个工具，覆盖开发调试、中文处理与日常效率场景。大部分在浏览器本地完成，
             汉字拼音、简繁转换、金额大写、IP 查询、视频解析、图片处理、PDF 处理与视频处理由服务端接口计算，数据不会长期保存。
         </p>
     </header>
@@ -151,6 +151,14 @@
                     'tags' => ['转码 / 合并', '截图 / 水印', '提取音频'],
                     'icon' => '🎞',
                     'color' => 'from-violet-500 to-purple-600',
+                ],
+                [
+                    'route' => 'tools.calendar',
+                    'name' => '万年历',
+                    'desc' => '公历农历对照日历，查看节气节日、干支生肖、宜忌冲煞与法定节假日，并支持日期相差、日期加减、农历与公历互转。',
+                    'tags' => ['农历 / 节气', '宜忌黄历', '日期计算'],
+                    'icon' => '历',
+                    'color' => 'from-amber-500 to-yellow-600',
                 ],
                 [
                     'route' => 'tools.generate',

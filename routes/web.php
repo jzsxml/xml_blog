@@ -99,6 +99,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('image', 'tools.image')->name('image');
     Route::view('pdf', 'tools.pdf')->name('pdf');
     Route::view('video-process', 'tools.video-process')->name('video-process');
+    Route::view('calendar', 'tools.calendar')->name('calendar');
 });
 
 /*

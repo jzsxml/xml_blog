@@ -19,6 +19,7 @@
             ['route' => 'tools.image', 'name' => '图片处理'],
             ['route' => 'tools.pdf', 'name' => 'PDF 工具'],
             ['route' => 'tools.video-process', 'name' => '视频处理'],
+            ['route' => 'tools.calendar', 'name' => '万年历'],
             ['route' => 'tools.generate', 'name' => '生成与转换'],
             ['route' => 'tools.ip', 'name' => 'IP 地址查询'],
             ['route' => 'tools.video', 'name' => 'B 站视频解析'],
@@ -37,7 +38,7 @@
         <a href="{{ route('tools.index') }}"
            class="tool-nav-link {{ request()->routeIs('tools.index') ? 'tool-nav-link-active' : '' }}">
             <span>全部工具</span>
-            <span class="text-[11px] text-slate-400">共 19 个</span>
+            <span class="text-[11px] text-slate-400">共 20 个</span>
         </a>
 
         @foreach ($toolGroups as $group => $items)
