@@ -27,6 +27,7 @@ class ToolRecord extends Model
         'image' => '图片处理',
         'pdf' => 'PDF 工具',
         'video-process' => '视频处理',
+        'web-fetch' => '网页抓取',
     ];
 
     /**
@@ -210,6 +211,12 @@ class ToolRecord extends Model
                 $result['action_label'] ?? null,
                 $result['duration_text'] ?? null,
                 $result['size_text'] ?? null,
+            ],
+            'web-fetch' => [
+                isset($result['response']['status']) ? 'HTTP '.(int) $result['response']['status'] : null,
+                $result['response']['kind_label'] ?? null,
+                $result['response']['size_text'] ?? null,
+                isset($result['response']['elapsed_ms']) ? (int) $result['response']['elapsed_ms'].' ms' : null,
             ],
             default => [],
         };

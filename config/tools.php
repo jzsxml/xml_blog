@@ -240,6 +240,14 @@ return [
             'color' => 'from-cyan-500 to-blue-500',
         ],
 
+        'tools.web-fetch' => [
+            'name' => '网页抓取 / 源码查看',
+            'nav' => '网页源码与爬虫模拟',
+            'desc' => '抓取任意网页查看 HTML 源码、标题与结构统计，也可切换百度蜘蛛、Googlebot、Bingbot 等 User-Agent 并自定义请求头，模拟搜索引擎爬虫的访问效果；同时查看状态码、重定向链、响应头与耗时，服务端代访并禁止内网地址。',
+            'tags' => ['源码查看', '爬虫 UA', '响应头'],
+            'icon' => '🕸',
+            'color' => 'from-slate-600 to-indigo-700',
+        ],
         'tools.device' => [
             'name' => '设备测试与生活计算',
             'nav' => '设备测试与生活计算',
@@ -296,6 +304,7 @@ return [
         '网络工具' => [
             'tools.ip',
             'tools.punycode',
+            'tools.web-fetch',
         ],
         '设备与生活' => [
             'tools.device',

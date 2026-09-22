@@ -40,6 +40,7 @@ export default defineConfig({
                 'resources/js/tools/crypto-extra.js',
                 'resources/js/tools/format.js',
                 'resources/js/tools/device.js',
+                'resources/js/tools/web-fetch.js',
             ],
             // 开发服务器的标记文件默认写在 public/hot，会被当作静态文件直接返回，
             // 从而「劫持」同名的 /hot 路由（见 AppServiceProvider 中的说明）。这里改个不会与路由冲突的名字。

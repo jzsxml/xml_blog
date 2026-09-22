@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Tools\VideoCaptchaController;
 use App\Http\Controllers\Api\Tools\VideoController;
 use App\Http\Controllers\Api\Tools\VideoToolController;
 use App\Http\Controllers\Api\Tools\VipVideoController;
+use App\Http\Controllers\Api\Tools\WebFetchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,6 +51,11 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
 
     // 视频处理：转码 / 截图 / 合并 / 水印 / 提取音频（与上面的 B 站解析接口区分开）
     Route::post('video-process', VideoToolController::class)->name('api.tools.video-process');
+
+    // 网页抓取：服务端代访（已做内网/保留地址拦截），配额收紧到 20 次/分钟
+    Route::post('web-fetch', WebFetchController::class)
+        ->middleware('throttle:20,1')
+        ->name('api.tools.web-fetch');
 });
 
 // 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额
