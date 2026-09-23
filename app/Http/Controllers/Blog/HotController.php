@@ -19,7 +19,6 @@ class HotController extends Controller
      */
     public function index(Request $request): View
     {
-        dd('111');
         $platforms = HotPlatform::query()
             ->enabled()
             ->withCount('items')
