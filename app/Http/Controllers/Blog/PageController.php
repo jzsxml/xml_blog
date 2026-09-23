@@ -14,6 +14,7 @@ class PageController extends Controller
      */
     public function show(Page $page): View
     {
+        dd('1111111111111111');
         abort_unless($page->isPublished(), 404);
 
         return view('blog.page', [
