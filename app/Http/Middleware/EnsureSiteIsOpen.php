@@ -20,9 +20,9 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureSiteIsOpen
 {
     /**
-     * 不参与拦截的路径前缀。
+     * 不参与拦截的路径前缀（后台前缀可在 .env 的 ADMIN_PATH 配置）。
      */
-    protected const BYPASS_PREFIXES = ['admin', 'api', 'up', 'storage', 'build', 'site-media'];
+    protected const BYPASS_PREFIXES = ['api', 'up', 'storage', 'build', 'site-media'];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -51,7 +51,9 @@ class EnsureSiteIsOpen
 
         $path = trim($request->path(), '/');
 
-        foreach (self::BYPASS_PREFIXES as $prefix) {
+        $bypassPrefixes = array_merge([config('app.admin_path')], self::BYPASS_PREFIXES);
+
+        foreach ($bypassPrefixes as $prefix) {
             if ($path === $prefix || str_starts_with($path, $prefix.'/')) {
                 return true;
             }

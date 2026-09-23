@@ -24,9 +24,9 @@ class RecordVisit
     public const DEDUPE_SECONDS = 600;
 
     /**
-     * 不参与记录的路径前缀。
+     * 不参与记录的路径前缀（后台前缀可在 .env 的 ADMIN_PATH 配置）。
      */
-    protected const EXCLUDED = ['admin', 'api', 'up', 'storage', 'build', 'download'];
+    protected const EXCLUDED = ['api', 'up', 'storage', 'build', 'download'];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -99,7 +99,9 @@ class RecordVisit
     {
         $path = trim($request->path(), '/');
 
-        foreach (self::EXCLUDED as $prefix) {
+        $excludedPrefixes = array_merge([config('app.admin_path')], self::EXCLUDED);
+
+        foreach ($excludedPrefixes as $prefix) {
             if ($path === $prefix || str_starts_with($path, $prefix.'/')) {
                 return true;
             }
