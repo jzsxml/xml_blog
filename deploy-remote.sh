@@ -15,7 +15,19 @@ set -euo pipefail
 APP_DIR="/www/wwwroot/xml_blog"
 REPO="git@gitee.com:jiang_xiao_jin/xml_blog.git"
 BRANCH="main"
-PHP_BIN="$(command -v php || echo /www/server/php/83/bin/php)"
+
+# PHP 选择：优先宝塔安装的 PHP（版本号取最新），避免 PATH 里误配的 php 加载不到扩展
+PHP_BIN="$(ls -1v /www/server/php/*/bin/php 2>/dev/null | tail -n 1)"
+if [ -z "$PHP_BIN" ]; then
+    PHP_BIN="$(command -v php || true)"
+fi
+if [ -z "$PHP_BIN" ]; then
+    echo "!! 未找到可用的 PHP" >&2
+    exit 1
+fi
+
+# composer 一律用同一个 PHP 执行，避免环境错乱
+COMPOSER_BIN="$(command -v composer || echo /usr/bin/composer)"
 
 echo "==> $(date '+%F %T') 开始部署（$REPO · $BRANCH）"
 
@@ -49,7 +61,7 @@ git reset --hard "origin/$BRANCH"   # 注意：会覆盖服务器上手改的文
 
 echo "==> 安装 Composer 依赖（composer.lock 未变时自动跳过）"
 if [ ! -d vendor ] || [ composer.lock -nt vendor ]; then
-    composer install --no-dev --optimize-autoloader --no-interaction
+    "$PHP_BIN" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
 else
     echo "    依赖无变化，跳过"
 fi
