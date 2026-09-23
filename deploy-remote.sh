@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# 服务器端自动部署脚本：从 Gitee 拉取代码（国内直连快）并完成部署。
+# 可由宝塔 Webhook 插件触发，也可手动执行。首次部署会自动 clone。
+#
+# 前置条件（只需做一次）：
+#   1. 服务器上生成部署密钥：ssh-keygen -t ed25519 -f ~/.ssh/gitee_deploy -N ""
+#   2. 公钥 ~/.ssh/gitee_deploy.pub 添加到 Gitee 仓库「管理 → 部署密钥」（只读即可）
+#   3. ~/.ssh/config 加入：
+#        Host gitee.com
+#            IdentityFile ~/.ssh/gitee_deploy
+#   4. ssh -T git@gitee.com 验证通过
+
+set -euo pipefail
+
+APP_DIR="/www/wwwroot/xml_blog"
+REPO="git@gitee.com:jiang_xiao_jin/xml_blog.git"
+BRANCH="main"
+PHP_BIN="$(command -v php || echo /www/server/php/83/bin/php)"
+
+echo "==> $(date '+%F %T') 开始部署（$REPO · $BRANCH）"
+
+# 首次部署：目录不存在时直接 clone；存在但不是 git 仓库则中止（避免误删已有 .env / storage）
+if [ ! -d "$APP_DIR" ]; then
+    echo "==> 首次部署：clone 代码到 $APP_DIR"
+    git clone --branch "$BRANCH" "$REPO" "$APP_DIR"
+elif [ ! -d "$APP_DIR/.git" ]; then
+    echo "!! $APP_DIR 已存在但不是 git 仓库，请手动处理（备份后清空目录或自行 clone）" >&2
+    exit 1
+fi
+
+cd "$APP_DIR"
+
+# 确认远端指向 Gitee（防止旧克隆还指向 GitHub 拉不动）
+CURRENT_REMOTE="$(git remote get-url origin 2>/dev/null || echo '')"
+if [ "$CURRENT_REMOTE" != "$REPO" ]; then
+    echo "==> 修正 origin 远端为 Gitee"
+    git remote set-url origin "$REPO"
+fi
+
+echo "==> 备份 SQLite（保留最近 5 份）"
+if [ -f database/database.sqlite ]; then
+    cp database/database.sqlite "database/backup-$(date +%Y%m%d%H%M%S).sqlite"
+    ls -1t database/backup-*.sqlite 2>/dev/null | tail -n +6 | xargs -r rm -f
+fi
+
+echo "==> 拉取最新代码"
+git fetch origin "$BRANCH"
+git reset --hard "origin/$BRANCH"   # 注意：会覆盖服务器上手改的文件；.env / storage / database 不在 git 里，不受影响
+
+echo "==> 安装 Composer 依赖（composer.lock 未变时自动跳过）"
+if [ ! -d vendor ] || [ composer.lock -nt vendor ]; then
+    composer install --no-dev --optimize-autoloader --no-interaction
+else
+    echo "    依赖无变化，跳过"
+fi
+
+echo "==> 前端资源使用仓库中已提交的 public/build（无需 Node）"
+
+echo "==> 执行数据库迁移"
+$PHP_BIN artisan migrate --force
+
+echo "==> 重建缓存"
+$PHP_BIN artisan config:cache
+$PHP_BIN artisan route:cache
+$PHP_BIN artisan view:cache
+
+echo "==> 修正目录权限"
+chown -R www:www storage bootstrap/cache database 2>/dev/null || true
+
+echo "✔ 部署完成 $(date '+%F %T')"

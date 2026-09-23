@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-APP_DIR="/www/wwwroot/apixml.top"   # 按实际站点目录调整
+APP_DIR="/www/wwwroot/xml_blog"   # 按实际站点目录调整
 BRANCH="main"
 PHP_BIN="$(command -v php || echo /www/server/php/83/bin/php)"
 
