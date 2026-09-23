@@ -16,6 +16,8 @@ class PageController extends Controller
     {
         abort_unless($page->isPublished(), 404);
 
+        dd('111');
+
         return view('blog.page', [
             'page' => $page,
             'pages' => Page::query()->published()->ordered()->get(),
