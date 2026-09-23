@@ -62,8 +62,21 @@ if [ "$CURRENT_REMOTE" != "$REPO" ]; then
     git remote set-url origin "$REPO"
 fi
 
-echo "==> 备份 SQLite（保留最近 5 份）"
-if [ -f database/database.sqlite ]; then
+echo "==> 备份数据库（保留最近 5 份）"
+if grep -q '^DB_CONNECTION=mysql' .env; then
+    # MySQL：按 .env 里的凭证用 mysqldump 导出
+    DB_NAME="$(grep '^DB_DATABASE=' .env | cut -d= -f2 | tr -d '[:space:]')"
+    DB_USER="$(grep '^DB_USERNAME=' .env | cut -d= -f2 | tr -d '[:space:]')"
+    DB_PASS="$(grep '^DB_PASSWORD=' .env | cut -d= -f2- | tr -d '[:space:]')"
+    mkdir -p database/backup
+    if [ -n "$DB_NAME" ] && command -v mysqldump >/dev/null 2>&1; then
+        mysqldump --single-transaction --quick -h127.0.0.1 -u"$DB_USER" -p"$DB_PASS" "$DB_NAME" \
+            | gzip > "database/backup/db-$(date +%Y%m%d%H%M%S).sql.gz"
+        ls -1t database/backup/db-*.sql.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
+    else
+        echo "    跳过（未找到 mysqldump 或 DB_DATABASE 未配置）"
+    fi
+elif [ -f database/database.sqlite ]; then
     cp database/database.sqlite "database/backup-$(date +%Y%m%d%H%M%S).sqlite"
     ls -1t database/backup-*.sqlite 2>/dev/null | tail -n +6 | xargs -r rm -f
 fi
