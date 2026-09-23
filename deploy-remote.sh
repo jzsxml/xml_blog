@@ -16,13 +16,26 @@ APP_DIR="/www/wwwroot/xml_blog"
 REPO="git@gitee.com:jiang_xiao_jin/xml_blog.git"
 BRANCH="main"
 
-# PHP 选择：优先宝塔安装的 PHP（版本号取最新），避免 PATH 里误配的 php 加载不到扩展
-PHP_BIN="$(ls -1v /www/server/php/*/bin/php 2>/dev/null | tail -n 1)"
-if [ -z "$PHP_BIN" ]; then
-    PHP_BIN="$(command -v php || true)"
+# PHP 选择：逐个探测宝塔安装的 PHP（新版本优先），只选「关键函数未被禁用 + pdo_sqlite 可用」的健康版本
+PHP_BIN=""
+for candidate in $(ls -1v /www/server/php/*/bin/php 2>/dev/null | tac); do
+    if "$candidate" -r 'exit((int) !(function_exists("putenv") && function_exists("proc_open") && extension_loaded("pdo_sqlite")));' 2>/dev/null; then
+        PHP_BIN="$candidate"
+        break
+    fi
+done
+
+# 宝塔的都不可用时，再退回 PATH 里的 php
+if [ -z "$PHP_BIN" ] && command -v php >/dev/null 2>&1; then
+    if php -r 'exit((int) !(function_exists("putenv") && function_exists("proc_open") && extension_loaded("pdo_sqlite")));' 2>/dev/null; then
+        PHP_BIN="$(command -v php)"
+    fi
 fi
+
 if [ -z "$PHP_BIN" ]; then
-    echo "!! 未找到可用的 PHP" >&2
+    echo "!! 没有找到可用的 PHP：所有候选都缺 pdo_sqlite 扩展，或 disable_functions 禁用了 putenv/proc_open" >&2
+    echo "   处理办法：宝塔面板 → 软件商店 → PHP 设置 → 禁用函数，删除 putenv / proc_open / proc_get_status；" >&2
+    echo "   或在宝塔重装对应版本的 PHP（扩展目录缺失说明安装损坏）" >&2
     exit 1
 fi
 
