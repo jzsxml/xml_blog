@@ -3,6 +3,10 @@
 @section('title', '在线工具')
 @section('description', '开发调试、文本与中文处理、编码加密、数字随机、日期时间、图片文档、视频、网络与设备检测等常用在线工具集合。')
 
+@push('vite')
+    @vite('resources/js/blog-tools.js')
+@endpush
+
 @section('content')
     @php
         // 分类与卡片元数据统一来自 config/tools.php（单一数据源），调整分类只改配置
@@ -11,13 +15,22 @@
         $toolCount = count($catalog);
     @endphp
 
-    <header class="mb-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 px-6 py-10 text-white sm:px-10">
-        <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
-        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
-        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            共 {{ $toolCount }} 个工具，按用途分为 {{ count($groups) }} 类，可搜索关键词或按分类浏览。大部分在浏览器本地完成，
-            汉字拼音、简繁转换、金额大写、IP 查询、视频解析、图片处理、PDF 处理与视频处理由服务端接口计算，数据不会长期保存。
-        </p>
+    <header class="relative isolate mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 px-6 py-10 text-white sm:px-10">
+        {{-- 电路走线 + 数据脉冲：纯装饰动效（鼠标靠近会点亮走线），逻辑见 resources/js/blog-tools.js --}}
+        <canvas data-tools-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+
+        {{-- 两团柔光垫底，让走线的冷色更有层次 --}}
+        <div aria-hidden="true" class="pointer-events-none absolute top-1/2 -right-16 h-72 w-72 -translate-y-1/2 rounded-full bg-indigo-400/20 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl"></div>
+
+        <div class="relative z-10">
+            <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Online Tools</p>
+            <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                共 {{ $toolCount }} 个工具，按用途分为 {{ count($groups) }} 类，可搜索关键词或按分类浏览。大部分在浏览器本地完成，
+                汉字拼音、简繁转换、金额大写、IP 查询、视频解析、图片处理、PDF 处理与视频处理由服务端接口计算，数据不会长期保存。
+            </p>
+        </div>
     </header>
 
     {{-- 分类速览：点击跳转到对应分组 --}}

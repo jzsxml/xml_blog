@@ -3,26 +3,52 @@
 @section('title', '收藏夹')
 @section('description', '常用网站、开发文档与工具的收藏整理，可按标签筛选查阅。')
 
-@section('content')
-    <header class="mb-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 px-6 py-10 text-white sm:px-10">
-        <p class="text-sm font-medium uppercase tracking-widest text-emerald-200">Bookmarks</p>
-        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">收藏夹</h1>
-        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            平时常看的网站、文档与工具都收在这里，当前共 {{ $bookmarks->total() }} 条，累计访问 {{ $totalClicks }} 次。
-            点击卡片标题或「访问站点」会在新窗口打开对应站点。
-        </p>
+@push('vite')
+    @vite('resources/js/blog-bookmarks.js')
+@endpush
 
-        <form action="{{ route('bookmarks.index') }}" method="GET" class="mt-8 flex max-w-xl gap-2">
-            <input type="search" name="q" value="{{ $search }}" placeholder="搜索名称、简介或网址…"
-                   class="w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none ring-1 ring-white/40 placeholder:text-slate-400 focus:ring-2 focus:ring-white">
-            @if ($activeTag)
-                <input type="hidden" name="tag" value="{{ $activeTag->slug }}">
-            @endif
-            <button type="submit"
-                    class="shrink-0 rounded-xl bg-slate-900/85 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-900">
-                搜索
-            </button>
-        </form>
+@section('content')
+    <header class="relative isolate mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 px-6 py-10 text-white sm:px-10">
+        {{-- 漂浮萤光粒子：纯装饰动效，逻辑见 resources/js/blog-bookmarks.js --}}
+        <canvas data-bookmarks-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+
+        {{-- 两团柔和光晕，衬出「发现新东西」的清新感 --}}
+        <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-10 h-64 w-64 rounded-full bg-emerald-500/25 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-teal-400/15 blur-3xl"></div>
+
+        <div class="relative z-10">
+            <div class="flex flex-wrap items-center gap-3">
+                <p class="text-sm font-medium uppercase tracking-widest text-emerald-200">Bookmarks</p>
+
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-100 backdrop-blur">
+                    <span class="relative flex h-1.5 w-1.5">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75"></span>
+                        <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-200"></span>
+                    </span>
+                    持续收录
+                    <span class="text-emerald-200/80">{{ $bookmarks->total() }} 个站点</span>
+                </span>
+            </div>
+
+            <h1 class="mt-3 text-3xl font-bold sm:text-4xl">收藏夹</h1>
+
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                平时常看的网站、文档与工具都收在这里，当前共 {{ $bookmarks->total() }} 条，累计访问 {{ $totalClicks }} 次。
+                点击卡片标题或「访问站点」会在新窗口打开对应站点。
+            </p>
+
+            <form action="{{ route('bookmarks.index') }}" method="GET" class="mt-8 flex max-w-xl gap-2">
+                <input type="search" name="q" value="{{ $search }}" placeholder="搜索名称、简介或网址…"
+                       class="w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none ring-1 ring-white/40 placeholder:text-slate-400 focus:ring-2 focus:ring-white">
+                @if ($activeTag)
+                    <input type="hidden" name="tag" value="{{ $activeTag->slug }}">
+                @endif
+                <button type="submit"
+                        class="shrink-0 rounded-xl bg-slate-900/85 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-900">
+                    搜索
+                </button>
+            </form>
+        </div>
     </header>
 
     @if ($tags->isNotEmpty())

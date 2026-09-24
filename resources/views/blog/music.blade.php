@@ -3,9 +3,16 @@
 @section('title', '音乐盒')
 @section('description', '站内音乐盒，边听歌边浏览，切换页面也不会中断播放。')
 
+@push('vite')
+    @vite('resources/js/blog-music.js')
+@endpush
+
 @section('content')
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="relative isolate overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-violet-50 px-6 py-8 shadow-sm">
+        {{-- 随音乐律动的频谱与上升音符（真实音频驱动）：逻辑见 resources/js/blog-music.js --}}
+        <canvas data-music-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-semibold text-slate-900">音乐盒</h1>
                 <p class="mt-1.5 text-sm text-slate-500">

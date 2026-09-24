@@ -3,17 +3,43 @@
 @section('title', '热榜')
 @section('description', '百度、知乎、抖音、B 站等平台的热榜聚合，支持按平台查看完整榜单。')
 
+@push('vite')
+    @vite('resources/js/blog-hot.js')
+@endpush
+
 @section('content')
-    <header class="mb-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-rose-900 px-6 py-10 text-white sm:px-10">
-        <p class="text-sm font-medium uppercase tracking-widest text-rose-200">Hot Lists</p>
-        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">全网热榜</h1>
-        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            聚合 {{ $platforms->count() }} 个平台、共 {{ $totalItems }} 条榜单内容，每个平台先展示前 {{ $previewItems }} 条，
-            点「查看全部」可进入单平台完整榜单。
-        </p>
-        <p class="mt-3 text-xs text-slate-400">
-            当前为演示数据：平台与条目在后台「热榜管理」中维护，自动采集功能计划单独开发。
-        </p>
+    <header class="relative isolate mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-rose-900 px-6 py-10 text-white sm:px-10">
+        {{-- 上升粒子：纯装饰动效，逻辑见 resources/js/blog-hot.js --}}
+        <canvas data-hot-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+
+        {{-- 两团柔和光晕，让粒子有“热浪”的底衬 --}}
+        <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-10 h-64 w-64 rounded-full bg-rose-500/25 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-amber-500/15 blur-3xl"></div>
+
+        <div class="relative z-10">
+            <div class="flex flex-wrap items-center gap-3">
+                <p class="text-sm font-medium uppercase tracking-widest text-rose-200">Hot Lists</p>
+
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-100 backdrop-blur">
+                    <span class="relative flex h-1.5 w-1.5">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-300 opacity-75"></span>
+                        <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-200"></span>
+                    </span>
+                    实时更新
+                    <span data-hot-clock class="font-mono tabular-nums text-rose-200/80">--:--:--</span>
+                </span>
+            </div>
+
+            <h1 class="mt-3 text-3xl font-bold sm:text-4xl">全网热榜</h1>
+
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                聚合 {{ $platforms->count() }} 个平台、共 {{ $totalItems }} 条榜单内容，每个平台先展示前 {{ $previewItems }} 条，
+                点「查看全部」可进入单平台完整榜单。
+            </p>
+            <p class="mt-3 text-xs text-slate-400">
+                当前为演示数据：平台与条目在后台「热榜管理」中维护，自动采集功能计划单独开发。
+            </p>
+        </div>
     </header>
 
     @if ($platforms->isNotEmpty())

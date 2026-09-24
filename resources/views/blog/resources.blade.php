@@ -3,6 +3,10 @@
 @section('title', '资源下载')
 @section('description', '博客整理的可下载资源：使用文档、配置示例、压缩包与安装程序，小文件本站直链下载，大文件提供网盘地址。')
 
+@push('vite')
+    @vite('resources/js/blog-resources.js')
+@endpush
+
 @section('content')
     @php
         $typeColors = [
@@ -17,28 +21,49 @@
         ];
     @endphp
 
-    <header class="mb-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 px-6 py-10 text-white sm:px-10">
-        <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Downloads</p>
-        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">资源下载</h1>
-        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            小文件由本站直链提供，大型软件、素材包等直接给出网盘地址，不必等待服务器上传。
-            当前共 {{ $resources->total() }} 个资源，其中网盘资源 {{ $netdiskCount }} 个，累计获取 {{ $totalDownloads }} 次。
-        </p>
+    <header class="relative isolate mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 px-6 py-10 text-white sm:px-10">
+        {{-- 流光掠过粒子：纯装饰动效，逻辑见 resources/js/blog-resources.js --}}
+        <canvas data-resources-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
 
-        <form action="{{ route('resources.index') }}" method="GET" class="mt-8 flex max-w-xl gap-2">
-            <input type="search" name="q" value="{{ $search }}" placeholder="搜索资源名称或文件名…"
-                   class="w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none ring-1 ring-white/40 placeholder:text-slate-400 focus:ring-2 focus:ring-white">
-            @if ($activeType)
-                <input type="hidden" name="type" value="{{ $activeType }}">
-            @endif
-            @if ($activeTag)
-                <input type="hidden" name="tag" value="{{ $activeTag->slug }}">
-            @endif
-            <button type="submit"
-                    class="shrink-0 rounded-xl bg-slate-900/85 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-900">
-                搜索
-            </button>
-        </form>
+        {{-- 光晕底衬：右侧的靛蓝热区暗示「速度源」 --}}
+        <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-10 h-64 w-64 rounded-full bg-indigo-500/25 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-cyan-400/15 blur-3xl"></div>
+
+        <div class="relative z-10">
+            <div class="flex flex-wrap items-center gap-3">
+                <p class="text-sm font-medium uppercase tracking-widest text-indigo-200">Downloads</p>
+
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-300/30 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-medium text-indigo-100 backdrop-blur">
+                    <svg aria-hidden="true" class="h-3 w-3 text-indigo-200" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/>
+                    </svg>
+                    高速获取
+                    <span class="text-indigo-200/80">直链 + 网盘</span>
+                </span>
+            </div>
+
+            <h1 class="mt-3 text-3xl font-bold sm:text-4xl">资源下载</h1>
+
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                小文件由本站直链提供，大型软件、素材包等直接给出网盘地址，不必等待服务器上传。
+                当前共 {{ $resources->total() }} 个资源，其中网盘资源 {{ $netdiskCount }} 个，累计获取 {{ $totalDownloads }} 次。
+            </p>
+
+            <form action="{{ route('resources.index') }}" method="GET" class="mt-8 flex max-w-xl gap-2">
+                <input type="search" name="q" value="{{ $search }}" placeholder="搜索资源名称或文件名…"
+                       class="w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none ring-1 ring-white/40 placeholder:text-slate-400 focus:ring-2 focus:ring-white">
+                @if ($activeType)
+                    <input type="hidden" name="type" value="{{ $activeType }}">
+                @endif
+                @if ($activeTag)
+                    <input type="hidden" name="tag" value="{{ $activeTag->slug }}">
+                @endif
+                <button type="submit"
+                        class="shrink-0 rounded-xl bg-slate-900/85 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-900">
+                    搜索
+                </button>
+            </form>
+        </div>
     </header>
 
     <div class="mb-6 flex flex-wrap items-center gap-2">
