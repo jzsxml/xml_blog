@@ -33,9 +33,19 @@ class SiteMediaController extends Controller
 
         abort_unless($disk->exists($path), 404);
 
-        return $disk->response($path, null, [
+        $headers = [
             // 图片内容由后台维护，浏览器缓存一天，减少重复请求
             'Cache-Control' => 'public, max-age=86400',
-        ]);
+        ];
+
+        // SVG 会与站点同源渲染，需明确类型并加上沙箱类响应头，作为上传时清洗之外的第二道防线
+        if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'svg') {
+            $headers['Content-Type'] = 'image/svg+xml';
+            $headers['X-Content-Type-Options'] = 'nosniff';
+            $headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+            $headers['Referrer-Policy'] = 'no-referrer';
+        }
+
+        return $disk->response($path, null, $headers);
     }
 }

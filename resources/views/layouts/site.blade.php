@@ -14,9 +14,7 @@
         <meta name="keywords" content="{{ $site['keywords'] }}">
     @endif
     <meta name="robots" content="{{ $site['robots_index'] ? 'index,follow' : 'noindex,nofollow' }}">
-    @if ($site['favicon'] !== '')
-        <link rel="icon" href="{{ $site['favicon'] }}">
-    @endif
+    @include('partials.favicon')
     {{-- 社交分享（微信 / QQ / Twitter 等卡片） --}}
     <meta property="og:site_name" content="{{ $site['name'] }}">
     <meta property="og:type" content="website">

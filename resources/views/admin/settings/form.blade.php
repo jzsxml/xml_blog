@@ -30,7 +30,14 @@
                             @endphp
 
                             @if ($type === 'image')
-                                @php $preview = \App\Services\SiteSettings::mediaUrl($value); @endphp
+                                @php
+                                    $preview = \App\Services\SiteSettings::mediaUrl($value);
+                                    $allowSvg = ! empty($field['allow_svg']);
+                                    $accept = $allowSvg
+                                        ? 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'
+                                        : 'image/png,image/jpeg,image/webp,image/gif';
+                                    $formatLabel = $allowSvg ? 'jpg / png / webp / gif / svg' : 'jpg / png / webp / gif';
+                                @endphp
 
                                 <div>
                                     <label for="{{ $key }}_url" class="mb-1.5 block text-sm font-medium text-slate-600">
@@ -49,7 +56,7 @@
 
                                         <div class="min-w-0 flex-1 space-y-2.5">
                                             <input id="{{ $key }}_file" type="file" name="{{ $key }}_file"
-                                                   accept="image/png,image/jpeg,image/webp,image/gif"
+                                                   accept="{{ $accept }}"
                                                    class="block w-full cursor-pointer rounded-xl border border-slate-200 text-xs text-slate-500 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-slate-100 file:px-3.5 file:py-2.5 file:text-xs file:font-medium file:text-slate-600 hover:file:bg-slate-200">
 
                                             <input id="{{ $key }}_url" type="text" name="{{ $key }}_url"
@@ -58,7 +65,7 @@
                                                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
 
                                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-400">
-                                                <span>上传新图会替换原图，支持 jpg / png / webp / gif，{{ $field['max'] ?? 1024 }}KB 以内。</span>
+                                                <span>上传新图会替换原图，支持 {{ $formatLabel }}，{{ $field['max'] ?? 1024 }}KB 以内。{{ $allowSvg ? 'SVG 会先做安全检查再保存。' : '' }}</span>
 
                                                 @if ($preview !== '')
                                                     <label class="flex items-center gap-1.5 text-rose-500">
@@ -169,6 +176,7 @@
                 <p>· 版权文案支持 <code class="rounded bg-slate-100 px-1 py-0.5">{year}</code>、<code class="rounded bg-slate-100 px-1 py-0.5">{site_name}</code>、<code class="rounded bg-slate-100 px-1 py-0.5">{slogan}</code> 占位符。</p>
                 <p>· 统计代码会原样输出到页脚，请只填入可信来源的脚本。</p>
                 <p>· 图片（LOGO、标签图标、收款码）可直接上传，保存在 <code class="rounded bg-slate-100 px-1 py-0.5">storage/app/private/site</code>，由本站路由输出，无需执行 <code class="rounded bg-slate-100 px-1 py-0.5">storage:link</code>；也可以填写图片外链。</p>
+                <p>· 站点 LOGO 与浏览器标签图标支持上传 SVG；SVG 保存前会自动清理脚本、事件等不安全内容。</p>
                 <p>· 页面自身设置了标题或描述时，优先使用页面级内容。</p>
             </div>
         </aside>

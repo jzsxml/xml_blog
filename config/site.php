@@ -15,7 +15,8 @@
 |  - switch   开关（保存为 1 / 0）
 |  - image    图片：可直接上传（存到 storage/app/private/site），也可填写外链地址；
 |             上传的文件通过路由 site.media 输出，无需执行 storage:link。
-|             max 表示上传体积上限（KB）。
+|             max 表示上传体积上限（KB）；
+|             allow_svg 为 true 时额外允许上传 SVG（保存前会清理脚本等不安全内容）。
 |
 | 说明：值留空时不会报错，前台会回落到 default；清空某项即可恢复默认值。
 |
@@ -63,21 +64,23 @@ return [
 
         'brand' => [
             'label' => 'LOGO 与图标',
-            'description' => '站点 LOGO 用于页头、后台与登录页；标签图标显示在浏览器标签上。',
+            'description' => '站点 LOGO 用于页头、后台与登录页；标签图标显示在浏览器标签上。两者均可上传 SVG。',
             'fields' => [
                 'site_logo' => [
                     'label' => '站点 LOGO',
                     'type' => 'image',
                     'default' => null,
                     'max' => 1024,
-                    'help' => '建议透明背景 PNG，高度 40px 左右；留空则显示站点名称首字。',
+                    'allow_svg' => true,
+                    'help' => '显示在页头、后台与登录页；建议透明背景的 SVG 或 PNG，高度 40px 左右；留空则显示站点名称首字。',
                 ],
                 'site_favicon' => [
                     'label' => '浏览器标签图标',
                     'type' => 'image',
                     'default' => null,
                     'max' => 512,
-                    'help' => '建议 32×32 或 64×64 的 PNG / ICO；留空则使用 public/favicon.ico。',
+                    'allow_svg' => true,
+                    'help' => '显示在浏览器标签上；建议 32×32 或 64×64 的 PNG / ICO / SVG；留空则使用 public/favicon.ico。',
                 ],
             ],
         ],

@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>登录 · 后台管理</title>
+    @include('partials.favicon')
     {{-- 皮肤（白天 / 黑夜）：与全站保持一致，避免登录页与后台其他页面配色不一致 --}}
     <script>
         (function () {
