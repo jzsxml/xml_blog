@@ -22,6 +22,9 @@
 /storage/*.key
 /storage/pail
 /vendor
+# 部署脚本自动生成的数据库备份，不进仓库
+/database/backup
+/database/backup-*.sqlite
 _ide_helper.php
 Homestead.json
 Homestead.yaml

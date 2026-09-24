@@ -23,6 +23,11 @@ git fetch origin "$BRANCH"
 git reset --hard "origin/$BRANCH"   # 注意：会覆盖服务器上手改的文件
 
 echo "==> 安装 Composer 依赖"
+# 无 HOME（Webhook 环境）或 root 运行时 composer 会报错，这里显式补齐
+export HOME="${HOME:-/root}"
+export COMPOSER_HOME="${COMPOSER_HOME:-$HOME/.composer}"
+export COMPOSER_ALLOW_SUPERUSER=1
+export COMPOSER_NO_INTERACTION=1
 composer install --no-dev --optimize-autoloader --no-interaction
 
 echo "==> 构建前端资源"

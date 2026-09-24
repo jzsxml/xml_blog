@@ -42,6 +42,14 @@ fi
 # composer 一律用同一个 PHP 执行，避免环境错乱
 COMPOSER_BIN="$(command -v composer || echo /usr/bin/composer)"
 
+# 宝塔 Webhook 触发的环境变量很干净：没有 HOME，composer 会直接报
+# “The HOME or COMPOSER_HOME environment variable must be set” 并中断部署，
+# 且以 root 运行时插件会被禁用，这里显式补齐。
+export HOME="${HOME:-/root}"
+export COMPOSER_HOME="${COMPOSER_HOME:-$HOME/.composer}"
+export COMPOSER_ALLOW_SUPERUSER=1
+export COMPOSER_NO_INTERACTION=1
+
 echo "==> $(date '+%F %T') 开始部署（$REPO · $BRANCH）"
 
 # 首次部署：目录不存在时直接 clone；存在但不是 git 仓库则中止（避免误删已有 .env / storage）
@@ -70,8 +78,25 @@ if grep -q '^DB_CONNECTION=mysql' .env; then
     DB_PASS="$(grep '^DB_PASSWORD=' .env | cut -d= -f2- | tr -d '[:space:]')"
     mkdir -p database/backup
     if [ -n "$DB_NAME" ] && command -v mysqldump >/dev/null 2>&1; then
-        mysqldump --single-transaction --quick -h127.0.0.1 -u"$DB_USER" -p"$DB_PASS" "$DB_NAME" \
-            | gzip > "database/backup/db-$(date +%Y%m%d%H%M%S).sql.gz"
+        # 密码走临时配置文件，避免命令行明文密码警告与进程列表泄露
+        MYSQL_CNF="$(mktemp)"
+        chmod 600 "$MYSQL_CNF"
+        printf '[client]\nuser=%s\npassword=%s\nhost=127.0.0.1\n' "$DB_USER" "$DB_PASS" > "$MYSQL_CNF"
+
+        BACKUP_FILE="database/backup/db-$(date +%Y%m%d%H%M%S).sql.gz"
+        TMP_SQL="$(mktemp)"
+
+        # --no-tablespaces：MySQL 8 导出表空间需要 PROCESS 权限，缺权限会报 Access denied；
+        # 先导出到临时文件，确认成功再压缩归档，避免留下打不开的半截备份。
+        if mysqldump --defaults-extra-file="$MYSQL_CNF" --no-tablespaces --single-transaction --quick \
+            "$DB_NAME" > "$TMP_SQL"; then
+            gzip -c "$TMP_SQL" > "$BACKUP_FILE"
+            echo "    已备份：$BACKUP_FILE"
+        else
+            echo "!! 数据库备份失败，请检查 .env 里的数据库账号是否有 mysqldump 所需权限（部署继续）" >&2
+        fi
+
+        rm -f "$TMP_SQL" "$MYSQL_CNF"
         ls -1t database/backup/db-*.sql.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
     else
         echo "    跳过（未找到 mysqldump 或 DB_DATABASE 未配置）"
@@ -85,9 +110,18 @@ echo "==> 拉取最新代码"
 git fetch origin "$BRANCH"
 git reset --hard "origin/$BRANCH"   # 注意：会覆盖服务器上手改的文件；.env / storage / database 不在 git 里，不受影响
 
+# 拉完代码先清掉旧缓存：config 缓存是旧的话，新加的配置项（如 config/site.php 的字段定义）
+# 不会生效，而且万一后面某一步失败，站点也不会继续用着旧配置跑。
+echo "==> 清理旧缓存（避免代码更新后仍使用旧配置）"
+$PHP_BIN artisan optimize:clear >/dev/null 2>&1 || true
+
 echo "==> 安装 Composer 依赖（composer.lock 未变时自动跳过）"
-if [ ! -d vendor ] || [ composer.lock -nt vendor ]; then
+# 用 lock 文件指纹判断，避免每次部署都重装依赖
+LOCK_STAMP="vendor/.composer-lock.sha1"
+LOCK_HASH="$(sha1sum composer.lock | awk '{print $1}')"
+if [ ! -d vendor ] || [ ! -f "$LOCK_STAMP" ] || [ "$(cat "$LOCK_STAMP" 2>/dev/null)" != "$LOCK_HASH" ]; then
     "$PHP_BIN" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
+    printf '%s' "$LOCK_HASH" > "$LOCK_STAMP"
 else
     echo "    依赖无变化，跳过"
 fi
