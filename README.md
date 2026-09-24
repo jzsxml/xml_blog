@@ -126,7 +126,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 资源下载 | `/resources` | 搜索、按类型筛选（PDF / 压缩包 / 安装程序 / 办公文档 / 文本 / 媒体 / 网盘资源）、按标签筛选、分页 |
 | 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数，展示标签并可点击筛选 |
 | 收藏夹 | `/bookmarks` | 常用网站、文档与工具链接的卡片墙，支持搜索与按标签筛选，点击记录访问次数后跳转外部站点 |
-| 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，每个平台预览前 8 条，点进平台查看完整榜单（当前为演示数据，采集功能计划单独开发） |
+| 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，每个平台预览前 8 条，点进平台查看完整榜单（五个平台均支持定时自动采集，见「热榜自动采集」） |
 | 在线工具 | `/tools` | 14 个工具，支持关键词搜索（可分享 `?q=` 链接）与「最近使用」记录（保存在浏览器本地，最多 8 条，可清空），见下表 |
 
 ### 后台（`/admin`，需登录）
@@ -142,7 +142,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 资源管理 | 本地文件上传（单文件上限 8 MB，禁止上传 php / sh / py 等脚本后缀）或网盘链接（百度、阿里云、夸克、天翼、迅雷、蓝奏等），可为资源打标签（前台据此筛选），含下载计数与后台预览下载 |
 | 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
 | 访客记录 | 自动记录前台页面访问（IP、国家 / 省 / 市、运营商、访问页面、来源域名、设备与浏览器、是否爬虫），支持关键词 / 国家 / 时间范围 / 只看真人筛选，并可一键清空 |
-| 热榜管理 | 维护热榜平台（名称、标识、图标 / 配色、来源地址、启用、排序、同步时间）与榜单条目（排名、标题、链接、热度值、热度标签、摘要），条目可按平台筛选与搜索；数据表已为自动采集预留来源地址、同步时间、平台条目 ID、抓取时间字段 |
+| 热榜管理 | 维护热榜平台（名称、标识、图标 / 配色、来源地址、启用、排序、同步时间）与榜单条目（排名、标题、链接、热度值、热度标签、摘要），条目可按平台筛选与搜索；支持定时自动采集（见「热榜自动采集」一节） |
 | 工具记录 | IP 查询 / B 站解析 / 短视频去水印的每次调用记录（输入内容、发起 IP、状态、完整返回结果 JSON），支持按工具 / 状态 / 关键词筛选、展开查看返回结果、删除单条或一键清空 |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
@@ -242,6 +242,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `npm run dev` / `npm run build` | 前端热更新 / 生产构建 |
 | `php artisan migrate --seed` | 迁移并写入演示数据 |
 | `php artisan db:seed` | 仅写入演示数据（可重复执行） |
+| `php artisan hot:fetch` | 采集各平台热榜（可加平台 slug 只采一个，`--dry-run` 只试运行不写库） |
 | `php artisan migrate:fresh --seed` | 重建数据库并填充数据（会清空现有数据） |
 | `composer run test` | 运行测试（`php artisan test`） |
 | `./vendor/bin/pint` | 代码风格格式化（Laravel Pint） |
@@ -269,8 +270,19 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 7. Nginx 站点根目录指向 `public/`，配置 `try_files $uri $uri/ /index.php?$query_string`；全站 HTTPS，并在 `.env` 开启 `SESSION_SECURE_COOKIE=true`
 8. 常驻进程与调度：
    - 队列：`php artisan queue:work --sleep=1 --tries=3`（用 supervisor 常驻）
-   - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`
+   - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`（热榜采集已注册在 `routes/console.php`，每 10 分钟自动跑一次 `hot:fetch`）
 9. 目录权限：`storage/`、`bootstrap/cache/` 与 `database/`（SQLite 时含数据库文件）对 PHP 进程可写
+
+### 热榜自动采集
+
+站点「热榜」页支持定时采集真实榜单，无需第三方服务：
+
+- **开箱可用**：百度热榜（解析页面内嵌数据块）、抖音热榜（公开榜单接口），不需要任何配置
+- **需要 Cookie**：微博、知乎、B 站接口有风控，登录后在浏览器复制对应站点的整段 Cookie，填到 `.env` 的 `HOT_COOKIE_WEIBO` / `HOT_COOKIE_ZHIHU` / `HOT_COOKIE_BILIBILI` 即自动启用；未配置时跳过该平台，不影响已有榜单
+- **平台覆盖**：目前支持百度、抖音、知乎、微博、B 站五个平台，单个平台一次可采 30~50 条
+- **手动执行**：`php artisan hot:fetch`（`php artisan hot:fetch douyin` 只采一个平台；`--dry-run` 只试运行不写库），输出会逐平台列出结果与条数
+- **写库策略**：按「平台 + 平台条目 ID」幂等更新排名、热度与标签，重复采集不会产生重复行；抓取成功后删除本轮未出现的旧条目（`HOT_REMOVE_MISSING=false` 可关闭）；抓取失败只记日志并**保留原榜单**，不会把页面清空
+- **扩展新平台**：在 `app/Services/Hot/Sources/` 下实现 `App\Services\Hot\Contracts\HotSource` 接口（`slug()` / `fetch()`，需要登录态时再实现 `ready()` 与 `reason()`），然后把「平台 slug => 驱动类」加进 `config/hot.php` 的 `drivers` 即可；后台「热榜管理」里平台的 slug 与之一致就会自动采集
 
 ### 上线前检查清单
 
@@ -282,6 +294,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 - [ ] 工具类接口限流 / 验证码配置符合预期（见 README「功能一览 → 接口」与 `config/app.php`）
 - [ ] 备份策略：SQLite 数据库文件（或 MySQL）+ `storage/app/private`（LOGO、收款码等上传图片）定期备份
 - [ ] 自检：`php artisan about` 无异常；`/`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
+- [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到百度 / 抖音的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
 
 ## 常见问题
 
