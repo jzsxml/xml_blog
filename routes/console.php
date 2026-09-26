@@ -17,6 +17,10 @@ Artisan::command('inspire', function () {
 |
 */
 
-// 热榜采集：每 3 分钟一次；withoutOverlapping 防止上一次没结束又叠加启动。
+// 热榜采集：每 10 分钟一次；withoutOverlapping 防止上一次没结束又叠加启动。
 // 必须带上过期时间：默认锁 24 小时才失效，某次采集被 kill（重启 / OOM）后会一直跳过后续采集。
-Schedule::command('hot:fetch')->everyThirtyMinutes()->withoutOverlapping(15);
+// sendOutputTo 把采集结果写到日志（覆盖写入，只保留最近一次），方便排查。
+Schedule::command('hot:fetch')
+    ->everyTenMinutes()
+    ->withoutOverlapping(15)
+    ->sendOutputTo(storage_path('logs/hot-fetch.log'));
