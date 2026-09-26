@@ -20,6 +20,7 @@ return [
         'kuaishou' => App\Services\Hot\Sources\KuaishouHotSource::class,
         'sspai' => App\Services\Hot\Sources\SspaiHotSource::class,
         'huxiu' => App\Services\Hot\Sources\HuxiuHotSource::class,
+        'juejin' => App\Services\Hot\Sources\JuejinHotSource::class,
     ],
 
     /*
@@ -55,10 +56,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | 其它平台的采集地址（快手 / 少数派 / 虎嗅）
+    | 其它平台的采集地址（快手 / 少数派 / 虎嗅 / 掘金）
     |--------------------------------------------------------------------------
     |
-    | 少数派、虎嗅用站内接口（默认值即可）；快手官方热榜有签名与验证码，
+    | 少数派、虎嗅、掘金用站内接口（默认值即可）；快手官方热榜有签名与验证码，
     | 需要自备聚合接口，留空则跳过该平台（不会清空已有榜单）。
     |
     */
@@ -73,6 +74,11 @@ return [
 
     'huxiu' => [
         'api' => env('HOT_HUXIU_API', 'https://article-api.huxiu.com/web/article/articleList'),
+    ],
+
+    'juejin' => [
+        'api' => env('HOT_JUEJIN_API', 'https://api.juejin.cn/recommend_api/v1/article/recommend_all_feed'),
+        'sort_type' => (int) env('HOT_JUEJIN_SORT_TYPE', 3),
     ],
 
     /*
