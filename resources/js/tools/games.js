@@ -92,6 +92,18 @@ function init() {
     const fullscreenLabel = root.querySelector('[data-game-fullscreen-label]');
     const switcher = root.querySelector('[data-game-switch]');
 
+    // 手机 / 平板：长按会呼出系统「工具菜单 / 复制粘贴」，影响操作；
+    // 游戏区禁用右键菜单，但保留输入框（打字、猜数字等需要长按粘贴）。
+    stage.addEventListener('contextmenu', (event) => {
+        const target = event.target;
+
+        if (target instanceof Element && target.closest('input, textarea, [contenteditable]')) {
+            return;
+        }
+
+        event.preventDefault();
+    });
+
     const cache = new Map();
     let cleanup = null;
     let activeId = null;

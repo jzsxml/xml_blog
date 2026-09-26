@@ -544,6 +544,21 @@
 | 这里是与本站风格统一后的棋盘、翻牌、地鼠等样式（颜色都走主题变量，自动适配黑夜模式）。
 */
 
+/* 手机 / 平板：禁用游戏区的长按选中与系统呼出菜单（输入框保留，便于复制粘贴） */
+[data-game-stage] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+[data-game-stage] :is(input, textarea, [contenteditable]) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+
 /* 贪吃蛇：30×30 网格，元素用 grid-area 定位（与原实现一致） */
 .game-snake-board {
     position: relative;
@@ -817,25 +832,31 @@ body.has-game-fullscreen {
     display: block;
 }
 
-/* 游戏场地居中并放大：去掉原来的白色底与宽度限制 */
+/* 游戏场地居中显示：内容超高时改为可滚动，避免顶部被裁掉（横屏 pad 长画布尤其明显） */
 [data-game-panel].is-game-fullscreen [data-game-stage],
 [data-game-panel].is-game-pseudo-fullscreen [data-game-stage] {
     display: flex;
     flex: 1 1 auto;
-    align-items: center;
-    justify-content: center;
+    min-height: 0;
     margin-top: 0;
+    overflow-y: auto;
 }
 
+/* 用 margin:auto 替代 align/justify-center：有空间时居中，溢出时顶部对齐可滚动 */
 [data-game-panel].is-game-fullscreen [data-game-stage] > div,
 [data-game-panel].is-game-pseudo-fullscreen [data-game-stage] > div {
+    margin: auto;
     max-width: min(94vw, 72rem);
     background: transparent;
 }
 
+/* 画布：按内部分辨率等比缩放，宽、高都限制在视口内，避免横屏 pad 上纵向溢出被裁 */
 [data-game-panel].is-game-fullscreen canvas,
 [data-game-panel].is-game-pseudo-fullscreen canvas {
+    width: auto;
+    height: auto;
     max-width: min(94vw, 72rem);
+    max-height: calc(100vh - 12rem);
 }
 
 [data-game-panel].is-game-fullscreen details,

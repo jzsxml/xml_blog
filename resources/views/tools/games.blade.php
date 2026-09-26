@@ -64,21 +64,6 @@
                 </details>
             </section>
 
-            <section class="tool-card">
-                <h2 class="tool-label">关于这些游戏</h2>
-                <p class="mt-1.5 text-sm leading-relaxed text-slate-500">
-                    全部 50 款游戏的玩法与核心逻辑移植自开源项目
-                    <a href="https://github.com/he-is-talha/html-css-javascript-games" target="_blank" rel="noreferrer noopener"
-                       class="text-indigo-600 underline">he-is-talha/html-css-javascript-games</a>
-                    （MIT 许可）。本站把原仓库的 HTML / CSS / JS 改写成了 ES 模块并接入本站样式：保留原有玩法、难度参数与手感，
-                    改掉了原实现里的若干问题（如 2048 的跨行合并与满盘死循环、贪吃蛇结束后刷新整页、各处 alert / prompt 提示），
-                    图片素材统一换成本地绘制的图形或 emoji，猜单词的词表、打字素材与问答题库换成了本地内容，全程不联网。
-                </p>
-                <p class="mt-2 text-xs text-slate-400">
-                    操作方式：方向键 / WASD / 空格 与鼠标、触屏均可用；手机端多数游戏支持在棋盘上滑动。
-                    游戏按原仓库编号顺序排列，可用上方搜索框快速定位。
-                </p>
-            </section>
         </div>
     </div>
 @endsection
