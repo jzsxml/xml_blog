@@ -6,9 +6,9 @@ use App\Services\Hot\AbstractHotSource;
 use RuntimeException;
 
 /**
- * 虎嗅网 · 热文：站内文章列表接口（POST）。
+ * 虎嗅网 · 热文：站内文章列表接口（GET）。
  *
- * 返回 JSON：{ data: { dataList: [{ aid, title, summary, ... }] } }
+ * 返回 JSON：{ success: true, data: { dataList: [{ aid, title, summary, share_url, count_info: { viewnum } }] } }
  */
 class HuxiuHotSource extends AbstractHotSource
 {
@@ -22,12 +22,9 @@ class HuxiuHotSource extends AbstractHotSource
     public function fetch(): array
     {
         $url = (string) config('hot.huxiu.api', self::ENDPOINT);
+        $url .= (str_contains($url, '?') ? '&' : '?').'platform=www&pagesize=22&page=1';
 
-        $response = $this->postJson($url, [
-            'platform' => 'www',
-            'pagesize' => $this->limit(),
-            'page' => 1,
-        ], ['Referer' => 'https://www.huxiu.com/']);
+        $response = $this->request($url, ['Referer' => 'https://www.huxiu.com/']);
 
         if (! $response->successful()) {
             throw new RuntimeException('虎嗅接口返回 HTTP '.$response->status());
@@ -49,12 +46,22 @@ class HuxiuHotSource extends AbstractHotSource
             }
 
             $aid = $entry['aid'] ?? null;
+            $url = (string) ($entry['share_url'] ?? '');
+
+            if ($url === '' && is_scalar($aid) && (string) $aid !== '') {
+                $url = 'https://www.huxiu.com/article/'.(string) $aid.'.html';
+            }
+
+            $viewnum = $entry['count_info']['viewnum'] ?? null;
 
             $items[] = $this->item(
                 externalId: 'huxiu-'.(is_scalar($aid) && (string) $aid !== '' ? (string) $aid : md5($title)),
                 title: $title,
-                url: is_scalar($aid) && (string) $aid !== '' ? 'https://www.huxiu.com/article/'.(string) $aid.'.html' : null,
-                description: $entry['summary'] ?? $entry['summary_plain'] ?? null,
+                url: $url !== '' ? $url : null,
+                hotValue: is_numeric($viewnum) && (int) $viewnum > 0
+                    ? number_format((int) $viewnum / 10000, 1).' 万阅读'
+                    : null,
+                description: $entry['summary'] ?? null,
             );
 
             if (count($items) >= $this->limit()) {
