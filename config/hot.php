@@ -17,6 +17,9 @@ return [
         'weibo' => App\Services\Hot\Sources\WeiboHotSource::class,
         'bilibili' => App\Services\Hot\Sources\BilibiliHotSource::class,
         'zhihu' => App\Services\Hot\Sources\ZhihuHotSource::class,
+        'kuaishou' => App\Services\Hot\Sources\KuaishouHotSource::class,
+        'sspai' => App\Services\Hot\Sources\SspaiHotSource::class,
+        'huxiu' => App\Services\Hot\Sources\HuxiuHotSource::class,
     ],
 
     /*
@@ -48,6 +51,28 @@ return [
         'weibo' => env('HOT_COOKIE_WEIBO', ''),
         'bilibili' => env('HOT_COOKIE_BILIBILI', ''),
         'zhihu' => env('HOT_COOKIE_ZHIHU', ''),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | 其它平台的采集地址（快手 / 少数派 / 虎嗅）
+    |--------------------------------------------------------------------------
+    |
+    | 少数派、虎嗅用站内接口（默认值即可）；快手官方热榜有签名与验证码，
+    | 需要自备聚合接口，留空则跳过该平台（不会清空已有榜单）。
+    |
+    */
+
+    'kuaishou' => [
+        'api' => env('HOT_KUAISHOU_API', ''),
+    ],
+
+    'sspai' => [
+        'api' => env('HOT_SSPAI_API', 'https://sspai.com/api/v1/article/tag/page/get?limit=50&offset=0&tag=热门文章'),
+    ],
+
+    'huxiu' => [
+        'api' => env('HOT_HUXIU_API', 'https://article-api.huxiu.com/web/article/articleList'),
     ],
 
     /*

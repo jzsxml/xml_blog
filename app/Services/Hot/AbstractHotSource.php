@@ -42,6 +42,98 @@ abstract class AbstractHotSource implements HotSource
     }
 
     /**
+     * 以 JSON 表单发起 POST（虎嗅等需要 POST 的接口）。
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, string>  $headers
+     */
+    protected function postJson(string $url, array $data = [], array $headers = []): Response
+    {
+        return Http::withHeaders(array_merge([
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+            'Accept' => 'application/json, text/plain, */*',
+            'Accept-Language' => 'zh-CN,zh;q=0.9',
+            'Content-Type' => 'application/json',
+        ], $headers))
+            ->timeout((int) config('hot.timeout', 15))
+            ->retry((int) config('hot.retry', 2), 300, throw: false)
+            ->post($url, $data);
+    }
+
+    /**
+     * 从聚合接口返回里取出条目数组（兼容 data / list / result 等常见键）。
+     *
+     * @param  array<string, mixed>|null  $payload
+     * @return list<array<string, mixed>>
+     */
+    protected function extractList(?array $payload): array
+    {
+        foreach (['data', 'list', 'result', 'newslist', 'articles'] as $key) {
+            $candidate = $payload[$key] ?? null;
+
+            if (is_array($candidate) && array_is_list($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * 兼容常见字段名的标题。
+     *
+     * @param  array<string, mixed>  $entry
+     */
+    protected function firstTitle(array $entry): string
+    {
+        return trim((string) ($entry['title'] ?? $entry['name'] ?? $entry['hotword'] ?? $entry['word'] ?? ''));
+    }
+
+    /**
+     * 兼容常见字段名的链接。
+     *
+     * @param  array<string, mixed>  $entry
+     */
+    protected function firstUrl(array $entry): string
+    {
+        return (string) ($entry['url'] ?? $entry['link'] ?? '');
+    }
+
+    /**
+     * 兼容常见字段名的热度值（阅读数 / 热度指数）。
+     *
+     * @param  array<string, mixed>  $entry
+     */
+    protected function firstHot(array $entry): ?string
+    {
+        foreach (['read_num', 'readCount', 'read', 'viewnum', 'view_num'] as $key) {
+            $value = $entry[$key] ?? null;
+
+            if (is_numeric($value) && (int) $value > 0) {
+                return number_format((int) $value / 10000, 1).' 万阅读';
+            }
+
+            if (is_string($value) && $value !== '') {
+                return $value;
+            }
+        }
+
+        foreach (['hot', 'hot_value', 'index'] as $key) {
+            $value = $entry[$key] ?? null;
+
+            if (is_numeric($value) && (int) $value > 0) {
+                return $this->hotValueText($value);
+            }
+
+            if (is_string($value) && $value !== '') {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * 每个平台最多取多少条。
      */
     protected function limit(): int
