@@ -164,57 +164,6 @@
             {{-- 说明 --}}
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">实现说明</h2>
-                <p>
-                    · 前端 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">resources/js/tools/video.js</code>
-                    负责收集参数并调用
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.video') }}</code>。
-                </p>
-                <p>
-                    · 服务端由
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">VideoController</code> 与
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">BilibiliVideoService</code>
-                    实现，解析内核为开源项目
-                    <a href="https://github.com/injahow/bilibili-parse" target="_blank" rel="noreferrer noopener"
-                       class="font-medium text-indigo-600 hover:underline">bilibili-parse</a>
-                    （MIT），源码内置在 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">app/Support/Bilibili/Bilibili.php</code>。
-                </p>
-                <p>
-                    · 直链有效期约 2 小时，服务端缓存 10 分钟；过期后重新解析即可。
-                    高清晰度需要在 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">.env</code>
-                    中配置 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">BILIBILI_SESSDATA</code>（浏览器 Cookie 中的 SESSDATA 值），
-                    修改后若执行过 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">config:cache</code> 需运行
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">php artisan config:clear</code>。
-                </p>
-
-                <div class="overflow-x-auto">
-                    <table class="mt-3 w-full min-w-[36rem] text-left text-xs">
-                        <thead class="text-slate-400">
-                            <tr>
-                                <th class="pb-2 pr-4 font-medium">清晰度</th>
-                                <th class="pb-2 pr-4 font-medium">需要的身份</th>
-                                <th class="pb-2 font-medium">可用的输出格式</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-slate-500">
-                            <tr class="border-t border-slate-100">
-                                <td class="py-2 pr-4">360P / 480P / 720P</td>
-                                <td class="py-2 pr-4">游客即可</td>
-                                <td class="py-2">MP4 / FLV 单文件、DASH</td>
-                            </tr>
-                            <tr class="border-t border-slate-100">
-                                <td class="py-2 pr-4">1080P 高清</td>
-                                <td class="py-2 pr-4">登录（配置 SESSDATA）</td>
-                                <td class="py-2">仅 DASH（自动切换）</td>
-                            </tr>
-                            <tr class="border-t border-slate-100">
-                                <td class="py-2 pr-4">1080P 60 帧 / 高码率 / 4K / HDR</td>
-                                <td class="py-2 pr-4">大会员，且视频本身支持</td>
-                                <td class="py-2">仅 DASH</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
                 <p class="pt-1">
                     · 单文件 MP4 / FLV 是 B 站给 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">html5</code>
                     播放器用的通道，目前最高 720P；因此请求 1080P 时页面会自动改用 DASH，

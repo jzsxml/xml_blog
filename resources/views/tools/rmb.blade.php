@@ -79,10 +79,6 @@
                     <li>整数部分按四位一节处理，正确处理“壹万零壹元整”“壹亿零壹万零壹元整”等补零场景。</li>
                     <li>小数部分四舍五入到分：角为 0 分不为 0 时补“零”（壹元零伍分），分为 0 时角后加“整”。</li>
                     <li>支持最多 16 位整数（9999 万亿元），并支持负数（前置“负”）。</li>
-                    <li>
-                        服务端接口 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.rmb') }}</code>
-                        ，请求体 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{ text, direction: "to-upper" | "to-number" }</code>。
-                    </li>
                 </ul>
                 <p>实现位于 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">RmbService</code>，全程使用字符串运算以避免浮点误差。</p>
             </section>

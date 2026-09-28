@@ -49,8 +49,9 @@
                     <button type="button" id="ip-run" class="tool-btn">查询</button>
                     <button type="button" id="ip-self" class="tool-btn-ghost">查询我的 IP</button>
                 </div>
-
-                <p id="ip-status" class="mt-3 hidden"></p>
+                <div class="mt-3">
+                    <p id="ip-status" class="hidden"></p>
+                </div>
             </section>
 
             {{-- 最近查询：记录保存在服务端，只展示本机 IP 自己的记录 --}}
@@ -105,14 +106,6 @@
 
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">数据来源与接口说明</h2>
-                <p>
-                    · 归属地取自项目内置的离线 <strong>ip2region</strong> 数据库，不调用第三方接口、无需联网；
-                    IPv4 可精确到省市区与运营商，国外 IP 一般只能到国家 / 地区级。
-                </p>
-                <p>
-                    · IPv6 归属地需要额外下载约 36MB 数据文件（<code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">php vendor/bin/ip2down download v6</code>），
-                    未安装时仍可返回地址类型与格式换算。
-                </p>
                 <p>
                     · 输入框支持 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">IP/前缀</code> 形式（如 192.168.1.10/24），
                     会额外给出网络地址、子网掩码、广播地址、地址范围与可用主机数。

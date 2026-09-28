@@ -111,13 +111,6 @@
 
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">前后端说明</h2>
-                <p>
-                    · 服务端由
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">PinyinController</code>
-                    与
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">PinyinService</code>
-                    实现，请求体为 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{ text, mode, tone, separator, uppercase, capitalize }</code>。
-                </p>
                 <p>· 词库会正确处理“重庆 chóng qìng”“银行 yín háng”“单 shàn 田芳”等多音字；单次最多 3000 字，接口限流 60 次/分钟。</p>
             </section>
         </div>

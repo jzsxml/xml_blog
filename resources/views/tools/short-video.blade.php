@@ -73,17 +73,6 @@
                         </select>
                         <p class="tool-hint">识别失败时可手动指定平台。</p>
                     </div>
-
-                    <div>
-                        <label class="tool-label">支持情况</label>
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                            @foreach ($platforms as $key => $label)
-                                <span class="rounded-full px-2.5 py-1 text-[11px] font-medium {{ in_array($key, $cookieKeys, true) ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700' }}">
-                                    {{ $label }}{{ in_array($key, $cookieKeys, true) ? ' · 需 Cookie' : '' }}
-                                </span>
-                            @endforeach
-                        </div>
-                    </div>
                 </div>
 
                 <div class="mt-4 flex flex-wrap items-center gap-2">
@@ -113,19 +102,6 @@
                         </div>
                     @endforeach
                 </div>
-
-                <p class="tool-hint">
-                    抖音、快手多数作品免登录也能解析，登录态 Cookie 主要用于降低风控概率；小红书必须使用带
-                    <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">xsec_token</code> 的分享链接。
-                    配置方法：浏览器登录对应网站 → F12 →
-                    任意请求的「请求头 → cookie」整段复制 → 写入
-                    <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">.env</code> 的
-                    <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">SHORT_VIDEO_DOUYIN_COOKIE</code> /
-                    <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">SHORT_VIDEO_KUAISHOU_COOKIE</code> /
-                    <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">SHORT_VIDEO_XIAOHONGSHU_COOKIE</code>，
-                    然后执行
-                    <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">php artisan optimize:clear</code>。
-                </p>
             </section>
 
             {{-- 人机验证 --}}
@@ -214,28 +190,6 @@
             {{-- 说明 --}}
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">实现说明</h2>
-            
-                <p>
-                    · 服务端由
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">ShortVideoController</code> 与
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">ShortVideoService</code>
-                    实现，各平台解析代码内置在
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">app/Support/ShortVideo/Upstream</code>，
-                    来自开源项目
-                    <a href="https://github.com/jiuhunwl/short_videos" target="_blank" rel="noreferrer noopener"
-                       class="font-medium text-indigo-600 hover:underline">jiuhunwl/short_videos</a>（MIT，作者 JH-Ahua）。
-                </p>
-                <p>
-                    · 若上游返回的是带作者代理域名的地址，本站会自动还原成平台原始地址，并把代理地址留作备用，
-                    不会让下载流量默认经过第三方服务器。
-                </p>
-                <p>
-                    · 页面预览走
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">GET {{ route('api.tools.short-video.stream') }}</code>
-                    同源代理（带签名与 6 小时有效期，只放行各平台 CDN 域名）。原因是平台 CDN 会校验 Referer，
-                    浏览器直接播放解析出的直链常被返回 403；代理由服务端以不带 Referer 的请求取流，
-                    并透传 Range 以支持拖动进度条，代理不可用时前端会自动退回直链再试一次。
-                </p>
                 <p>
                     · 平台接口随时可能调整，解析失败时请先确认链接是否有效；各平台接口的可用性由上游项目维护。
                 </p>

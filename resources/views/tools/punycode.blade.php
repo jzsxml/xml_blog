@@ -100,7 +100,6 @@
                 </p>
                 <p>· 域名按「.」分段处理：每段单独编码，已经是 ASCII 的段（如 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">com</code>、<code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">xn--</code> 开头）保持原样。</p>
                 <p>· 单个标签转码后不能超过 63 个字符，整个域名不能超过 253 个字符；超出时会给出提示。</p>
-                <p>· 实现位于 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">resources/js/tools/lib/punycode-utils.js</code>，全部在浏览器本地计算。</p>
             </section>
         </div>
     </div>
