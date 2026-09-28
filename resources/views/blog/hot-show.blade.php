@@ -40,8 +40,7 @@
     </header>
 
     @if ($platforms->count() > 1)
-        {{-- 手机端一行横向滑动（两侧出血），桌面端换行铺开 --}}
-        <div class="-mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mb-6 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+        <div class="mb-5 flex flex-wrap items-center gap-2 sm:mb-6">
             <a href="{{ route('hot.index') }}"
                class="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300">
                 全部平台
@@ -72,14 +71,15 @@
                         {{ $item->rank }}
                     </span>
 
-                    <div class="min-w-0 flex-1">
+                    {{-- break-words：标题/摘要里出现长链接、长英文串时也强制换行，避免撑出容器 --}}
+                    <div class="min-w-0 flex-1 break-words">
                         @if (filled($item->url))
                             <a href="{{ $item->url }}" target="_blank" rel="noopener nofollow"
-                               class="text-sm font-medium leading-snug text-slate-800 transition hover:text-indigo-600 sm:text-base">
+                               class="block text-sm font-medium leading-snug text-slate-800 transition hover:text-indigo-600 sm:text-base">
                                 {{ $item->title }}
                             </a>
                         @else
-                            <span class="text-sm font-medium leading-snug text-slate-800 sm:text-base">{{ $item->title }}</span>
+                            <span class="block text-sm font-medium leading-snug text-slate-800 sm:text-base">{{ $item->title }}</span>
                         @endif
 
                         @if (filled($item->description))

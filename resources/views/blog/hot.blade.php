@@ -43,8 +43,7 @@
     </header>
 
     @if ($platforms->isNotEmpty())
-        {{-- 手机端一行横向滑动（两侧出血），桌面端换行铺开 --}}
-        <div class="-mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mb-6 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+        <div class="mb-5 flex flex-wrap items-center gap-2 sm:mb-6">
             <a href="{{ route('hot.index') }}"
                class="shrink-0 whitespace-nowrap rounded-full border border-indigo-600 bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white">
                 全部平台
@@ -96,7 +95,8 @@
                                     {{ $item->rank }}
                                 </span>
 
-                                <div class="min-w-0 flex-1">
+                                {{-- break-words：长链接 / 长英文串强制换行，避免撑出卡片 --}}
+                                <div class="min-w-0 flex-1 break-words">
                                     @if (filled($item->url))
                                         <a href="{{ $item->url }}" target="_blank" rel="noopener nofollow"
                                            class="block text-sm leading-snug text-slate-700 transition hover:text-indigo-600">
