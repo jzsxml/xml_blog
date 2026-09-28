@@ -12,14 +12,14 @@
         <span class="text-slate-500">{{ $platform->name }}</span>
     </nav>
 
-    <header class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="flex items-start gap-4">
-            <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br {{ $platform->colorClass() }} text-lg font-bold text-white">
+    <header class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:mb-6 sm:p-6">
+        <div class="flex items-start gap-3 sm:gap-4">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br {{ $platform->colorClass() }} text-base font-bold text-white sm:h-14 sm:w-14 sm:text-lg">
                 {{ $platform->iconLabel() }}
             </span>
 
             <div class="min-w-0 flex-1">
-                <h1 class="text-2xl font-bold leading-snug text-slate-900">{{ $platform->name }}</h1>
+                <h1 class="text-xl font-bold leading-snug text-slate-900 sm:text-2xl">{{ $platform->name }}</h1>
 
                 <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
                     <span>共 {{ $items->total() }} 条</span>
@@ -40,15 +40,16 @@
     </header>
 
     @if ($platforms->count() > 1)
-        <div class="mb-6 flex flex-wrap items-center gap-2">
+        {{-- 手机端一行横向滑动（两侧出血），桌面端换行铺开 --}}
+        <div class="-mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mb-6 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <a href="{{ route('hot.index') }}"
-               class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300">
+               class="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300">
                 全部平台
             </a>
 
             @foreach ($platforms as $item)
                 <a href="{{ $item->url() }}"
-                   class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition {{ $item->id === $platform->id
+                   class="shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition {{ $item->id === $platform->id
                         ? 'border-indigo-600 bg-indigo-600 text-white'
                         : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300' }}">
                     {{ $item->name }}
@@ -59,15 +60,15 @@
     @endif
 
     @if ($items->isEmpty())
-        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center sm:px-6 sm:py-16">
             <p class="text-slate-500">该平台暂时没有条目。</p>
             <a href="{{ route('hot.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">返回热榜首页</a>
         </div>
     @else
         <ol class="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             @foreach ($items as $item)
-                <li class="flex items-start gap-4 px-5 py-4">
-                    <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-semibold {{ $item->rankClass() }}">
+                <li class="flex items-start gap-x-3 gap-y-1 px-4 py-3.5 sm:gap-x-4 sm:px-5 sm:py-4">
+                    <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg text-xs font-semibold sm:h-7 sm:w-7 {{ $item->rankClass() }}">
                         {{ $item->rank }}
                     </span>
 
@@ -94,7 +95,7 @@
                         @if (filled($item->label))
                             <span class="rounded px-1.5 py-0.5 text-[11px] {{ $item->labelClass() }}">{{ $item->label }}</span>
                         @endif
-                        <p class="mt-1 text-xs text-slate-400">{{ $item->hotValueText() }}</p>
+                        <p class="mt-1 text-[11px] leading-snug text-slate-400 sm:text-xs">{{ $item->hotValueText() }}</p>
                     </div>
                 </li>
             @endforeach
