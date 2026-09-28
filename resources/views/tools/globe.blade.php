@@ -33,6 +33,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="globe-toggle" class="tool-chip">暂停旋转</button>
                         <button type="button" id="globe-reset" class="tool-chip">重置视角</button>
+                        <button type="button" id="globe-labels-toggle" class="tool-chip">隐藏标签</button>
                         <button type="button" id="globe-fullscreen" class="tool-chip gap-1 whitespace-nowrap">
                             <span aria-hidden="true">⛶</span><span id="globe-fullscreen-label">全屏</span>
                         </button>
@@ -40,12 +41,15 @@
                 </div>
 
                 <div id="globe-stage" class="mt-4 grid place-items-center rounded-2xl bg-slate-50 p-4 sm:p-6">
-                    <canvas id="globe-canvas" class="aspect-square w-full max-w-[34rem]" style="cursor: grab"></canvas>
+                    <div id="globe-frame" class="relative aspect-square w-full max-w-[34rem]">
+                        <canvas id="globe-canvas" class="absolute inset-0 h-full w-full" style="cursor: grab"></canvas>
+                        <div id="globe-labels" class="absolute inset-0"></div>
+                    </div>
                 </div>
 
                 <p class="mt-3 text-xs leading-relaxed text-slate-400">
-                    拖动可旋转到任意角度；点「暂停旋转」定格画面，「重置视角」回到初始朝向，「全屏」放大观看（再点一次或按 Esc 退出）。
-                    标记城市：北京、上海、深圳、成都、东京、首尔、纽约、伦敦、巴黎、悉尼。
+                    拖动可旋转到任意角度；点蓝色圆点（或圆点旁的国家名）查看该国的首都、人口、时区等详情。
+                    点「暂停旋转」定格画面，「重置视角」回到初始朝向，「隐藏标签」可只看地球，「全屏」放大观看（再点一次或按 Esc 退出）。
                 </p>
             </section>
 
@@ -56,7 +60,10 @@
                         渲染引擎来自开源项目 cobe（MIT 许可），零依赖、约 5KB，是 GitHub 首页地球所用方案。
                     </li>
                     <li class="rounded-xl bg-slate-50 px-4 py-3">
-                        大陆轮廓由地图采样点构成，城市标记使用真实经纬度，比例与位置与地球一致。
+                        大陆轮廓由地图采样点构成；国家标签与城市标记均按真实经纬度投影，位置与地球一致，转到背面的会自动隐藏。
+                    </li>
+                    <li class="rounded-xl bg-slate-50 px-4 py-3">
+                        点击国家旁边的蓝点可查看首都、所属大洲、人口、时区与坐标；数据来自公开资料，仅作概览参考。
                     </li>
                     <li class="rounded-xl bg-slate-50 px-4 py-3">
                         需要浏览器支持 WebGL；若画面空白，可尝试更新浏览器或开启硬件加速。
