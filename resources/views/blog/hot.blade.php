@@ -75,7 +75,7 @@
                         </span>
 
                         <div class="min-w-0 flex-1">
-                            <h2 class="truncate text-base font-semibold text-slate-900">{{ $platform->name }}</h2>
+                            <h2 class=" text-base font-semibold text-slate-900">{{ $platform->name }}</h2>
                             <p class="mt-0.5 text-xs text-slate-400">
                                 更新于 {{ $platform->lastUpdatedAt()?->format('m-d H:i') ?? '—' }} · 共 {{ $platform->items_count }} 条
                             </p>
@@ -107,7 +107,7 @@
                                     @endif
 
                                     @if (filled($item->description))
-                                        <p class="mt-0.5 truncate text-xs text-slate-400">{{ $item->description }}</p>
+                                        <p class="mt-0.5  text-xs text-slate-400">{{ $item->description }}</p>
                                     @endif
                                 </div>
 
