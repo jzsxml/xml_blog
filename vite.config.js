@@ -40,6 +40,7 @@ export default defineConfig({
                 'resources/js/tools/crypto-extra.js',
                 'resources/js/tools/format.js',
                 'resources/js/tools/device.js',
+                'resources/js/tools/globe.js',
                 'resources/js/tools/web-fetch.js',
                 'resources/js/tools/games.js',
                 'resources/js/blog-hot.js',

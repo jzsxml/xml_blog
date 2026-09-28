@@ -264,6 +264,14 @@ return [
             'icon' => '⌨',
             'color' => 'from-amber-500 to-orange-600',
         ],
+        'tools.globe' => [
+            'name' => '3D 地球',
+            'nav' => '3D 地球',
+            'desc' => '基于开源库 cobe（WebGL）实时渲染的 3D 地球：标记北京、上海、纽约、伦敦等全球主要城市，自动旋转，也可拖动自由查看任意区域，全部在浏览器本地绘制。',
+            'tags' => ['WebGL', '城市标记', '可拖拽'],
+            'icon' => '🌏',
+            'color' => 'from-sky-600 to-blue-700',
+        ],
     ],
 
     // 分类顺序即前台展示顺序；每个工具只归属一个分类
@@ -316,6 +324,7 @@ return [
         ],
         '设备与生活' => [
             'tools.device',
+            'tools.globe',
         ],
         '游戏' => [
             'tools.games',

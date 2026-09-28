@@ -110,6 +110,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('crypto-extra', 'tools.crypto-extra')->name('crypto-extra');
     Route::view('format', 'tools.format')->name('format');
     Route::view('device', 'tools.device')->name('device');
+    Route::view('globe', 'tools.globe')->name('globe');
     Route::view('web-fetch', 'tools.web-fetch')->name('web-fetch');
     Route::view('games', 'tools.games')->name('games');
 });

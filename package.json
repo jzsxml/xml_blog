@@ -31,6 +31,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "cobe": "^2.0.1",
         "lunar-javascript": "^1.7.7"
     }
 }

@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-B2Xpmwjq.css",
+    "file": "assets/app-B_IjODyp.css",
     "name": "app",
     "names": [
       "app.css"
@@ -871,6 +871,12 @@
     "imports": [
       "_shared-pVM0hZZn.js"
     ]
+  },
+  "resources/js/tools/globe.js": {
+    "file": "assets/globe-C8CC6Osk.js",
+    "name": "globe",
+    "src": "resources/js/tools/globe.js",
+    "isEntry": true
   },
   "resources/js/tools/image.js": {
     "file": "assets/image-CurARYEW.js",
