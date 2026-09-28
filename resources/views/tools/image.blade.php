@@ -260,7 +260,6 @@
                 <p>· 压缩率取决于原图：已经压过的图片再压收益有限；想要明显变小可同时调低质量或限制最大宽度。</p>
                 <p>· 单张建议不超过约 {{ round(config('image_tools.max_pixels') / 10000) }} 万像素（手机原图通常在 1200 万像素左右）：
                     超出服务器内存预算时会提示先缩小，避免处理过程中途失败。</p>
-                <p>· 接口为 <code class="rounded bg-white px-1.5 py-0.5 text-xs">POST /api/tools/image</code>，限流 60 次/分钟，可被其他应用复用。</p>
             </section>
         </div>
     </div>

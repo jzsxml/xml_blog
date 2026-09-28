@@ -88,15 +88,6 @@
 
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">前后端说明</h2>
-                <p>
-                    · 前端 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">resources/js/tools/chinese.js</code>
-                    调用 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.chinese') }}</code>，
-                    请求体为 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{ text, strategy }</code>，返回结果中带有可用于反向转换的策略。
-                </p>
-                <p>
-                    · 服务端 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">ChineseConverterService</code>
-                    基于 OpenCC 词典实现，策略列表会随缓存一起下发给页面渲染。
-                </p>
                 <p>· 含词汇本地化的策略（如“台湾正体·词汇”）会把“软件 / 视频 / 网络”等词替换为当地习惯用词。</p>
             </section>
         </div>

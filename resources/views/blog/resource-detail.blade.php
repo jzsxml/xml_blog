@@ -174,7 +174,6 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-5 text-xs leading-relaxed text-slate-500">
                 <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">获取说明</h2>
                 <ul class="mt-3 space-y-1.5">
-                    <li>· 本站直链资源存放在服务器非公开目录，以附件形式下发，支持断点续传。</li>
                     <li>· 网盘资源由第三方网盘提供，链接与提取码均来自站长的整理，如失效欢迎反馈。</li>
                     <li>· 资源仅供学习交流使用，请于下载后 24 小时内删除，勿用于商业用途。</li>
                 </ul>

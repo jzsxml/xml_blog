@@ -133,7 +133,6 @@
     <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-500">
         <h2 class="text-base font-semibold text-slate-900">关于收藏夹</h2>
         <ul class="mt-3 space-y-1.5">
-            <li>· 链接由站长在后台「收藏夹管理」中维护，可用标签归类，前台按标签筛选查看。</li>
             <li>· 点击后会先经过本站跳转地址，仅用于统计访问次数，不会收集其他信息。</li>
             <li>· 外部站点的内容由对应网站提供，请自行甄别，涉及账号与付费操作时请注意安全。</li>
         </ul>

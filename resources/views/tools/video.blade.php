@@ -220,27 +220,6 @@
                     播放器用的通道，目前最高 720P；因此请求 1080P 时页面会自动改用 DASH，
                     拿到的是分离的视频轨与音频轨（附 ffmpeg 合并命令）。
                 </p>
-
-                <h2 class="pt-2 text-base font-semibold text-slate-900">人机验证与限流</h2>
-                <p>
-                    · 解析接口会消耗服务器与 B 站的资源，因此按 IP 做了限制：
-                    前 <strong>{{ config('bilibili.limits.free_attempts') }}</strong> 次解析免验证码，
-                    超过后必须填写图中的验证码，通过验证后
-                    {{ round(config('bilibili.limits.verified_ttl') / 60) }} 分钟内免验证（次数限制依然生效）。
-                </p>
-                <p>
-                    · 次数限制：每分钟最多 {{ config('bilibili.limits.per_minute') }} 次请求、
-                    每天最多 {{ config('bilibili.limits.per_day') }} 次解析、
-                    每天最多 {{ config('bilibili.limits.per_day_requests') }} 次请求，
-                    且两次请求至少间隔 {{ config('bilibili.limits.cooldown') }} 秒；超出会返回 429 并提示等待时间。
-                </p>
-                <p>
-                    · 验证码为服务端生成的 SVG 图片，答案只保存在服务端缓存中（不随接口下发），
-                    有效期 {{ round(config('bilibili.limits.captcha_ttl') / 60) }} 分钟、
-                    连续答错 {{ config('bilibili.limits.captcha_tries') }} 次自动作废，属一次性凭证。
-                    所有阈值都可在 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">config/bilibili.php</code>
-                    的 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">limits</code> 中调整。
-                </p>
                 <p>· 解析结果仅供个人学习与研究使用，请勿用于商业用途或二次分发，下载的内容请于 24 小时内删除。</p>
             </section>
         </div>

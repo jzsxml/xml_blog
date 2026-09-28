@@ -411,10 +411,6 @@
                 <h2 class="text-base font-semibold text-slate-900">说明</h2>
                 <p>· 上传的视频与处理结果仅用于本次操作，结果下载完成后立即从服务器删除，不做长期保存。</p>
                 <p>· 单个视频时长上限约 {{ $maxDuration }} 分钟，超出请先用「转码」里的时间段截取；大文件转码耗时较长，请耐心等待。</p>
-                <p>· 当前服务器上传限制：单文件 <code class="rounded bg-white px-1.5 py-0.5 text-xs">upload_max_filesize = {{ $uploadLimit }}</code>、
-                    单次请求 <code class="rounded bg-white px-1.5 py-0.5 text-xs">post_max_size = {{ $postLimit }}</code>；
-                    视频通常较大，建议调高这两个值（如 512M）后再使用。</p>
-                <p>· 接口为 <code class="rounded bg-white px-1.5 py-0.5 text-xs">POST /api/tools/video-process</code>，限流 60 次/分钟。</p>
             </section>
         </div>
     </div>

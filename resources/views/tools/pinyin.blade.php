@@ -112,10 +112,6 @@
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">前后端说明</h2>
                 <p>
-                    · 前端页面 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">resources/js/tools/pinyin.js</code>
-                    负责收集参数并调用服务端接口 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.pinyin') }}</code>。
-                </p>
-                <p>
                     · 服务端由
                     <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">PinyinController</code>
                     与

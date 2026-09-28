@@ -368,10 +368,6 @@
                 <p>· 上传的文件与处理结果仅用于本次操作，结果文件在下载完成后立即从服务器删除，不做长期保存。</p>
                 <p>· 加密使用 PDF 标准口令加密（AES），打开密码请自行妥善保存，遗失后无法找回。</p>
                 <p>· 合并 / 拆分 / 水印只处理未加密的 PDF；已加密的文件需要先去掉密码。</p>
-                <p>· 当前服务器上传限制：单文件 <code class="rounded bg-white px-1.5 py-0.5 text-xs">upload_max_filesize = {{ $uploadLimit }}</code>、
-                    单次请求 <code class="rounded bg-white px-1.5 py-0.5 text-xs">post_max_size = {{ $postLimit }}</code>，
-                    大文件请先压缩或提高 php.ini 配置。</p>
-                <p>· 接口为 <code class="rounded bg-white px-1.5 py-0.5 text-xs">POST /api/tools/pdf</code>，限流 60 次/分钟。</p>
             </section>
         </div>
     </div>

@@ -117,12 +117,6 @@
                     · 输入框支持 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">IP/前缀</code> 形式（如 192.168.1.10/24），
                     会额外给出网络地址、子网掩码、广播地址、地址范围与可用主机数。
                 </p>
-                <p>
-                    · 服务端接口 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.ip') }}</code>
-                    请求体 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{ ip }</code>，留空则查询请求方 IP；
-                    接口限流 60 次/分钟。查询记录（含返回结果）会保存到本站数据库，
-                    可在下方「最近查询」载入，或执行 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">DELETE {{ route('api.tools.records') }}</code> 清空自己的记录。
-                </p>
             </section>
         </div>
     </div>

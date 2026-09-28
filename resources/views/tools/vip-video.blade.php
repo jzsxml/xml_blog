@@ -114,14 +114,7 @@
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">实现说明</h2>
                 <p>
-                    · 接口列表保存在后台「网站配置 → VIP 视频解析」，前台只读取展示；解析时由服务端把
-                    <strong>播放地址拼接到所选接口的地址前缀后面</strong>，再把拼接结果交给上方 iframe 播放。
-                </p>
-                <p>
-                    · 前端 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">resources/js/tools/vip-video.js</code>
-                    调用
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.vip-video') }}</code>，
-                    服务端只做参数校验、地址拼接与记录写入，不代理任何视频流量。
+                    · 服务端只做参数校验、地址拼接与记录写入，不代理任何视频流量。
                 </p>
                 <p>
                     · 每次解析都会写入后台「工具记录」（类型为「VIP 视频解析」），包含所选接口、原始播放地址与拼接后的地址，

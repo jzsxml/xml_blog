@@ -214,12 +214,7 @@
             {{-- 说明 --}}
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">实现说明</h2>
-                <p>
-                    · 前端 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">resources/js/tools/short-video.js</code>
-                    调用
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">POST {{ route('api.tools.short-video') }}</code>，
-                    限流与人机验证与 B 站解析共用同一套配额。
-                </p>
+            
                 <p>
                     · 服务端由
                     <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">ShortVideoController</code> 与
@@ -229,21 +224,6 @@
                     来自开源项目
                     <a href="https://github.com/jiuhunwl/short_videos" target="_blank" rel="noreferrer noopener"
                        class="font-medium text-indigo-600 hover:underline">jiuhunwl/short_videos</a>（MIT，作者 JH-Ahua）。
-                </p>
-                <p>
-                    · 抖音、快手、小红书对未登录请求经常返回风控或空数据，建议在
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">.env</code> 中配置
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">SHORT_VIDEO_DOUYIN_COOKIE</code>、
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">SHORT_VIDEO_KUAISHOU_COOKIE</code>、
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">SHORT_VIDEO_XIAOHONGSHU_COOKIE</code>
-                    （登录后从浏览器开发者工具复制完整 Cookie）。只填设备标识（如抖音的
-                    <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">fg_uid</code>）不算登录态，接口仍按游客处理；
-                    顶部「Cookie 状态」可查看是否命中登录态字段。抖音解析失败时会自动改用免 Cookie 的网页版兜底，
-                    兜底同样拿不到内容时会直接报错，不再返回空结果。
-                </p>
-                <p>
-                    · 微博的解析脚本内置了一份固定的 Cookie，时间久了容易失效，表现为「标题、封面正常但取不到视频直链」，
-                    此时可复制原始链接到微博 App / 网页端保存；上游接口恢复后无需改动本站。
                 </p>
                 <p>
                     · 若上游返回的是带作者代理域名的地址，本站会自动还原成平台原始地址，并把代理地址留作备用，

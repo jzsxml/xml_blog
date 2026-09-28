@@ -130,9 +130,7 @@
     <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-500">
         <h2 class="text-base font-semibold text-slate-900">关于热榜</h2>
         <ul class="mt-3 space-y-1.5">
-            <li>· 榜单每 10 分钟自动采集一次：百度、抖音开箱可用；微博 / 知乎 / B 站接口有风控，在服务器 <code>.env</code> 配置登录 Cookie 后自动启用，未配置时会跳过且不影响已有榜单。</li>
-            <li>· 采集按平台条目 ID 幂等更新排名、热度与标签；抓取失败只记日志、保留原榜单，不会把页面清空。</li>
-            <li>· 其余平台可在后台「热榜管理」中手工维护，支持自由添加。</li>
+            <li>· 榜单每 10 分钟自动采集一次</li>
             <li>· 条目点击跳转到对应平台的搜索页或详情页。</li>
         </ul>
     </section>

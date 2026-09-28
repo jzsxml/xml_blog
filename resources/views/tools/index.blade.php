@@ -106,9 +106,9 @@
     <div class="mt-2 rounded-2xl border border-slate-200 bg-white p-6">
         <h2 class="text-base font-semibold text-slate-900">使用说明</h2>
         <ul class="mt-3 grid gap-2 text-sm leading-relaxed text-slate-500 sm:grid-cols-3">
-            <li class="rounded-xl bg-slate-50 px-4 py-3">多数工具在浏览器本地执行；汉字拼音、简繁转换与金额大写调用服务端接口完成。</li>
-            <li class="rounded-xl bg-slate-50 px-4 py-3">服务端接口位于 <code class="rounded bg-white px-1.5 py-0.5 text-xs">/api/tools/*</code>，限流 60 次/分钟，可被其他应用复用。</li>
-            <li class="rounded-xl bg-slate-50 px-4 py-3">如需扩展新工具，在 <code class="rounded bg-white px-1.5 py-0.5 text-xs">resources/js/tools</code> 下新增入口，并把分类登记到 <code class="rounded bg-white px-1.5 py-0.5 text-xs">config/tools.php</code>。</li>
+            <li class="rounded-xl bg-slate-50 px-4 py-3">收集的工具均在网络收集，如有侵权联系马上删除</li>
+            <li class="rounded-xl bg-slate-50 px-4 py-3">在线工具仅供学习交流使用，非商业用途</li>
+            <li class="rounded-xl bg-slate-50 px-4 py-3">需要更多现在工具请通过「关于我们」页面反馈</li>
         </ul>
     </div>
 
