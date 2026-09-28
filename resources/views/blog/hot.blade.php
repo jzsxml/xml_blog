@@ -112,11 +112,15 @@
                                     @endif
                                 </div>
 
+                                {{-- 标签与热度挤在同一行：行高恒为一行，避免有标签的行高于其它行、整列参差不齐；
+                                     leading-none + py-px 让标签不会把行高撑大。 --}}
                                 <div class="shrink-0 text-right">
-                                    @if (filled($item->label))
-                                        <span class="rounded px-1.5 py-0.5 text-[11px] {{ $item->labelClass() }}">{{ $item->label }}</span>
-                                    @endif
-                                    <p class="mt-1 text-[11px] leading-snug text-slate-400">{{ $item->hotValueText() }}</p>
+                                    <p class="flex items-center justify-end gap-1.5 whitespace-nowrap text-[11px] leading-none text-slate-400">
+                                        @if (filled($item->label))
+                                            <span class="rounded px-1 py-px text-[10px] font-medium leading-none {{ $item->labelClass() }}">{{ $item->label }}</span>
+                                        @endif
+                                        <span class="tabular-nums">{{ $item->hotValueText() }}</span>
+                                    </p>
                                 </div>
                             </li>
                         @empty
