@@ -14,6 +14,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * 播放器要支持拖动进度条，必须实现 HTTP Range：这里按请求的字节区间返回 206，
  * 并带上 Accept-Ranges / Content-Range / Content-Length。
  * 音频放在私有磁盘（storage/app/private/music），因此无需执行 storage:link。
+ *
+ * 注意：参数名必须与路由参数 {music} 一致，走隐式模型绑定。
+ * 不要改回 Route::bind + 自定义参数名——线上执行 route:cache 后 bind 会失效，
+ * 导致拿到空模型并 404（历史上踩过一次）。
  */
 class MusicAudioController extends Controller
 {
@@ -22,24 +26,24 @@ class MusicAudioController extends Controller
      */
     protected const CHUNK_SIZE = 8192;
 
-    public function __invoke(Request $request, MusicTrack $track): Response
+    public function __invoke(Request $request, MusicTrack $music): Response
     {
         // 未发布的曲目只允许登录后台的人试听
-        abort_unless($track->isPublished() || $request->user() !== null, 404);
+        abort_unless($music->isPublished() || $request->user() !== null, 404);
 
         // 外链音频直接跳转，由对方服务器处理 Range
-        if ($track->hasExternalAudio()) {
-            return new RedirectResponse($track->audioUrl());
+        if ($music->hasExternalAudio()) {
+            return new RedirectResponse($music->audioUrl());
         }
 
-        abort_unless($track->hasLocalAudio(), 404);
+        abort_unless($music->hasLocalAudio(), 404);
 
-        $path = $track->audioPath();
+        $path = $music->audioPath();
 
         abort_unless(is_file($path), 404, '音频文件不存在或已被清理。');
 
         $size = (int) filesize($path);
-        $mime = $track->audioMimeType();
+        $mime = $music->audioMimeType();
         [$start, $end, $isPartial, $unsatisfiable] = $this->resolveRange(
             (string) $request->header('Range', ''),
             $size,
@@ -59,7 +63,7 @@ class MusicAudioController extends Controller
             'Content-Length' => $length,
             'Accept-Ranges' => 'bytes',
             'Cache-Control' => 'public, max-age=86400',
-            'Content-Disposition' => 'inline; filename="'.rawurlencode($track->title).'"',
+            'Content-Disposition' => 'inline; filename="'.rawurlencode($music->title).'"',
         ];
 
         if ($isPartial) {

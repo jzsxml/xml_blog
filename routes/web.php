@@ -26,7 +26,6 @@ use App\Http\Controllers\Blog\TagController;
 use App\Http\Controllers\MusicAudioController;
 use App\Http\Controllers\MusicCoverController;
 use App\Http\Controllers\SiteMediaController;
-use App\Models\MusicTrack;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -59,9 +58,8 @@ Route::get('/hot', [HotController::class, 'index'])->name('hot.index');
 Route::get('/hot/{hotPlatform:slug}', [HotController::class, 'show'])->name('hot.show');
 
 // 音乐盒：曲目由后台「音乐盒」上传，音频支持 Range 请求（可拖动进度条）
-// 路由参数统一叫 music，这里显式绑定到 MusicTrack（后台资源路由同样使用 {music}）
-Route::bind('music', fn (string $value) => MusicTrack::query()->findOrFail($value));
-
+// 路由参数统一叫 music，控制器方法签名也用 MusicTrack $music，走隐式模型绑定。
+// 注意：不要改用 Route::bind()——线上执行 route:cache 后 binders 不会被缓存，绑定会失效。
 Route::get('/music', [MusicController::class, 'index'])->name('music.index');
 Route::get('/music/{music}/audio', MusicAudioController::class)->name('music.audio');
 Route::get('/music/{music}/cover', MusicCoverController::class)->name('music.cover');
