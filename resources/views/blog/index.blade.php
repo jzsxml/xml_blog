@@ -19,7 +19,7 @@
             <p class="text-sm font-medium uppercase tracking-widest text-indigo-100">Simple Blog</p>
             <h1 class="mt-3 text-3xl font-bold leading-tight sm:text-4xl">记录技术、生活与一点点思考</h1>
             <p class="mt-4 max-w-2xl text-sm leading-relaxed text-indigo-50 sm:text-base">
-                这是一个使用 Laravel 搭建的简单博客示例，包含前台展示与后台管理两部分。
+                小茉莉知识学习站，用心记录每一段值得留下的想法。
             </p>
 
             <form action="{{ route('home') }}" method="GET" class="mt-8 flex max-w-xl gap-2">
