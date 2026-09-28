@@ -57,6 +57,7 @@ const CATALOG = [
     ['battleship', '海战棋'],
     ['nonogram', '数织'],
     ['lights-out', '关灯游戏'],
+    ['plants-vs-zombies', '植物大战僵尸'],
 ];
 
 /**

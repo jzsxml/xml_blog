@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('title', '在线小游戏')
-@section('description', '免费在线小游戏合集：2048、贪吃蛇、扫雷、记忆翻牌、井字棋、打地鼠，纯前端运行、无需登录，代码移植自开源项目 he-is-talha/html-css-javascript-games。')
+@section('description', '免费在线小游戏合集：2048、贪吃蛇、扫雷、记忆翻牌、井字棋、打地鼠、植物大战僵尸，纯前端运行、无需登录，代码移植自开源项目 he-is-talha/html-css-javascript-games。')
 
 @push('vite')
     @vite('resources/js/tools/games.js')
@@ -18,7 +18,7 @@
         </nav>
         <h1 class="mt-3 text-2xl font-bold text-slate-900">在线小游戏</h1>
         <p class="mt-1.5 text-sm text-slate-500">
-            50 个经典小游戏，覆盖街机、棋类、解谜、纸牌、打字与反应类玩法。全部在浏览器本地运行，不联网、不上传数据，
+            51 个经典小游戏，覆盖街机、棋类、解谜、塔防、纸牌、打字与反应类玩法。全部在浏览器本地运行，不联网、不上传数据，
             最高分保存在你自己的浏览器里；每个游戏单独分包，只加载你点开的那个。
         </p>
     </header>
@@ -30,7 +30,7 @@
             <section class="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                 <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <p class="text-xs text-slate-500">
-                        共 50 个游戏 · <span data-game-meta>点游戏名切换，也可以用搜索框筛选</span>
+                        共 51 个游戏 · <span data-game-meta>点游戏名切换，也可以用搜索框筛选</span>
                     </p>
                     <div class="flex items-center gap-2">
                         <input data-game-filter type="search" placeholder="搜索游戏名 / 编号…" autocomplete="off"

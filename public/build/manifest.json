@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CHDUBuyt.css",
+    "file": "assets/app-B2Xpmwjq.css",
     "name": "app",
     "names": [
       "app.css"
@@ -336,7 +336,7 @@
     ]
   },
   "resources/js/tools/games.js": {
-    "file": "assets/games-BoEUIhTp.js",
+    "file": "assets/games-DMi--lNl.js",
     "name": "games",
     "src": "resources/js/tools/games.js",
     "isEntry": true,
@@ -373,6 +373,7 @@
       "resources/js/tools/games/number-guessing.js",
       "resources/js/tools/games/pac-man.js",
       "resources/js/tools/games/ping-pong.js",
+      "resources/js/tools/games/plants-vs-zombies.js",
       "resources/js/tools/games/poker.js",
       "resources/js/tools/games/quiz.js",
       "resources/js/tools/games/reversi.js",
@@ -653,6 +654,15 @@
     "file": "assets/ping-pong-9qk7mqGO.js",
     "name": "ping-pong",
     "src": "resources/js/tools/games/ping-pong.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/tools/games/shell.js"
+    ]
+  },
+  "resources/js/tools/games/plants-vs-zombies.js": {
+    "file": "assets/plants-vs-zombies-DGvHDDQQ.js",
+    "name": "plants-vs-zombies",
+    "src": "resources/js/tools/games/plants-vs-zombies.js",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/tools/games/shell.js"
