@@ -17,6 +17,8 @@ use DOMNode;
  *  - 删除所有 on* 事件属性；
  *  - 删除 javascript:、vbscript:、data:text/html、内嵌 SVG data URI 等危险地址；
  *  - 清理 <style> 中的 expression()、javascript:、@import；
+ *  - 保留 SMIL 装饰性动画（animate / animateMotion / animateTransform），配合
+ *    输出端的 CSP sandbox，LOGO 的旋转等动效可正常播放；
  *  - 丢弃 DOCTYPE，避免实体定义带来的 XXE 与实体炸弹。
  *
  * 解析失败（不是合法 XML / 根节点不是 svg）时返回 null，由调用方提示用户重新上传。
@@ -25,6 +27,11 @@ class SvgSanitizer
 {
     /**
      * 一律删除的元素（连同其子节点）。
+     *
+     * SMIL 装饰性动画（animate / animateMotion / animateTransform）予以放行：
+     * 它们只是让属性值随时间变化（如 LOGO 的花瓣旋转），不执行脚本、不加载
+     * 外部资源，且输出端（SiteMediaController）已附加 CSP sandbox 隔离，安全可控。
+     * set 可瞬时改写任意属性（含 href），仍一并删除。
      */
     protected const FORBIDDEN_ELEMENTS = [
         'script',
@@ -37,9 +44,6 @@ class SvgSanitizer
         'handler',
         'listener',
         'set',
-        'animate',
-        'animatemotion',
-        'animatetransform',
     ];
 
     /**
