@@ -83,7 +83,8 @@
                         @endif
 
                         @if (filled($item->description))
-                            <p class="mt-1 text-xs leading-relaxed text-slate-500">{{ $item->description }}</p>
+                            {{-- 手机端隐藏摘要，桌面端显示 --}}
+                            <p class="mt-1 hidden text-xs leading-relaxed text-slate-500 sm:block">{{ $item->description }}</p>
                         @endif
 
                         @if (filled($item->fetched_at))

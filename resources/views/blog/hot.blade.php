@@ -107,7 +107,8 @@
                                     @endif
 
                                     @if (filled($item->description))
-                                        <p class="mt-0.5  text-xs text-slate-400">{{ $item->description }}</p>
+                                        {{-- 手机端隐藏摘要，桌面端显示 --}}
+                                        <p class="mt-0.5 hidden text-xs text-slate-400 sm:block">{{ $item->description }}</p>
                                     @endif
                                 </div>
 
