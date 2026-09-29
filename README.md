@@ -270,7 +270,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 7. Nginx 站点根目录指向 `public/`，配置 `try_files $uri $uri/ /index.php?$query_string`；全站 HTTPS，并在 `.env` 开启 `SESSION_SECURE_COOKIE=true`
 8. 常驻进程与调度：
    - 队列：`php artisan queue:work --sleep=1 --tries=3`（用 supervisor 常驻）
-   - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`（热榜采集已注册在 `routes/console.php`，每 10 分钟自动跑一次 `hot:fetch`）
+   - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`（热榜采集已注册在 `routes/console.php`，每 20 分钟自动跑一次 `hot:fetch`）
 9. 目录权限：`storage/`、`bootstrap/cache/` 与 `database/`（SQLite 时含数据库文件）对 PHP 进程可写
 
 ### 热榜自动采集

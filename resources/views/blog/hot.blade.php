@@ -37,7 +37,7 @@
                 点「查看全部」可进入单平台完整榜单。
             </p>
             <p class="mt-3 text-xs text-slate-400">
-                榜单每 10 分钟自动采集一次
+                榜单每 20 分钟自动采集一次
             </p>
         </div>
     </header>
@@ -135,7 +135,7 @@
     <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-500 sm:mt-10 sm:p-6">
         <h2 class="text-base font-semibold text-slate-900">关于热榜</h2>
         <ul class="mt-3 space-y-1.5">
-            <li>· 榜单每 10 分钟自动采集一次</li>
+            <li>· 榜单每 20 分钟自动采集一次</li>
             <li>· 条目点击跳转到对应平台的搜索页或详情页。</li>
         </ul>
     </section>
