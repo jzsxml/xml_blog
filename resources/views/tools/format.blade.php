@@ -20,8 +20,9 @@
         <p class="mt-1.5 text-sm text-slate-500">多语言美化压缩、HTML 结构分析与过滤、Markdown 预览导出。</p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool class="space-y-5">
             <div data-tabs class="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">

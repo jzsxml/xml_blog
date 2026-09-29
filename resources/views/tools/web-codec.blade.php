@@ -20,8 +20,9 @@
         <p class="mt-1.5 text-sm text-slate-500">解析链接参数、与 JSON 互转、批量生成链接，并查询字符的各类编码。</p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool class="space-y-5">
             <div data-tabs class="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">

@@ -20,8 +20,9 @@
         <p class="mt-1.5 text-sm text-slate-500">编码格式互转、哈希摘要计算与 AES 加解密，敏感数据不会离开浏览器。</p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool class="space-y-5">
             <div data-tabs class="inline-flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">

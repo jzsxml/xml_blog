@@ -145,6 +145,114 @@ function bindTracking() {
     }
 }
 
+/**
+ * 顶部工具导航：分类下拉面板。
+ *
+ * 桌面端悬停即展开、移开稍作延迟再收起（避免鼠标划过缝隙时闪断）；触屏没有 hover，
+ * 只响应点击；点击面板之外或按 Esc 关闭当前展开项。
+ */
+function initToolNav() {
+    const groups = Array.from(document.querySelectorAll('[data-nav-group]'));
+
+    if (groups.length === 0) {
+        return;
+    }
+
+    const canHover = window.matchMedia('(hover: hover)').matches;
+    let closeTimer = null;
+
+    const close = (group) => {
+        group.classList.remove('is-open');
+        group.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded', 'false');
+    };
+
+    const closeAll = (except) => {
+        groups.forEach((group) => {
+            if (group !== except) {
+                close(group);
+            }
+        });
+    };
+
+    /**
+     * 展开时给面板定位：垂直方向由 CSS 的 lg:top-full 紧贴按钮，这里只处理水平方向。
+     */
+    const positionPanel = (group) => {
+        const panel = group.querySelector('.tool-nav-panel');
+
+        if (!panel) {
+            return;
+        }
+
+        // 移动端面板在导航条内静态展开，不参与浮层定位
+        if (!window.matchMedia('(min-width: 1024px)').matches) {
+            panel.style.left = '';
+
+            return;
+        }
+
+        // 靠右的分类面板可能超出视口，向左回收
+        const overflow = group.getBoundingClientRect().left + panel.offsetWidth - window.innerWidth + 16;
+
+        panel.style.left = overflow > 0 ? `${-overflow}px` : '';
+    };
+
+    const open = (group) => {
+        window.clearTimeout(closeTimer);
+        closeAll(group);
+        group.classList.add('is-open');
+        group.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded', 'true');
+        // 先展开（display 变为 block）再测量宽度，否则量到的是 0
+        positionPanel(group);
+    };
+
+    groups.forEach((group) => {
+        const toggle = group.querySelector('[data-nav-toggle]');
+
+        if (!toggle) {
+            return;
+        }
+
+        toggle.addEventListener('click', (event) => {
+            event.preventDefault();
+
+            if (group.classList.contains('is-open')) {
+                close(group);
+            } else {
+                open(group);
+            }
+        });
+
+        if (canHover) {
+            group.addEventListener('mouseenter', () => open(group));
+            group.addEventListener('mouseleave', () => {
+                // 延迟收起，并在真正关闭前复核一次 :hover：面板是 group 的后代，
+                // 鼠标落到面板上时 group 会重新处于 :hover，避免斜向移入时被误判为离开
+                closeTimer = window.setTimeout(() => {
+                    if (!group.matches(':hover')) {
+                        close(group);
+                    }
+                }, 200);
+            });
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-nav-group]')) {
+            closeAll();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAll();
+        }
+    });
+
+    // 面板位置按展开瞬间的布局算好，窗口尺寸变化后就失效了，直接收起
+    window.addEventListener('resize', () => closeAll());
+}
+
 /** 列表页搜索：按 data-tool-keywords 过滤卡片，分组标题随结果显隐。 */
 function initSearch() {
     const input = document.querySelector('[data-tool-search]');
@@ -228,6 +336,7 @@ function init() {
     bindTracking();
     renderRecent();
     bindClear();
+    initToolNav();
     initSearch();
 }
 

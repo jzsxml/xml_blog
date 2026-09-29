@@ -95,8 +95,8 @@
                                     {{ $item->rank }}
                                 </span>
 
-                                {{-- break-words：长链接 / 长英文串强制换行，避免撑出卡片 --}}
-                                <div class="min-w-0 flex-1 break-words">
+                                {{-- wrap-break-word：长链接 / 长英文串强制换行，避免撑出卡片 --}}
+                                <div class="min-w-0 flex-1 wrap-break-word">
                                     @if (filled($item->url))
                                         <a href="{{ $item->url }}" target="_blank" rel="noopener nofollow"
                                            class="block text-sm leading-snug text-slate-700 transition hover:text-indigo-600">

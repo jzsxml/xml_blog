@@ -20,8 +20,9 @@
         <p class="mt-1.5 text-sm text-slate-500">检测键鼠、麦克风、摄像头与屏幕参数，或进行日常单位与生活指标计算。</p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool class="space-y-5">
             <div data-tabs class="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">

@@ -365,7 +365,7 @@
 
     .tool-output {
         min-height: 16rem;
-        @apply w-full overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[13px] leading-relaxed text-slate-700;
+        @apply w-full overflow-auto whitespace-pre-wrap wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[13px] leading-relaxed text-slate-700;
     }
 
     .tool-btn {
@@ -406,6 +406,56 @@
 
     .tool-nav-link-active {
         @apply bg-indigo-50 font-medium text-indigo-600;
+    }
+
+    /* 顶部工具导航：横向分类条 + 下拉面板（仿 xantool 的分类导航） */
+    .tool-nav-bar {
+        /* 站点头部是 sticky top-0、高约 3.75rem（top-15），这里紧随其下吸顶 */
+        @apply sticky top-15 z-20 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur;
+    }
+
+    .tool-nav-track {
+        /* 分类多了直接换行（后期还会继续加），不做横向滚动、不出现滚动条；
+           overflow 必须保持 visible，否则浮层的下拉面板会被裁掉 */
+        @apply flex flex-wrap items-center gap-x-2 gap-y-1.5;
+    }
+
+    .tool-nav-group {
+        @apply relative shrink-0;
+    }
+
+    /* 展开的分组要压过同级分组：它们都是 relative，默认按 DOM 顺序层叠，
+       若不提升，第一行分类的面板会被第二行的分类盖住（不必给面板写死 z-index） */
+    .tool-nav-group.is-open {
+        @apply z-10;
+    }
+
+    /* 一级分类：字号、字重都加大，作为主入口更醒目 */
+    .tool-nav-item {
+        @apply flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-600;
+    }
+
+    .tool-nav-item-active {
+        @apply bg-indigo-50 text-indigo-600;
+    }
+
+    .tool-nav-caret {
+        @apply h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform;
+    }
+
+    .tool-nav-group.is-open .tool-nav-caret {
+        @apply rotate-180;
+    }
+
+    /* 移动端在导航条内静态展开，lg 以上改为浮层并紧贴按钮下方（间距 4px）。
+       分类换行时浮层会盖住后面的分类，所以用更重的阴影 + 描边把它和导航条明确分开，
+       看起来是「按钮的下拉菜单」而不是两条导航条叠在一起。 */
+    .tool-nav-panel {
+        @apply mt-1.5 hidden w-full rounded-xl border border-slate-200 bg-white p-2 shadow-xl ring-1 ring-slate-900/5 lg:absolute lg:left-0 lg:top-full lg:mt-1 lg:max-h-80 lg:w-64 lg:overflow-y-auto;
+    }
+
+    .tool-nav-group.is-open .tool-nav-panel {
+        @apply block;
     }
 
     .tool-tab {

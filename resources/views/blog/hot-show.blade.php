@@ -71,8 +71,8 @@
                         {{ $item->rank }}
                     </span>
 
-                    {{-- break-words：标题/摘要里出现长链接、长英文串时也强制换行，避免撑出容器 --}}
-                    <div class="min-w-0 flex-1 break-words">
+                    {{-- wrap-break-word：标题/摘要里出现长链接、长英文串时也强制换行，避免撑出容器 --}}
+                    <div class="min-w-0 flex-1 wrap-break-word">
                         @if (filled($item->url))
                             <a href="{{ $item->url }}" target="_blank" rel="noopener nofollow"
                                class="block text-sm font-medium leading-snug text-slate-800 transition hover:text-indigo-600 sm:text-base">

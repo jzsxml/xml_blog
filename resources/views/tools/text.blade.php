@@ -20,8 +20,9 @@
         <p class="mt-1.5 text-sm text-slate-500">批量转换与清理文本，输入后即时统计字数、行数与字节数。</p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool class="space-y-5">
             <section class="tool-card">

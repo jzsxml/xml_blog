@@ -22,8 +22,9 @@
         </p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool data-endpoint="{{ route('api.tools.image') }}" class="space-y-5">
             <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">

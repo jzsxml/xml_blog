@@ -91,7 +91,7 @@ function init() {
         if (wordMode) {
             const parts = diffByWord(left, right);
             const line = document.createElement('div');
-            line.className = 'whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3.5 leading-relaxed';
+            line.className = 'whitespace-pre-wrap wrap-break-word rounded-xl bg-slate-50 p-3.5 leading-relaxed';
 
             parts.forEach((part) => {
                 const span = document.createElement('span');

@@ -29,8 +29,9 @@
         </p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool
              data-endpoint="{{ route('api.tools.web-fetch') }}"

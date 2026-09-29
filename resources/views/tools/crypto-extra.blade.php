@@ -20,8 +20,9 @@
         <p class="mt-1.5 text-sm text-slate-500">摘要校验、对称与非对称加密、古典密码，全部在浏览器本地计算，密钥不会上传。</p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool class="space-y-5">
             <div data-tabs class="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">

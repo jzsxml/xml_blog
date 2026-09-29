@@ -20,8 +20,9 @@
         <p class="mt-1.5 text-sm text-slate-500">对比、统计、分割拼接与正则测试，适合整理日志、名单、配置与代码片段。</p>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        @include('tools.partials.nav')
+    @include('tools.partials.nav')
+
+    <div class="space-y-5">
 
         <div data-tool class="space-y-5">
             <div data-tabs class="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">
@@ -335,7 +336,7 @@
 
                 <section class="tool-card">
                     <h2 class="tool-label">匹配高亮</h2>
-                    <div id="regex-highlight" class="mt-3 whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[13px] leading-relaxed text-slate-700"></div>
+                    <div id="regex-highlight" class="mt-3 whitespace-pre-wrap wrap-break-word rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[13px] leading-relaxed text-slate-700"></div>
                 </section>
 
                 <section class="tool-card">

@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CMYbEZa0.css",
+    "file": "assets/app-BSN0iXYM.css",
     "name": "app",
     "names": [
       "app.css"
@@ -888,7 +888,7 @@
     ]
   },
   "resources/js/tools/index.js": {
-    "file": "assets/index-Dbss41WG.js",
+    "file": "assets/index-Ccyax8PW.js",
     "name": "index",
     "src": "resources/js/tools/index.js",
     "isEntry": true
@@ -997,7 +997,7 @@
     ]
   },
   "resources/js/tools/text-extra.js": {
-    "file": "assets/text-extra-U1AGLzKY.js",
+    "file": "assets/text-extra-DhOn67pG.js",
     "name": "text-extra",
     "src": "resources/js/tools/text-extra.js",
     "isEntry": true,
