@@ -126,7 +126,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 资源下载 | `/resources` | 搜索、按类型筛选（PDF / 压缩包 / 安装程序 / 办公文档 / 文本 / 媒体 / 网盘资源）、按标签筛选、分页 |
 | 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数，展示标签并可点击筛选 |
 | 收藏夹 | `/bookmarks` | 常用网站、文档与工具链接的卡片墙，支持搜索与按标签筛选，点击记录访问次数后跳转外部站点 |
-| 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，每个平台预览前 8 条，点进平台查看完整榜单（五个平台均支持定时自动采集，见「热榜自动采集」） |
+| 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，另有腾讯新闻、网易新闻、新浪新闻、凤凰网四个新闻热榜，每个平台预览前 8 条，点进平台查看完整榜单（均支持定时自动采集，见「热榜自动采集」） |
 | 在线工具 | `/tools` | 14 个工具，支持关键词搜索（可分享 `?q=` 链接）与「最近使用」记录（保存在浏览器本地，最多 8 条，可清空），见下表 |
 
 ### 后台（`/admin`，需登录）
@@ -211,7 +211,7 @@ app/
 ├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、验证码、解析防护
 └── Support/         Bilibili / ShortVideo 解析实现（短视频解析源自开源项目 jiuhunwl/short_videos，MIT）
 config/              bilibili.php、short_video.php 为工具相关配置
-database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客、热榜、工具记录共 16 个迁移
+database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客、热榜、工具记录、新闻热榜平台共 17 个迁移
 database/seeders/    演示数据（含生成的示例资源文件）
 resources/js/tools/  各在线工具的前端脚本
 resources/views/     Blade 模板（layouts / blog / admin / tools）
@@ -277,9 +277,10 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 
 站点「热榜」页支持定时采集真实榜单，无需第三方服务：
 
-- **开箱可用**：百度热榜（解析页面内嵌数据块）、抖音热榜（公开榜单接口），不需要任何配置
+- **开箱可用**：百度热榜（解析页面内嵌数据块）、抖音热榜（公开榜单接口）、腾讯新闻 / 网易新闻 / 新浪新闻 / 凤凰网（各自公开的热点榜接口），都不需要任何配置
 - **需要 Cookie**：微博、知乎、B 站接口有风控，登录后在浏览器复制对应站点的整段 Cookie，填到 `.env` 的 `HOT_COOKIE_WEIBO` / `HOT_COOKIE_ZHIHU` / `HOT_COOKIE_BILIBILI` 即自动启用；未配置时跳过该平台，不影响已有榜单
-- **平台覆盖**：目前支持百度、抖音、知乎、微博、B 站五个平台，单个平台一次可采 30~50 条
+- **平台覆盖**：目前支持百度、抖音、知乎、微博、B 站、腾讯新闻、网易新闻、新浪新闻、凤凰网等平台，单个平台一次可采 30~50 条
+- **新闻热榜说明**：腾讯取 `r.inews.qq.com` 热点榜接口（首条为榜单说明，已自动跳过）；网易取 `m.163.com` 热点流（接口本身不含热度值）；新浪取 `top.news.sina.com.cn` 每日总排行（当日榜单未生成时自动回退前一天）；凤凰解析 `s.ifeng.com` 页面内嵌的 `allData` 数据块（页面字符串里含 `</script>`，按花括号配对提取）
 - **手动执行**：`php artisan hot:fetch`（`php artisan hot:fetch douyin` 只采一个平台；`--dry-run` 只试运行不写库），输出会逐平台列出结果与条数
 - **写库策略**：按「平台 + 平台条目 ID」幂等更新排名、热度与标签，重复采集不会产生重复行；抓取成功后删除本轮未出现的旧条目（`HOT_REMOVE_MISSING=false` 可关闭）；抓取失败只记日志并**保留原榜单**，不会把页面清空
 - **扩展新平台**：在 `app/Services/Hot/Sources/` 下实现 `App\Services\Hot\Contracts\HotSource` 接口（`slug()` / `fetch()`，需要登录态时再实现 `ready()` 与 `reason()`），然后把「平台 slug => 驱动类」加进 `config/hot.php` 的 `drivers` 即可；后台「热榜管理」里平台的 slug 与之一致就会自动采集
@@ -294,7 +295,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 - [ ] 工具类接口限流 / 验证码配置符合预期（见 README「功能一览 → 接口」与 `config/app.php`）
 - [ ] 备份策略：SQLite 数据库文件（或 MySQL）+ `storage/app/private`（LOGO、收款码等上传图片）定期备份
 - [ ] 自检：`php artisan about` 无异常；`/`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
-- [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到百度 / 抖音的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
+- [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到各平台（含腾讯 / 网易 / 新浪 / 凤凰）的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
 
 ## 常见问题
 

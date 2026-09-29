@@ -21,6 +21,12 @@ return [
         'sspai' => App\Services\Hot\Sources\SspaiHotSource::class,
         'huxiu' => App\Services\Hot\Sources\HuxiuHotSource::class,
         'juejin' => App\Services\Hot\Sources\JuejinHotSource::class,
+
+        // 新闻类门户热榜
+        'tencent' => App\Services\Hot\Sources\TencentNewsHotSource::class,
+        'netease' => App\Services\Hot\Sources\NeteaseNewsHotSource::class,
+        'sina' => App\Services\Hot\Sources\SinaNewsHotSource::class,
+        'ifeng' => App\Services\Hot\Sources\IfengNewsHotSource::class,
     ],
 
     /*
