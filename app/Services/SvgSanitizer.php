@@ -5,7 +5,6 @@ namespace App\Services;
 use DOMCharacterData;
 use DOMDocument;
 use DOMElement;
-use DOMNode;
 
 /**
  * SVG 安全处理。
@@ -74,7 +73,7 @@ class SvgSanitizer
 
         $previous = libxml_use_internal_errors(true);
 
-        $document = new DOMDocument();
+        $document = new DOMDocument;
         $document->preserveWhiteSpace = false;
 
         $loaded = $document->loadXML($contents, LIBXML_NONET | LIBXML_NOBLANKS);

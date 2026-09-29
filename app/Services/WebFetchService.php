@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Number;
 use InvalidArgumentException;
@@ -181,7 +182,7 @@ final class WebFetchService
         array $requestHeaders,
         string $userAgent,
         string $userAgentLabel,
-        \Illuminate\Http\Client\Response $response,
+        Response $response,
         array $redirects,
         int $elapsedMs,
         int $maxBytes,
@@ -602,7 +603,7 @@ final class WebFetchService
         return $scheme.'://'.$host.$port.$directory.$location;
     }
 
-    private function closeStream(\Illuminate\Http\Client\Response $response): void
+    private function closeStream(Response $response): void
     {
         $this->closeStreamValue($response->toPsrResponse()->getBody());
     }

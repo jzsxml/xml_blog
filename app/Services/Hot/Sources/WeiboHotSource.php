@@ -2,6 +2,7 @@
 
 namespace App\Services\Hot\Sources;
 
+use App\Models\HotItem;
 use App\Services\Hot\AbstractHotSource;
 use RuntimeException;
 
@@ -67,7 +68,7 @@ class WeiboHotSource extends AbstractHotSource
                 title: $title,
                 url: 'https://s.weibo.com/weibo?q='.urlencode('#'.$title.'#'),
                 hotValue: $this->hotValueText($entry['num'] ?? null),
-                label: array_key_exists($label, \App\Models\HotItem::LABELS) ? $label : null,
+                label: array_key_exists($label, HotItem::LABELS) ? $label : null,
             );
 
             if (count($items) >= $this->limit()) {

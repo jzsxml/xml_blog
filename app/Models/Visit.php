@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 /**
  * 访客记录：前台页面访问的 IP、归属地与基础客户端信息。
@@ -188,7 +189,7 @@ class Visit extends Model
     /**
      * 访问量最高的国家 / 地区。
      *
-     * @return \Illuminate\Support\Collection<int, Visit>
+     * @return Collection<int, Visit>
      */
     public static function topCountries(int $limit = 8)
     {
@@ -204,7 +205,7 @@ class Visit extends Model
     /**
      * 国家筛选下拉选项。
      *
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
     public static function countryOptions()
     {

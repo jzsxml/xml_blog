@@ -7,27 +7,34 @@
  * 脚本式文件把顶层主体包装为可重复调用的 parse() 函数，其余解析逻辑保持原样，
  * 由 App\Services\ShortVideoService 调用。
  */
+
 namespace App\Support\ShortVideo\Upstream\Xiaohongshu;
 
 /**
-*@Author: JH-Ahua
-*@CreateTime: 2026/5/9 10:24
-*@email: admin@bugpk.com
-*@blog: www.jiuhunwl.cn
-*@Api: api.bugpk.com
-*@tip: 整合图文、视频、实况解析
-*/
-
+ *@Author: JH-Ahua
+ *
+ *@CreateTime: 2026/5/9 10:24
+ *
+ *@email: admin@bugpk.com
+ *
+ *@blog: www.jiuhunwl.cn
+ *
+ *@Api: api.bugpk.com
+ *
+ *@tip: 整合图文、视频、实况解析
+ */
 class XiaohongshuParser
 {
     private $headers;
+
     private $cookie;
+
     private $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 Edg/122.0.0.0';
 
     public function __construct()
     {
         $this->headers = [
-            'User-Agent: ' . $this->userAgent,
+            'User-Agent: '.$this->userAgent,
             'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6',
         ];
@@ -41,7 +48,7 @@ class XiaohongshuParser
         return json_encode([
             'code' => $code,
             'msg' => $msg,
-            'data' => $data
+            'data' => $data,
         ], 480); // 保持原有的json选项 (JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_NUMERIC_CHECK)
     }
 
@@ -85,6 +92,7 @@ class XiaohongshuParser
         if ($error) {
             return false;
         }
+
         return $response;
     }
 
@@ -98,8 +106,8 @@ class XiaohongshuParser
         stream_context_set_default([
             'http' => [
                 'method' => 'GET',
-                'header' => "User-Agent: " . $this->userAgent
-            ]
+                'header' => 'User-Agent: '.$this->userAgent,
+            ],
         ]);
 
         // 抑制错误输出，防止域名无法解析时报错
@@ -115,9 +123,11 @@ class XiaohongshuParser
                         return $loc;
                     }
                 }
+
                 // 如果没找到特征链接，返回第一个
                 return $location[0];
             }
+
             return $location;
         }
 
@@ -156,6 +166,7 @@ class XiaohongshuParser
                 return $matches[1];
             }
         }
+
         return null;
     }
 
@@ -182,22 +193,22 @@ class XiaohongshuParser
             $id = $this->extractId($url);
         }
 
-        if (!$id) {
+        if (! $id) {
             // 尝试从 query 参数中再次查找 (某些情况下 URL 结构可能不同)
             // 比如 ?business_id=xxx
-            return $this->output(400, '链接格式错误，无法提取ID。处理后的链接: ' . $url);
+            return $this->output(400, '链接格式错误，无法提取ID。处理后的链接: '.$url);
         }
 
         // 第一次请求，尝试获取页面内容或token
         $response = $this->request($url);
-        if (!$response) {
+        if (! $response) {
             return $this->output(500, '请求失败');
         }
 
         // 尝试直接匹配JSON
         $data = $this->extractJson($response, $id);
         // 如果 data 为空，尝试使用备用 UA 重试
-        if (!$data) {
+        if (! $data) {
             $backupUserAgent = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 EdgA/143.0.0.0';
 
             // 备份原有 headers
@@ -208,14 +219,14 @@ class XiaohongshuParser
             $uaReplaced = false;
             foreach ($originalHeaders as $header) {
                 if (stripos($header, 'User-Agent:') === 0) {
-                    $newHeaders[] = 'User-Agent: ' . $backupUserAgent;
+                    $newHeaders[] = 'User-Agent: '.$backupUserAgent;
                     $uaReplaced = true;
                 } else {
                     $newHeaders[] = $header;
                 }
             }
-            if (!$uaReplaced) {
-                $newHeaders[] = 'User-Agent: ' . $backupUserAgent;
+            if (! $uaReplaced) {
+                $newHeaders[] = 'User-Agent: '.$backupUserAgent;
             }
 
             $this->headers = $newHeaders;
@@ -229,7 +240,7 @@ class XiaohongshuParser
             $this->headers = $originalHeaders;
         }
         // 如果直接匹配失败，尝试xhslive.php中的高级策略（获取token后请求API）
-        if (!$data) {
+        if (! $data) {
             $token = '';
             if (preg_match('/token=(.*?)&/', $response, $matches)) {
                 $token = $matches[1];
@@ -262,19 +273,22 @@ class XiaohongshuParser
             $jsonStr = $matches[1];
             $jsonStr = str_replace('undefined', 'null', $jsonStr);
             $json = json_decode($jsonStr, true);
-            if (!$json) return null;
+            if (! $json) {
+                return null;
+            }
             // 尝试获取笔记详情
             // 路径1: note -> noteDetailMap -> id -> note
             $note = $json['note']['noteDetailMap'][$id]['note'] ?? null;
 
             // 路径2: noteData -> data -> noteData
-            if (!$note) {
+            if (! $note) {
                 $note = $json['noteData']['data']['noteData'] ?? null;
             }
             if ($note) {
                 return $this->formatNoteData($note);
             }
         }
+
         return null;
     }
 
@@ -288,7 +302,7 @@ class XiaohongshuParser
         }
 
         // 处理多个URL粘在一起的情况（用 "3http" 分隔）
-        if (preg_match('/3http/', $url) && !preg_match('/^http/', $url)) {
+        if (preg_match('/3http/', $url) && ! preg_match('/^http/', $url)) {
             $urls = preg_split('/(?=3http)/', $url);
             $processed = [];
             foreach ($urls as $u) {
@@ -297,33 +311,34 @@ class XiaohongshuParser
                 }
                 $processed[] = $this->processImageUrl($u);
             }
+
             return implode('', $processed);
         }
 
         // 1. 优先处理 /oss-sg/notes_pre_post/ 或 /oss-sg/spectrum/ 等带oss-sg路径的结构
         if (preg_match('/\/oss-sg\/([a-zA-Z0-9_]+)\/([a-zA-Z0-9]+)!/', $url, $matches)) {
             $dir = $matches[1];
-            if (!preg_match('/^[a-f0-9]{32}$/', $dir) && !is_numeric($dir)) {
-                return 'https://sns-img-hw.xhscdn.com/oss-sg/' . $dir . '/' . $matches[2] . '?imageView2/2/w/0/format/jpg';
+            if (! preg_match('/^[a-f0-9]{32}$/', $dir) && ! is_numeric($dir)) {
+                return 'https://sns-img-hw.xhscdn.com/oss-sg/'.$dir.'/'.$matches[2].'?imageView2/2/w/0/format/jpg';
             }
         }
 
         // 2. 处理 notes_pre_post 和 spectrum 等通用匹配
         if (preg_match('/\/([a-zA-Z0-9_]+)\/([a-zA-Z0-9]+)!/', $url, $matches)) {
             $dir = $matches[1];
-            if (!preg_match('/^[a-f0-9]{32}$/', $dir) && !is_numeric($dir)) {
-                return 'https://sns-img-hw.xhscdn.com/' . $dir . '/' . $matches[2] . '?imageView2/2/w/0/format/jpg';
+            if (! preg_match('/^[a-f0-9]{32}$/', $dir) && ! is_numeric($dir)) {
+                return 'https://sns-img-hw.xhscdn.com/'.$dir.'/'.$matches[2].'?imageView2/2/w/0/format/jpg';
             }
         }
 
         // 针对不带 ! 的短链接 (如 http://sns-img-bd.xhscdn.com/notes_pre_post/xxx)
         if (preg_match('/(notes_pre_post|spectrum|notes_uhdr)\/([a-zA-Z0-9]+)/', $url, $matches)) {
-            return 'https://sns-img-hw.xhscdn.com/' . $matches[1] . '/' . $matches[2] . '?imageView2/2/w/0/format/jpg';
+            return 'https://sns-img-hw.xhscdn.com/'.$matches[1].'/'.$matches[2].'?imageView2/2/w/0/format/jpg';
         }
 
         // 3. 处理其他带 ! 的图片链接 (如实况图)
         if (preg_match('/\/([a-zA-Z0-9]+)!/', $url, $matches)) {
-            return 'https://ci.xiaohongshu.com/' . $matches[1] . '?imageView2/2/w/0/format/jpg';
+            return 'https://ci.xiaohongshu.com/'.$matches[1].'?imageView2/2/w/0/format/jpg';
         }
 
         return $url;
@@ -344,26 +359,26 @@ class XiaohongshuParser
         $coverUrl = '';
 
         // 对于视频类型，优先从 imageList 获取（视频的封面在 imageList 中）
-        if (!empty($note['imageList'])) {
+        if (! empty($note['imageList'])) {
             $firstImage = $note['imageList'][0];
             // 优先使用 urlPre 或 urlDefault（视频类型 url 字段通常为空）
             $coverUrl = $firstImage['urlPre'] ?? ($firstImage['urlDefault'] ?? ($firstImage['url'] ?? ''));
         }
 
         // 如果仍未获取到，尝试从 video.image.thumbnailFileid 获取
-        if (empty($coverUrl) && $type == 'video' && !empty($note['video']['image']['thumbnailFileid'])) {
+        if (empty($coverUrl) && $type == 'video' && ! empty($note['video']['image']['thumbnailFileid'])) {
             $thumbnailFileid = $note['video']['image']['thumbnailFileid'];
-            $coverUrl = 'https://sns-img-hw.xhscdn.com/' . $thumbnailFileid;
+            $coverUrl = 'https://sns-img-hw.xhscdn.com/'.$thumbnailFileid;
         }
 
         // 如果仍未获取到，尝试从 cover 字段获取
-        if (empty($coverUrl) && !empty($note['cover']['url'])) {
+        if (empty($coverUrl) && ! empty($note['cover']['url'])) {
             $coverUrl = $note['cover']['url'];
         }
 
         // 如果有 cover.fileId，手动拼接
-        if (empty($coverUrl) && !empty($note['cover']['fileId'])) {
-            $coverUrl = 'https://sns-img-hw.xhscdn.com/' . $note['cover']['fileId'] . '?imageView2/2/w/0/format/jpg';
+        if (empty($coverUrl) && ! empty($note['cover']['fileId'])) {
+            $coverUrl = 'https://sns-img-hw.xhscdn.com/'.$note['cover']['fileId'].'?imageView2/2/w/0/format/jpg';
         }
 
         $result = [
@@ -378,7 +393,7 @@ class XiaohongshuParser
             'cover' => $this->processImageUrl($coverUrl),
             'url' => null,
             'images' => [],
-            'live_photo' => [] // 实况图
+            'live_photo' => [], // 实况图
         ];
 
         // 处理视频
@@ -406,20 +421,25 @@ class XiaohongshuParser
             }
 
             // 如果有可用流，按画质排序
-            if (!empty($streams)) {
+            if (! empty($streams)) {
                 // 按平均码率降序排序，但优先保留 h265
-                usort($streams, function($a, $b) {
+                usort($streams, function ($a, $b) {
                     // 1. 优先 h265
                     $codecA = $a['_codec'] ?? '';
                     $codecB = $b['_codec'] ?? '';
                     if ($codecA !== $codecB) {
-                        if ($codecA === 'h265') return -1;
-                        if ($codecB === 'h265') return 1;
+                        if ($codecA === 'h265') {
+                            return -1;
+                        }
+                        if ($codecB === 'h265') {
+                            return 1;
+                        }
                     }
 
                     // 2. 其次按码率
                     $bitrateA = $a['avgBitrate'] ?? ($a['videoBitrate'] ?? 0);
                     $bitrateB = $b['avgBitrate'] ?? ($b['videoBitrate'] ?? 0);
+
                     return $bitrateB - $bitrateA;
                 });
 
@@ -433,8 +453,8 @@ class XiaohongshuParser
             }
 
             // 兜底逻辑：如果上面的流都没获取到
-            if (!$videoUrl && isset($note['video']['consumer']['originVideoKey'])) {
-                $videoUrl = 'http://sns-video-bd.xhscdn.com/' . $note['video']['consumer']['originVideoKey'];
+            if (! $videoUrl && isset($note['video']['consumer']['originVideoKey'])) {
+                $videoUrl = 'http://sns-video-bd.xhscdn.com/'.$note['video']['consumer']['originVideoKey'];
             }
 
             $result['url'] = $videoUrl;
@@ -442,14 +462,14 @@ class XiaohongshuParser
         }
 
         // 处理图片和实况
-        if (!empty($note['imageList'])) {
+        if (! empty($note['imageList'])) {
             foreach ($note['imageList'] as $img) {
                 $imageUrl = null;
-                if (!empty($img['url'])) {
+                if (! empty($img['url'])) {
                     $imageUrl = $img['url'];
-                } elseif (!empty($img['urlDefault'])) {
+                } elseif (! empty($img['urlDefault'])) {
                     $imageUrl = $img['urlDefault'];
-                } elseif (!empty($img['urlPre'])) {
+                } elseif (! empty($img['urlPre'])) {
                     $imageUrl = $img['urlPre'];
                 }
 
@@ -461,22 +481,22 @@ class XiaohongshuParser
                 // 实况图通常在 imageList 的 item 中有 stream 字段 (h264等)
                 // 或者有 livePhoto: true 标志
                 $liveVideoUrl = null;
-                if (!empty($img['stream']['h264'][0]['masterUrl'])) {
+                if (! empty($img['stream']['h264'][0]['masterUrl'])) {
                     $liveVideoUrl = $img['stream']['h264'][0]['masterUrl'];
-                } elseif (!empty($img['stream']['h265'][0]['masterUrl'])) {
+                } elseif (! empty($img['stream']['h265'][0]['masterUrl'])) {
                     $liveVideoUrl = $img['stream']['h265'][0]['masterUrl'];
                 }
 
                 if ($liveVideoUrl) {
                     $result['live_photo'][] = [
                         'image' => $this->processImageUrl($imageUrl ?? ''),
-                        'video' => $liveVideoUrl
+                        'video' => $liveVideoUrl,
                     ];
                 }
             }
 
             // 如果提取到了实况视频，修正类型为实况
-            if (!empty($result['live_photo'])) {
+            if (! empty($result['live_photo'])) {
                 $result['type'] = 'live';
             }
         }

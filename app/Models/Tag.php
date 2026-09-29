@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Overtrue\Pinyin\Pinyin;
 
@@ -102,7 +103,7 @@ class Tag extends Model
     /**
      * 前台标签云：仅保留有已发布文章的标签，按文章数排序。
      *
-     * @return \Illuminate\Support\Collection<int, Tag>
+     * @return Collection<int, Tag>
      */
     public static function cloud(int $limit = 20)
     {
@@ -118,7 +119,7 @@ class Tag extends Model
     /**
      * 前台资源筛选用的标签：仅保留有已发布资源的标签，按资源数排序。
      *
-     * @return \Illuminate\Support\Collection<int, Tag>
+     * @return Collection<int, Tag>
      */
     public static function resourceCloud()
     {
@@ -133,7 +134,7 @@ class Tag extends Model
     /**
      * 前台收藏夹筛选用的标签：仅保留有已发布收藏的标签，按收藏数排序。
      *
-     * @return \Illuminate\Support\Collection<int, Tag>
+     * @return Collection<int, Tag>
      */
     public static function bookmarkCloud()
     {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ToolRecord;
 use App\Services\PdfToolService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -236,7 +237,7 @@ class PdfController extends Controller
     }
 
     /**
-     * @return array<int, \Illuminate\Http\UploadedFile>
+     * @return array<int, UploadedFile>
      */
     protected function files(Request $request, string $key): array
     {

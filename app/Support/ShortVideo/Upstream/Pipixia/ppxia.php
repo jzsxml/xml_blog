@@ -7,16 +7,22 @@
  * 脚本式文件把顶层主体包装为可重复调用的 parse() 函数，其余解析逻辑保持原样，
  * 由 App\Services\ShortVideoService 调用。
  */
+
 namespace App\Support\ShortVideo\Upstream\Pipixia;
 
 use Exception;
 
 /**
  * @Author: JH-Ahua
+ *
  * @CreateTime: 2026/2/23 下午11:21
+ *
  * @email: admin@bugpk.com
+ *
  * @blog: www.jiuhunwl.cn
+ *
  * @Api: api.bugpk.com
+ *
  * @tip: 皮皮虾去水印解析
  */
 // 设置响应头为 JSON 格式
@@ -28,7 +34,7 @@ const CURL_TIMEOUT = 5000;
 // 初始化 CURL 选项
 function initCurlOptions($ch, $url, $header = null, $data = null)
 {
-    curl_setopt($ch, CURLOPT_URL, (string)$url);
+    curl_setopt($ch, CURLOPT_URL, (string) $url);
     curl_setopt($ch, CURLOPT_HEADER, false);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -65,6 +71,7 @@ function getRedirectUrl($url)
 
     $redirectUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
     curl_close($ch);
+
     return $redirectUrl;
 }
 
@@ -82,6 +89,7 @@ function curl($url, $header = null, $data = null)
     }
 
     curl_close($ch);
+
     return $result;
 }
 
@@ -91,7 +99,7 @@ function pipixia($url)
         $url = getRedirectUrl($url);
         $newurl = getRedirectUrl($url);
         preg_match('/item\/(.*)\?/', $url, $id);
-        if (!isset($id[1])) {
+        if (! isset($id[1])) {
             return ['code' => 404, 'msg' => '无法从 URL 中提取视频 ID'];
         }
 
@@ -113,7 +121,7 @@ function pipixia($url)
             if (isset($imageData['multi_image']) && is_array($imageData['multi_image'])) {
                 foreach ($imageData['multi_image'] as $item) {
                     // 3. 第二层防护：检查 url_list 是否存在、是数组且第一个元素存在
-                    if (isset($item['url_list']) && is_array($item['url_list']) && !empty($item['url_list'])) {
+                    if (isset($item['url_list']) && is_array($item['url_list']) && ! empty($item['url_list'])) {
                         // 4. 第三层防护：检查第一个元素是否有 url 字段
                         if (isset($item['url_list'][0]['url'])) {
                             $imgurl[] = $item['url_list'][0]['url'];
@@ -127,19 +135,20 @@ function pipixia($url)
                 'data' => [
                     'author' => $arr['data']['cell_comments'][1]['comment_info']['item']['author']['name'] ?? null,
                     'avatar' => $arr['data']['cell_comments'][1]['comment_info']['item']['author']['avatar']['download_list'][0]['url'] ?? null,
-//                    'title' => $arr['data']['cell_comments'][1]['comment_info']['text'] ?? null,
+                    //                    'title' => $arr['data']['cell_comments'][1]['comment_info']['text'] ?? null,
                     'title' => $arr['data']['cell_comments'][1]['comment_info']['item']['content'] ?? null,
                     'cover' => $arr['data']['cell_comments'][1]['comment_info']['item']['cover']['url_list'][0]['url'] ?? null,
                     'url' => $video_url,
                     'imgurl' => $imgurl,
-                ]
+                ],
             ];
+
             return $result;
         } else {
             return ['code' => 404, 'msg' => '解析失败，未找到所需数据'];
         }
     } catch (Exception $e) {
-        return ['code' => 404, 'msg' => '解析过程中出现错误: ' . $e->getMessage()];
+        return ['code' => 404, 'msg' => '解析过程中出现错误: '.$e->getMessage()];
     }
 }
 

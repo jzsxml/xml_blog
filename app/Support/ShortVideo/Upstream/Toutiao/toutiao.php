@@ -7,75 +7,81 @@
  * 脚本式文件把顶层主体包装为可重复调用的 parse() 函数，其余解析逻辑保持原样，
  * 由 App\Services\ShortVideoService 调用。
  */
+
 namespace App\Support\ShortVideo\Upstream\Toutiao;
 
 /**
  * @Author: JH-Ahua
+ *
  * @CreateTime: 2025/10/24 下午10:37
+ *
  * @email: admin@bugpk.com
+ *
  * @blog: www.jiuhunwl.cn
+ *
  * @Api: api.bugpk.com
+ *
  * @tip: 今日头条去水印解析
  */
 function toutiao($url)
 {
 
     // 构造请求数据
-    $header = array(
-        "User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36",
-        "Cookie: 自行更新");
+    $header = [
+        'User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36',
+        'Cookie: 自行更新'];
     // 尝试从 URL 中获取视频 ID
     $id = extractId($url);
     // 检查 ID 是否有效
     if (empty($id)) {
-        return array('code' => 400, 'msg' => '无法解析视频 ID');
+        return ['code' => 400, 'msg' => '无法解析视频 ID'];
     }
 
     // 发送请求获取视频信息
-    $response = curl('https://www.toutiao.com/video/' . $id, $header);
+    $response = curl('https://www.toutiao.com/video/'.$id, $header);
 
     $start_str = '<script id="RENDER_DATA" type="application/json">';
     $end_str = '</script>';
 
-// 查找起始位置
+    // 查找起始位置
     $pos_start = strpos($response, $start_str);
     if ($pos_start === false) {
         return ['code' => 404, 'msg' => '无法找到数据'];
     }
 
-// 获取起始位置之后的文本内容
+    // 获取起始位置之后的文本内容
     $json_str = substr($response, $pos_start + strlen($start_str));
-// 查找结束位置
+    // 查找结束位置
     $pos_end = strpos($json_str, $end_str);
     if ($pos_end === false) {
         // 如果没找到结束位置，返回错误响应
         return ['code' => 404, 'msg' => '无法正确提取JSON数据，未找到结束标签'];
     }
 
-// 截取中间的JSON字符串部分
+    // 截取中间的JSON字符串部分
     $json_str = substr($json_str, 0, $pos_end);
-// 对URL编码的内容进行解码（类似Python的requests.utils.unquote）
+    // 对URL编码的内容进行解码（类似Python的requests.utils.unquote）
     $json_str = urldecode($json_str);
 
-// 将JSON字符串解析为PHP数组或对象（根据实际JSON结构和后续使用需求）
+    // 将JSON字符串解析为PHP数组或对象（根据实际JSON结构和后续使用需求）
     $videoInfo = json_decode($json_str, true);
     if ($videoInfo === null && json_last_error() !== JSON_ERROR_NONE) {
         // 如果JSON解析失败，返回错误响应
-        return ['code' => 404, 'msg' => 'JSON解析失败：' . json_last_error_msg()];
+        return ['code' => 404, 'msg' => 'JSON解析失败：'.json_last_error_msg()];
     }
     $data = $videoInfo['data'];
     if (empty($data) && empty($data['itemId'])) {
-        $arr = array(
+        $arr = [
             'code' => 404,
             'msg' => '当前分享链接已失效！',
             'data' => [],
-        );
+        ];
     } else {
         // 构造返回数据
-        $arr = array(
+        $arr = [
             'code' => 200,
             'msg' => '解析成功',
-            'data' => array(
+            'data' => [
                 'itemId' => $data['itemId'],
                 'videoType' => $data['videoType'],
                 'author' => $data['initialVideo']['itemCell']['userInfo']['name'],
@@ -86,9 +92,10 @@ function toutiao($url)
                 'cover' => $data['initialVideo']['coverUrl'],
                 'url' => $data['initialVideo']['videoPlayInfo']['video_list'][2]['main_url'] ?? $data['initialVideo']['videoPlayInfo']['video_list'][1]['main_url'],
                 'music' => $data['initialVideo']['itemCell']['videoAbility']['music'],
-            )
-        );
+            ],
+        ];
     }
+
     return $arr;
 }
 
@@ -108,18 +115,18 @@ function extractId($url)
     }
 
     // 确保 $loc 是字符串
-    if (!is_string($loc)) {
+    if (! is_string($loc)) {
         $loc = strval($loc);
     }
 
     preg_match('/[0-9]+|(?<=video\/)[0-9]+/', $loc, $id);
-    return !empty($id) ? $id[0] : null;
-}
 
+    return ! empty($id) ? $id[0] : null;
+}
 
 function curl($url, $header = null, $data = null)
 {
-    $con = curl_init((string)$url);
+    $con = curl_init((string) $url);
     curl_setopt($con, CURLOPT_HEADER, false);
     curl_setopt($con, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($con, CURLOPT_RETURNTRANSFER, true);
@@ -139,12 +146,13 @@ function curl($url, $header = null, $data = null)
         $error = curl_error($con);
         curl_close($con);
         trigger_error("cURL error: $error", E_USER_WARNING);
+
         return false;
     }
     curl_close($con);
+
     return $result;
 }
-
 
 // 使用空合并运算符检查 url 参数
 /**

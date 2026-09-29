@@ -29,7 +29,7 @@ class TagController extends Controller
     public function create(): View
     {
         return view('admin.tags.form', [
-            'tag' => new Tag(),
+            'tag' => new Tag,
         ]);
     }
 

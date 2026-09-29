@@ -155,7 +155,7 @@ class CaptchaService
         $max = strlen($alphabet) - 1;
         $code = '';
 
-        for ($index = 0; $index < $length; ++$index) {
+        for ($index = 0; $index < $length; $index++) {
             $code .= $alphabet[random_int(0, $max)];
         }
 
@@ -192,7 +192,7 @@ class CaptchaService
         imagefill($canvas, 0, 0, imagecolorallocate($canvas, 248, 250, 252));
 
         // 背景干扰线
-        for ($index = 0; $index < 6; ++$index) {
+        for ($index = 0; $index < 6; $index++) {
             [$red, $green, $blue] = self::COLORS[array_rand(self::COLORS)];
             $color = imagecolorallocatealpha($canvas, $red, $green, $blue, random_int(70, 100));
 
@@ -228,7 +228,7 @@ class CaptchaService
         }
 
         // 噪点
-        for ($index = 0; $index < 140; ++$index) {
+        for ($index = 0; $index < 140; $index++) {
             [$red, $green, $blue] = self::COLORS[array_rand(self::COLORS)];
             $color = imagecolorallocatealpha($canvas, $red, $green, $blue, random_int(40, 90));
 

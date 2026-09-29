@@ -28,7 +28,7 @@ class CategoryController extends Controller
     public function create(): View
     {
         return view('admin.categories.form', [
-            'category' => new Category(),
+            'category' => new Category,
             'nodes' => Category::tree(),
         ]);
     }

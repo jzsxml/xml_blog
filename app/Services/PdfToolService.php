@@ -437,7 +437,7 @@ class PdfToolService
      */
     protected function pageCount(string $source): int
     {
-        $pdf = new Fpdi();
+        $pdf = new Fpdi;
 
         try {
             $total = (int) $pdf->setSourceFile($source);
@@ -484,8 +484,6 @@ class PdfToolService
 
     /**
      * 水印图片统一转成 PNG（TCPDF 对 WebP/BMP 支持有限），返回缓存路径。
-     *
-     * @param  mixed  $upload
      */
     protected function watermarkImagePath(mixed $upload): array
     {
@@ -1174,7 +1172,7 @@ class PdfToolService
             throw new RuntimeException('服务器未安装 zip 扩展，无法打包多个文件。');
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException('无法创建打包文件，请稍后重试。');

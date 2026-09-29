@@ -203,7 +203,7 @@ class ImageToolService
             return static::$binaries;
         }
 
-        $finder = new ExecutableFinder();
+        $finder = new ExecutableFinder;
         $found = [];
 
         foreach ((array) config('image_tools.binaries') as $binary) {
@@ -323,7 +323,7 @@ class ImageToolService
         [$horizontal, $vertical] = self::POSITIONS[(string) ($options['watermark_position'] ?? 'bottom-right')]
             ?? self::POSITIONS['bottom-right'];
 
-        $font = (new FontFactory())
+        $font = (new FontFactory)
             ->filename($fontPath)
             ->size($size)
             ->color($this->rgba($options['watermark_color'] ?? '#ffffff', (int) ($options['watermark_opacity'] ?? 70)))

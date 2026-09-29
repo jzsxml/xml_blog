@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Support\Video\Vp9Format;
 use App\Support\Video\X265Format;
 use FFMpeg\Coordinate\TimeCode;
+use FFMpeg\Filters\Video\VideoFilters;
 use FFMpeg\Format\Video\DefaultVideo;
 use FFMpeg\Format\Video\X264;
-use FFMpeg\Filters\Video\VideoFilters;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -1053,7 +1053,7 @@ class VideoToolService
             throw new RuntimeException('服务器未安装 zip 扩展，无法打包多张截图。');
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException('无法创建打包文件，请稍后重试。');

@@ -371,7 +371,7 @@ class ShortVideoService
             $raw = $this->withoutWarnings(function () use ($class, $cookie, $timeout, $url): mixed {
                 $parser = str_contains($class, 'Kuaishou')
                     ? new $class($cookie, self::USER_AGENT, $timeout * 1000)
-                    : new $class();
+                    : new $class;
 
                 if (method_exists($parser, 'setCookie')) {
                     $parser->setCookie($cookie);

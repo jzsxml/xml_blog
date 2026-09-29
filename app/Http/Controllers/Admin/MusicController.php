@@ -56,7 +56,7 @@ class MusicController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        return $this->save($request, new MusicTrack());
+        return $this->save($request, new MusicTrack);
     }
 
     public function edit(MusicTrack $music): View

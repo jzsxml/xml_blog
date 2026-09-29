@@ -1,5 +1,19 @@
 <?php
 
+use App\Services\Hot\Sources\BaiduHotSource;
+use App\Services\Hot\Sources\BilibiliHotSource;
+use App\Services\Hot\Sources\DouyinHotSource;
+use App\Services\Hot\Sources\HuxiuHotSource;
+use App\Services\Hot\Sources\IfengNewsHotSource;
+use App\Services\Hot\Sources\JuejinHotSource;
+use App\Services\Hot\Sources\KuaishouHotSource;
+use App\Services\Hot\Sources\NeteaseNewsHotSource;
+use App\Services\Hot\Sources\SinaNewsHotSource;
+use App\Services\Hot\Sources\SspaiHotSource;
+use App\Services\Hot\Sources\TencentNewsHotSource;
+use App\Services\Hot\Sources\WeiboHotSource;
+use App\Services\Hot\Sources\ZhihuHotSource;
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -12,21 +26,21 @@ return [
     */
 
     'drivers' => [
-        'baidu' => App\Services\Hot\Sources\BaiduHotSource::class,
-        'douyin' => App\Services\Hot\Sources\DouyinHotSource::class,
-        'weibo' => App\Services\Hot\Sources\WeiboHotSource::class,
-        'bilibili' => App\Services\Hot\Sources\BilibiliHotSource::class,
-        'zhihu' => App\Services\Hot\Sources\ZhihuHotSource::class,
-        'kuaishou' => App\Services\Hot\Sources\KuaishouHotSource::class,
-        'sspai' => App\Services\Hot\Sources\SspaiHotSource::class,
-        'huxiu' => App\Services\Hot\Sources\HuxiuHotSource::class,
-        'juejin' => App\Services\Hot\Sources\JuejinHotSource::class,
+        'baidu' => BaiduHotSource::class,
+        'douyin' => DouyinHotSource::class,
+        'weibo' => WeiboHotSource::class,
+        'bilibili' => BilibiliHotSource::class,
+        'zhihu' => ZhihuHotSource::class,
+        'kuaishou' => KuaishouHotSource::class,
+        'sspai' => SspaiHotSource::class,
+        'huxiu' => HuxiuHotSource::class,
+        'juejin' => JuejinHotSource::class,
 
         // 新闻类门户热榜
-        'tencent' => App\Services\Hot\Sources\TencentNewsHotSource::class,
-        'netease' => App\Services\Hot\Sources\NeteaseNewsHotSource::class,
-        'sina' => App\Services\Hot\Sources\SinaNewsHotSource::class,
-        'ifeng' => App\Services\Hot\Sources\IfengNewsHotSource::class,
+        'tencent' => TencentNewsHotSource::class,
+        'netease' => NeteaseNewsHotSource::class,
+        'sina' => SinaNewsHotSource::class,
+        'ifeng' => IfengNewsHotSource::class,
     ],
 
     /*

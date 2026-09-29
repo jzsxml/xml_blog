@@ -20,8 +20,7 @@ class VideoParseGuard
 {
     public function __construct(
         private readonly CaptchaService $captcha,
-    ) {
-    }
+    ) {}
 
     /**
      * 请求前置检查：消耗冷却 / 每分钟 / 每日请求配额。

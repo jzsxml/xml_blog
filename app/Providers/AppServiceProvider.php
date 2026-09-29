@@ -7,8 +7,8 @@ use App\Models\MusicTrack;
 use App\Models\Page;
 use App\Services\SiteSettings;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider

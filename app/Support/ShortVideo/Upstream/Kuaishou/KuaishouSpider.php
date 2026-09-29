@@ -7,20 +7,28 @@
  * 脚本式文件把顶层主体包装为可重复调用的 parse() 函数，其余解析逻辑保持原样，
  * 由 App\Services\ShortVideoService 调用。
  */
+
 namespace App\Support\ShortVideo\Upstream\Kuaishou;
 
 /**
  * @Author: JH-Ahua
+ *
  * @CreateTime: 2026/1/24 下午9:28
+ *
  * @email: admin@bugpk.com
+ *
  * @blog: www.jiuhunwl.cn
+ *
  * @Api: api.bugpk.com
+ *
  * @tip: 快手链接解析核心类
  */
 class KuaishouSpider
 {
     private $cookie;
+
     private $userAgent;
+
     private $timeout;
 
     public function __construct($cookie, $userAgent, $timeout = 5000)
@@ -65,7 +73,7 @@ class KuaishouSpider
     private function extractFromInitState(string $pageContent): ?array
     {
         $pattern = '/window\.INIT_STATE\s*=\s*(.*?)\<\/script>/s';
-        if (!preg_match($pattern, $pageContent, $matches)) {
+        if (! preg_match($pattern, $pageContent, $matches)) {
             return null;
         }
 
@@ -77,15 +85,15 @@ class KuaishouSpider
             $cleanedJsonString = stripslashes($jsonString);
             $cleanedJsonString = str_replace([
                 '"{"err_msg":"launchApplication:fail"}"',
-                '"{"err_msg":"system:access_denied"}"'
+                '"{"err_msg":"system:access_denied"}"',
             ], [
                 '"err_msg","launchApplication:fail"',
-                '"err_msg","system:access_denied"'
+                '"err_msg","system:access_denied"',
             ], $cleanedJsonString);
 
             $data = json_decode($cleanedJsonString, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
-                return ['code' => 500, 'msg' => 'JSON解析错误: ' . json_last_error_msg()];
+                return ['code' => 500, 'msg' => 'JSON解析错误: '.json_last_error_msg()];
             }
         }
         // 过滤有效数据
@@ -99,18 +107,18 @@ class KuaishouSpider
         // 提取公共音乐信息
         $musicInfo = [];
         $musicSource = $photo['music'] ?? ($photo['soundTrack'] ?? []);
-        if (!empty($musicSource)) {
+        if (! empty($musicSource)) {
             $musicInfo = [
                 'name' => $musicSource['name'] ?? '',
                 'artist' => $musicSource['artist'] ?? '',
                 'cover' => $musicSource['imageUrls'][0]['url'] ?? ($musicSource['avatarUrls'][0]['url'] ?? ''),
-                'url' => $musicSource['audioUrls'][0]['url'] ?? ''
+                'url' => $musicSource['audioUrls'][0]['url'] ?? '',
             ];
         }
 
         // 1. 尝试提取图片 (图集)
         $imageList = $photo['ext_params']['atlas']['list'] ?? [];
-        if (!empty($imageList)) {
+        if (! empty($imageList)) {
             return [
                 'code' => 200,
                 'msg' => 'success',
@@ -122,12 +130,12 @@ class KuaishouSpider
                     'count' => count($imageList),
                     'like' => $photo['likeCount'] ?? 0,
                     'time' => $photo['timestamp'] ?? 0,
-                    'music' => 'http://txmov2.a.kwimgs.com' . ($photo['ext_params']['atlas']['music'] ?? ''),
+                    'music' => 'http://txmov2.a.kwimgs.com'.($photo['ext_params']['atlas']['music'] ?? ''),
                     'images' => array_map(function ($path) {
-                        return 'http://tx2.a.yximgs.com/' . $path;
+                        return 'http://tx2.a.yximgs.com/'.$path;
                     }, $imageList),
-                    'api' => 1
-                ]
+                    'api' => 1,
+                ],
             ];
         }
 
@@ -135,11 +143,11 @@ class KuaishouSpider
         if ((isset($photo['photoType']) && $photo['photoType'] === 'SINGLE_PICTURE') || (isset($photo['singlePicture']) && $photo['singlePicture'] === true)) {
             $coverUrls = $photo['coverUrls'] ?? [];
             $imageUrl = '';
-            if (!empty($coverUrls)) {
+            if (! empty($coverUrls)) {
                 $imageUrl = $coverUrls[0]['url'];
             }
 
-            if (!empty($imageUrl)) {
+            if (! empty($imageUrl)) {
                 return [
                     'code' => 200,
                     'msg' => '解析成功',
@@ -153,8 +161,8 @@ class KuaishouSpider
                         'cover' => $imageUrl,
                         'url' => $imageUrl,
                         'images' => [$imageUrl],
-                        'music' => $musicInfo
-                    ]
+                        'music' => $musicInfo,
+                    ],
                 ];
             }
         }
@@ -166,7 +174,7 @@ class KuaishouSpider
                 $videoUrl = $photo['manifest']['adaptationSet'][0]['representation'][0]['url'];
             }
 
-            if (!empty($videoUrl)) {
+            if (! empty($videoUrl)) {
                 return [
                     'code' => 200,
                     'msg' => '解析成功',
@@ -179,8 +187,8 @@ class KuaishouSpider
                         'title' => $photo['caption'] ?? '',
                         'cover' => $photo['coverUrls'][0]['url'] ?? '',
                         'url' => $videoUrl,
-                        'music' => $musicInfo
-                    ]
+                        'music' => $musicInfo,
+                    ],
                 ];
             }
         }
@@ -194,7 +202,7 @@ class KuaishouSpider
     private function extractFromApolloState(string $pageContent, string $contentId, string $contentType): ?array
     {
         $pattern = '/window\.__APOLLO_STATE__\s*=\s*(.*?)\<\/script>/s';
-        if (!preg_match($pattern, $pageContent, $matches)) {
+        if (! preg_match($pattern, $pageContent, $matches)) {
             return null;
         }
 
@@ -254,7 +262,7 @@ class KuaishouSpider
                 'cover' => $videoData['coverUrl'] ?? '',
                 'url' => $videoUrl,
                 // APOLLO STATE 下其他字段可能需要进一步抓包确认，暂时保持基础信息
-            ]
+            ],
         ];
     }
 
@@ -266,6 +274,7 @@ class KuaishouSpider
                 $filtered[$key] = $value;
             }
         }
+
         return $filtered;
     }
 
@@ -280,7 +289,7 @@ class KuaishouSpider
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
             CURLOPT_USERAGENT => $this->userAgent,
-            CURLOPT_TIMEOUT => $this->timeout
+            CURLOPT_TIMEOUT => $this->timeout,
         ]);
         curl_exec($ch);
         $finalUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
@@ -288,6 +297,7 @@ class KuaishouSpider
             $finalUrl = null;
         }
         curl_close($ch);
+
         return $finalUrl;
     }
 
@@ -307,7 +317,7 @@ class KuaishouSpider
             'sec-ch-ua: "Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"',
             'sec-ch-ua-mobile: ?0',
             'sec-ch-ua-platform: "Windows"',
-            'Cookie: ' . $this->cookie
+            'Cookie: '.$this->cookie,
         ];
 
         $ch = curl_init($url);
@@ -319,10 +329,11 @@ class KuaishouSpider
             CURLOPT_AUTOREFERER => true,
             CURLOPT_TIMEOUT => $this->timeout,
             CURLOPT_USERAGENT => $this->userAgent,
-            CURLOPT_HTTPHEADER => $headers
+            CURLOPT_HTTPHEADER => $headers,
         ]);
         $response = curl_exec($ch);
         curl_close($ch);
+
         return $response;
     }
 
@@ -331,13 +342,14 @@ class KuaishouSpider
         $patterns = [
             'short-video' => '/short-video\/([^?]+)/',
             'long-video' => '/long-video\/([^?]+)/',
-            'photo' => '/photo\/([^?]+)/'
+            'photo' => '/photo\/([^?]+)/',
         ];
         foreach ($patterns as $type => $pattern) {
             if (preg_match($pattern, $url, $matches)) {
                 return [$type, $matches[1]];
             }
         }
+
         return ['', ''];
     }
 }

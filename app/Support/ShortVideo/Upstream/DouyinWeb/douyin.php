@@ -7,42 +7,48 @@
  * 脚本式文件把顶层主体包装为可重复调用的 parse() 函数，其余解析逻辑保持原样，
  * 由 App\Services\ShortVideoService 调用。
  */
+
 namespace App\Support\ShortVideo\Upstream\DouyinWeb;
 
 /**
  * @Author: JH-Ahua
+ *
  * @CreateTime: 2025/6/17 下午5:00
+ *
  * @email: admin@bugpk.com
+ *
  * @blog: www.jiuhunwl.cn
+ *
  * @Api: api.bugpk.com
+ *
  * @tip: 抖音视频图集去水印解析
  */
 function douyin($url)
 {
 
     // 构造请求数据
-    $header = array('User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1 Edg/122.0.0.0');
+    $header = ['User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1 Edg/122.0.0.0'];
     // 尝试从 URL 中获取视频 ID
     $id = extractId($url);
     // 检查 ID 是否有效
     if (empty($id)) {
-        return array('code' => 400, 'msg' => '无法解析视频 ID');
+        return ['code' => 400, 'msg' => '无法解析视频 ID'];
     }
 
     // 发送请求获取视频信息
-    $response = curl('https://www.iesdouyin.com/share/video/' . $id, $header);
+    $response = curl('https://www.iesdouyin.com/share/video/'.$id, $header);
     $pattern = '/window\._ROUTER_DATA\s*=\s*(.*?)\<\/script>/s';
     preg_match($pattern, $response, $matches);
 
     if (empty($matches[1])) {
-        return array('code' => 201, 'msg' => '解析数据失败' . $response);
+        return ['code' => 201, 'msg' => '解析数据失败'.$response];
     }
 
     $videoInfo = json_decode(trim($matches[1]), true);
-    if (!isset($videoInfo['loaderData'])) {
-        return array('code' => 201, 'msg' => '数据查找失败' . $response);
+    if (! isset($videoInfo['loaderData'])) {
+        return ['code' => 201, 'msg' => '数据查找失败'.$response];
     }
-    //替换 "playwm" 为 "play"
+    // 替换 "playwm" 为 "play"
     $videoResUrl = str_replace('playwm', 'play', $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['video']['play_addr']['url_list'][0]);
 
     $imgurljson = $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['images'];
@@ -57,33 +63,33 @@ function douyin($url)
             }
         }
     }
-    if (!empty($videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['music'])) {
-        $music = array(
+    if (! empty($videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['music'])) {
+        $music = [
             'title' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['music']['title'],
             'author' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['music']['author'],
             'avatar' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['music']['cover_large']['url_list'][0],
             'url' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['video']['play_addr']['uri'],
-        );
+        ];
     }
     // 构造返回数据
-    $arr = array(
+    $arr = [
         'code' => 200,
         'msg' => '解析成功',
-        'data' => array(
+        'data' => [
             'author' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['author']['nickname'],
             'uid' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['author']['unique_id'],
             'avatar' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['author']['avatar_medium']['url_list'][0],
             'like' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['statistics']['digg_count'],
-            'time' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]["create_time"],
+            'time' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['create_time'],
             'title' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['desc'],
             'cover' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['video']['cover']['url_list'][0],
-            'images' => !empty($imgurl) ? $imgurl : [],
+            'images' => ! empty($imgurl) ? $imgurl : [],
             // 图文作品没有视频直链，不能把说明文字当成地址返回给调用方
             'url' => count($imgurl) > 0 ? '' : $videoResUrl,
             'duration' => $videoInfo['loaderData']['video_(id)/page']['videoInfoRes']['item_list'][0]['video']['duration'] ?? null,
             'music' => $music ?? '音乐为视频原声',
-        )
-    );
+        ],
+    ];
 
     return $arr;
 }
@@ -104,7 +110,7 @@ function extractId($url)
     }
 
     // 确保 $loc 是字符串
-    if (!is_string($loc)) {
+    if (! is_string($loc)) {
         $loc = strval($loc);
     }
 
@@ -122,10 +128,9 @@ function extractId($url)
     return null;
 }
 
-
 function curl($url, $header = null, $data = null)
 {
-    $con = curl_init((string)$url);
+    $con = curl_init((string) $url);
     // 内置适配：分享页在有 Cookie 时才会稳定返回 SSR 数据，这里补上 .env 中的抖音 Cookie
     $cookie = (string) config('short_video.cookies.douyin');
     if ($cookie !== '') {
@@ -150,9 +155,11 @@ function curl($url, $header = null, $data = null)
         $error = curl_error($con);
         curl_close($con);
         trigger_error("cURL error: $error", E_USER_WARNING);
+
         return false;
     }
     curl_close($con);
+
     return $result;
 }
 

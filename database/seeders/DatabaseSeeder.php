@@ -13,10 +13,10 @@ use App\Models\Resource;
 use App\Models\Tag;
 use App\Models\User;
 use App\Models\Visit;
-use ZipArchive;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use ZipArchive;
 
 class DatabaseSeeder extends Seeder
 {

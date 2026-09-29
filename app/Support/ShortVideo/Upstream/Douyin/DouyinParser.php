@@ -7,17 +7,22 @@
  * 脚本式文件把顶层主体包装为可重复调用的 parse() 函数，其余解析逻辑保持原样，
  * 由 App\Services\ShortVideoService 调用。
  */
+
 namespace App\Support\ShortVideo\Upstream\Douyin;
 
 /**
  * @Author: JH-Ahua
+ *
  * @CreateTime: 2026/2/12 下午9:47
+ *
  * @email: admin@bugpk.com
+ *
  * @blog: www.jiuhunwl.cn
+ *
  * @Api: api.bugpk.com
+ *
  * @tip: 整合视频、图文、图集、实况解析
  */
-
 class DouyinParser
 {
     /**
@@ -27,18 +32,20 @@ class DouyinParser
     private const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1 Edg/122.0.0.0';
 
     private $headers;
+
     private $cookie;
+
     private $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
     public function __construct()
     {
         $this->headers = [
-            'User-Agent: ' . $this->userAgent,
+            'User-Agent: '.$this->userAgent,
             'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6',
         ];
         // 默认 Cookie，可通过 setCookie 方法覆盖
-        $this->cookie = "";
+        $this->cookie = '';
     }
 
     /**
@@ -57,7 +64,7 @@ class DouyinParser
         return json_encode([
             'code' => $code,
             'msg' => $msg,
-            'data' => $data
+            'data' => $data,
         ], 480);
     }
 
@@ -109,6 +116,7 @@ class DouyinParser
         if ($error) {
             return false;
         }
+
         return $response;
     }
 
@@ -121,8 +129,8 @@ class DouyinParser
         stream_context_set_default([
             'http' => [
                 'method' => 'GET',
-                'header' => "User-Agent: " . $this->userAgent
-            ]
+                'header' => 'User-Agent: '.$this->userAgent,
+            ],
         ]);
 
         $headers = @get_headers($url, 1);
@@ -136,8 +144,10 @@ class DouyinParser
                         return $loc;
                     }
                 }
+
                 return $location[0];
             }
+
             return $location;
         }
 
@@ -190,6 +200,7 @@ class DouyinParser
         if (preg_match('/\/share\/video\/(\d+)/', $url, $matches)) {
             return $matches[1];
         }
+
         // 尝试匹配纯数字 (防止某些短链解开后直接是ID)
         return null;
     }
@@ -206,13 +217,13 @@ class DouyinParser
         // 预处理域名
         $domain = parse_url($url, PHP_URL_HOST);
         // 如果是短链接域名或不包含 video/modal_id 等特征，尝试获取重定向链接
-        if ($domain == 'v.douyin.com' || strpos($url, 'douyin.com') === false || !$this->extractId($url)) {
+        if ($domain == 'v.douyin.com' || strpos($url, 'douyin.com') === false || ! $this->extractId($url)) {
             $url = $this->getRealUrl($url);
         }
 
         $id = $this->extractId($url);
-        if (!$id) {
-            return $this->output(400, '链接格式错误，无法提取ID。处理后的链接: ' . $url);
+        if (! $id) {
+            return $this->output(400, '链接格式错误，无法提取ID。处理后的链接: '.$url);
         }
 
         // 依次尝试多个接口，返回第一个真正有素材的结果：
@@ -220,25 +231,25 @@ class DouyinParser
         // 2. 分享页（SSR），免登录可用，但必须使用移动端 UA，否则会返回 JS 风控页。
         $endpoints = [
             [
-                'url' => 'https://www.douyin.com/user/self?modal_id=' . $id . '&showTab=like',
+                'url' => 'https://www.douyin.com/user/self?modal_id='.$id.'&showTab=like',
                 'headers' => [],
             ],
             [
-                'url' => 'https://www.iesdouyin.com/share/video/' . $id . '/',
-                'headers' => ['User-Agent: ' . self::MOBILE_UA, 'Referer: https://www.douyin.com/'],
+                'url' => 'https://www.iesdouyin.com/share/video/'.$id.'/',
+                'headers' => ['User-Agent: '.self::MOBILE_UA, 'Referer: https://www.douyin.com/'],
             ],
         ];
 
         foreach ($endpoints as $endpoint) {
             $response = $this->request($endpoint['url'], $endpoint['headers']);
 
-            if (!$response) {
+            if (! $response) {
                 continue;
             }
 
             $data = $this->extractJson($response);
 
-            if (!$data) {
+            if (! $data) {
                 continue;
             }
 
@@ -258,9 +269,9 @@ class DouyinParser
      */
     private function hasContent(array $result)
     {
-        return !empty($result['url'])
-            || !empty($result['images'])
-            || !empty($result['live_photo'])
+        return ! empty($result['url'])
+            || ! empty($result['images'])
+            || ! empty($result['live_photo'])
             || trim((string) ($result['title'] ?? '')) !== '';
     }
 
@@ -282,7 +293,7 @@ class DouyinParser
                     // 需要根据 loaderData 结构提取 videoDetail
                     // 这里的 key 可能是动态的，如 video_(id)/page、note_(id)/page
                     foreach ($json['loaderData'] as $key => $value) {
-                        if (!is_array($value) || !isset($value['videoInfoRes']['item_list'][0])) {
+                        if (! is_array($value) || ! isset($value['videoInfoRes']['item_list'][0])) {
                             continue;
                         }
 
@@ -292,6 +303,7 @@ class DouyinParser
                     }
                 }
             }
+
             return null;
         }
 
@@ -336,8 +348,8 @@ class DouyinParser
                 'title' => $detail['music']['musicName'] ?? ($detail['music']['title'] ?? ''),
                 'author' => $detail['music']['ownerNickname'] ?? ($detail['music']['author'] ?? ''),
                 'url' => $detail['music']['playUrl']['uri'] ?? ($detail['music']['play_url']['uri'] ?? ''),
-                'cover' => $detail['music']['coverThumb']['urlList'][0] ?? ($detail['music']['cover_thumb']['url_list'][0] ?? '')
-            ]
+                'cover' => $detail['music']['coverThumb']['urlList'][0] ?? ($detail['music']['cover_thumb']['url_list'][0] ?? ''),
+            ],
         ];
 
         // 提取封面 (尝试多种字段)
@@ -354,28 +366,28 @@ class DouyinParser
         }
 
         // 2. 尝试 cover (普通封面)
-        if (!$cover) {
+        if (! $cover) {
             // 某些情况下结构可能是 cover.url_list，也可能是 cover.urlList
             $cover = $detail['video']['cover']['urlList'][0] ?? ($detail['video']['cover']['url_list'][0] ?? '');
 
             // 如果 cover 是字符串 (直接是 URL)
-            if (!$cover && isset($detail['video']['cover']) && is_string($detail['video']['cover'])) {
+            if (! $cover && isset($detail['video']['cover']) && is_string($detail['video']['cover'])) {
                 $cover = $detail['video']['cover'];
             }
         }
 
         // 补充：检查是否直接在 detail.cover 字段 (某些图文类型)
-        if (!$cover && isset($detail['cover']['url_list'][0])) {
+        if (! $cover && isset($detail['cover']['url_list'][0])) {
             $cover = $detail['cover']['url_list'][0];
         }
 
         // 3. 尝试 dynamicCover (动态封面)
-        if (!$cover) {
+        if (! $cover) {
             $cover = $detail['video']['dynamicCover']['urlList'][0] ?? ($detail['video']['dynamic_cover']['url_list'][0] ?? '');
         }
 
         // 4. 尝试 douyin.php 中的路径逻辑 (针对 loaderData/videoInfoRes 结构)
-        if (!$cover && isset($detail['videoInfoRes']['item_list'][0]['video']['cover']['url_list'][0])) {
+        if (! $cover && isset($detail['videoInfoRes']['item_list'][0]['video']['cover']['url_list'][0])) {
             $cover = $detail['videoInfoRes']['item_list'][0]['video']['cover']['url_list'][0];
         }
 
@@ -383,7 +395,7 @@ class DouyinParser
 
         // 判断类型和提取资源
         $images = $detail['images'] ?? [];
-        if (!empty($images)) {
+        if (! empty($images)) {
             // 图文/图集/实况
             $result['type'] = 'image';
 
@@ -416,18 +428,18 @@ class DouyinParser
                         }
                     }
 
-                    if (!$liveVideoUrl && $v26Candidate) {
+                    if (! $liveVideoUrl && $v26Candidate) {
                         $liveVideoUrl = preg_replace('/:\/\/([^\/]+)/', '://v26-luna.douyinvod.com', $v26Candidate);
                     }
 
                     // 没找到 v3-web，则回退到备用逻辑 (优先取第二个，没有则第一个)
-                    if (!$liveVideoUrl) {
+                    if (! $liveVideoUrl) {
                         $liveVideoUrl = $videoInfo['playAddr'][1]['src'] ?? ($videoInfo['playAddr'][0]['src'] ?? null);
                     }
                 }
 
                 // 2. 尝试 play_addr.url_list (字符串数组结构)
-                if (!$liveVideoUrl && isset($videoInfo['play_addr']['url_list'])) {
+                if (! $liveVideoUrl && isset($videoInfo['play_addr']['url_list'])) {
                     $urlList = $videoInfo['play_addr']['url_list'];
                     $v26Candidate = null;
                     // 优先匹配包含 v3-web 的链接
@@ -441,18 +453,18 @@ class DouyinParser
                         }
                     }
 
-                    if (!$liveVideoUrl && $v26Candidate) {
+                    if (! $liveVideoUrl && $v26Candidate) {
                         $liveVideoUrl = preg_replace('/:\/\/([^\/]+)/', '://v26-luna.douyinvod.com', $v26Candidate);
                     }
 
                     // 没找到 v3-web，则回退到备用逻辑
-                    if (!$liveVideoUrl) {
+                    if (! $liveVideoUrl) {
                         $liveVideoUrl = $urlList[1] ?? ($urlList[0] ?? null);
                     }
                 }
 
                 // 3. 尝试 playApi
-                if (!$liveVideoUrl) {
+                if (! $liveVideoUrl) {
                     $liveVideoUrl = $videoInfo['playApi'] ?? null;
                 }
 
@@ -460,13 +472,13 @@ class DouyinParser
                     $liveVideoUrl = str_replace('playwm', 'play', $liveVideoUrl);
                     $result['live_photo'][] = [
                         'image' => $imgUrl,
-                        'video' => $liveVideoUrl
+                        'video' => $liveVideoUrl,
                     ];
                 }
             }
 
             // 如果提取到了实况视频，修正类型为实况
-            if (!empty($result['live_photo'])) {
+            if (! empty($result['live_photo'])) {
                 $result['type'] = 'live';
             }
         } else {
@@ -509,13 +521,17 @@ class DouyinParser
                     $candidates = [];
                     if (isset($rateItem['playAddr']) && is_array($rateItem['playAddr'])) {
                         foreach ($rateItem['playAddr'] as $pa) {
-                            if (isset($pa['src'])) $candidates[] = $pa['src'];
+                            if (isset($pa['src'])) {
+                                $candidates[] = $pa['src'];
+                            }
                         }
                     } elseif (isset($rateItem['play_addr']['url_list'])) {
                         $candidates = $rateItem['play_addr']['url_list'];
                     }
 
-                    if (empty($candidates)) continue;
+                    if (empty($candidates)) {
+                        continue;
+                    }
 
                     // 1. 在当前画质中选择最佳 URL
                     $currentBestUrl = null;
@@ -541,7 +557,7 @@ class DouyinParser
                     }
 
                     // 2. 如果全局 URL 尚未设置，使用当前最佳
-                    if (!$url) {
+                    if (! $url) {
                         $url = $currentBestUrl;
                     }
 
@@ -553,32 +569,36 @@ class DouyinParser
                         }
 
                         // 排除已选用的主 URL
-                        if ($candidate !== $url && !in_array($candidate, $backup)) {
+                        if ($candidate !== $url && ! in_array($candidate, $backup)) {
                             $backup[] = $candidate;
                         }
                     }
                 }
 
-                if ($url && !empty($backup)) break; // 找到主备链接后停止
+                if ($url && ! empty($backup)) {
+                    break;
+                } // 找到主备链接后停止
             }
         }
 
         // 如果 bitRateList 没找到，尝试旧逻辑
-        if (!$url) {
+        if (! $url) {
             $uri = $detail['video']['uri'] ?? '';
             $playApi = $detail['video']['playApi'] ?? ($detail['video']['play_addr']['url_list'][0] ?? '');
 
             if ($playApi) {
                 $url = str_replace('playwm', 'play', $playApi);
             } elseif ($uri) {
-                $url = 'https://aweme.snssdk.com/aweme/v1/play/?video_id=' . $uri . '&ratio=720p&line=0';
+                $url = 'https://aweme.snssdk.com/aweme/v1/play/?video_id='.$uri.'&ratio=720p&line=0';
             }
 
             // 备用
             $urlList = $detail['video']['play_addr']['url_list'] ?? [];
             if (count($urlList) > 1) {
                 foreach ($urlList as $index => $link) {
-                    if ($index === 0) continue;
+                    if ($index === 0) {
+                        continue;
+                    }
                     $backup[] = str_replace('playwm', 'play', $link);
                 }
             }

@@ -242,7 +242,7 @@ class IpLookupService
 
         return [
             'prefix' => $prefix,
-            'mask' => $prefix === 0 ? '0.0.0.0' : long2ip((~0 << $hostBits) & 0xffffffff),
+            'mask' => $prefix === 0 ? '0.0.0.0' : long2ip((~0 << $hostBits) & 0xFFFFFFFF),
             'network' => inet_ntop($network),
             'broadcast' => inet_ntop($broadcast),
             'hosts' => number_format($hosts, 0, '.', ''),
@@ -265,7 +265,7 @@ class IpLookupService
             $value = ord($bytes[$index]);
 
             if ($networkBits === 0) {
-                $result .= chr($broadcast ? 0xff : 0x00);
+                $result .= chr($broadcast ? 0xFF : 0x00);
 
                 continue;
             }
@@ -277,8 +277,8 @@ class IpLookupService
             }
 
             // 高 networkBits 位保留，低 hostBits 位按需置 0 / 置 1
-            $networkMask = (0xff << $hostBits) & 0xff;
-            $hostMask = 0xff >> $networkBits;
+            $networkMask = (0xFF << $hostBits) & 0xFF;
+            $hostMask = 0xFF >> $networkBits;
 
             $result .= chr($broadcast
                 ? (($value & $networkMask) | $hostMask)
@@ -318,14 +318,14 @@ class IpLookupService
             return true;
         }
 
-        $mask = (0xff << (8 - $remaining)) & 0xff;
+        $mask = (0xFF << (8 - $remaining)) & 0xFF;
 
         return (ord($ipBytes[$fullBytes]) & $mask) === (ord($netBytes[$fullBytes]) & $mask);
     }
 
     protected function searcher(): Ip2Region
     {
-        return $this->searcher ??= new Ip2Region();
+        return $this->searcher ??= new Ip2Region;
     }
 
     /**

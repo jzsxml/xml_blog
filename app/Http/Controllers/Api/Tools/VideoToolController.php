@@ -7,6 +7,7 @@ use App\Models\ToolRecord;
 use App\Services\VideoToolService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -234,7 +235,7 @@ class VideoToolController extends Controller
     }
 
     /**
-     * @return array<int, \Illuminate\Http\UploadedFile>
+     * @return array<int, UploadedFile>
      */
     protected function files(Request $request): array
     {
@@ -251,7 +252,7 @@ class VideoToolController extends Controller
         $files = $action === 'merge' ? $this->files($request) : array_filter([$request->file('file')]);
 
         foreach ($files as $file) {
-            if ($file instanceof \Illuminate\Http\UploadedFile) {
+            if ($file instanceof UploadedFile) {
                 $this->guardExtension($file->getClientOriginalExtension());
             }
         }
@@ -259,7 +260,7 @@ class VideoToolController extends Controller
         // 水印图片是图片而不是音视频，单独校验
         $image = $request->file('image');
 
-        if ($image instanceof \Illuminate\Http\UploadedFile) {
+        if ($image instanceof UploadedFile) {
             $extension = strtolower((string) $image->getClientOriginalExtension());
 
             if ($extension !== '' && ! in_array($extension, ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'], true)) {
