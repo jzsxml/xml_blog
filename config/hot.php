@@ -5,12 +5,14 @@ use App\Services\Hot\Sources\BilibiliHotSource;
 use App\Services\Hot\Sources\DouyinHotSource;
 use App\Services\Hot\Sources\HuxiuHotSource;
 use App\Services\Hot\Sources\IfengNewsHotSource;
+use App\Services\Hot\Sources\InfoQHotSource;
 use App\Services\Hot\Sources\JuejinHotSource;
 use App\Services\Hot\Sources\KuaishouHotSource;
 use App\Services\Hot\Sources\NeteaseNewsHotSource;
 use App\Services\Hot\Sources\SinaNewsHotSource;
 use App\Services\Hot\Sources\SspaiHotSource;
 use App\Services\Hot\Sources\TencentNewsHotSource;
+use App\Services\Hot\Sources\ThePaperHotSource;
 use App\Services\Hot\Sources\WeiboHotSource;
 use App\Services\Hot\Sources\ZhihuHotSource;
 
@@ -41,6 +43,10 @@ return [
         'netease' => NeteaseNewsHotSource::class,
         'sina' => SinaNewsHotSource::class,
         'ifeng' => IfengNewsHotSource::class,
+
+        // 技术 / 时政类
+        'infoq' => InfoQHotSource::class,
+        'thepaper' => ThePaperHotSource::class,
     ],
 
     /*
