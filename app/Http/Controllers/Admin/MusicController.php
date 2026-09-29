@@ -84,6 +84,64 @@ class MusicController extends Controller
     }
 
     /**
+     * 批量删除曲目：本地音频与封面文件一并清理。
+     */
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+        $tracks = MusicTrack::query()->whereIn('id', $ids)->get();
+
+        foreach ($tracks as $track) {
+            $track->deleteFiles();
+            $track->delete();
+        }
+
+        return back()->with('success', '已删除 '.$tracks->count().' 首曲目，音频文件已同步清理。');
+    }
+
+    /**
+     * 批量发布 / 取消发布。
+     */
+    public function updateStatus(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+
+        $published = (bool) $request->validate([
+            'published' => ['required', 'boolean'],
+        ], [
+            'published.required' => '请选择要切换成的状态。',
+        ])['published'];
+
+        $updated = MusicTrack::query()->whereIn('id', $ids)->update(['is_published' => $published]);
+
+        return back()->with('success', '已'.($published ? '发布' : '取消发布')." {$updated} 首曲目。");
+    }
+
+    /**
+     * 取出勾选的曲目 ID：至少勾一条，并只保留真实存在的记录。
+     *
+     * @return list<int>
+     */
+    protected function selectedIds(Request $request): array
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => '请先勾选要操作的曲目。',
+            'ids.min' => '请先勾选要操作的曲目。',
+        ], [
+            'ids' => '曲目',
+        ])['ids'];
+
+        return MusicTrack::query()
+            ->whereIn('id', $ids)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
      * 保存曲目：上传文件 / 外链 / 保持不变。
      */
     protected function save(Request $request, MusicTrack $track): RedirectResponse

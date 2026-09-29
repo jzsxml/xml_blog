@@ -110,6 +110,76 @@ class PostController extends Controller
     }
 
     /**
+     * 批量删除文章：封面图文件一并清理。
+     */
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+        $posts = Post::query()->whereIn('id', $ids)->get();
+
+        foreach ($posts as $post) {
+            $this->deleteCoverFile($post->cover_image);
+            $post->tags()->detach();
+            $post->delete();
+        }
+
+        return back()->with('success', '已删除 '.$posts->count().' 篇文章。');
+    }
+
+    /**
+     * 批量发布 / 转为草稿。
+     */
+    public function updateStatus(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+
+        $status = (string) $request->validate([
+            'status' => ['required', 'in:draft,published'],
+        ], [], ['status' => '状态'])['status'];
+
+        $posts = Post::query()->whereIn('id', $ids)->get();
+
+        foreach ($posts as $post) {
+            $attributes = ['status' => $status];
+
+            // 首次发布时补上发布时间，与单条编辑的行为保持一致
+            if ($status === 'published' && $post->published_at === null) {
+                $attributes['published_at'] = now();
+            }
+
+            $post->update($attributes);
+        }
+
+        $action = $status === 'published' ? '发布' : '转为草稿';
+
+        return back()->with('success', '已把 '.$posts->count().' 篇文章'.$action.'。');
+    }
+
+    /**
+     * 取出勾选的文章 ID：至少勾一条，并只保留真实存在的记录。
+     *
+     * @return list<int>
+     */
+    protected function selectedIds(Request $request): array
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => '请先勾选要操作的文章。',
+            'ids.min' => '请先勾选要操作的文章。',
+        ], [
+            'ids' => '文章',
+        ])['ids'];
+
+        return Post::query()
+            ->whereIn('id', $ids)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
      * 处理封面图上传：上传新图会替换旧图，勾选移除则清空。
      */
     protected function resolveCover(Request $request, ?Post $post = null): ?string

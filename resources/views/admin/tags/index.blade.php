@@ -20,11 +20,23 @@
         </a>
     </div>
 
+    @include('admin.partials.bulk-toolbar', [
+        'bulkFormId' => 'tags-bulk',
+        'bulkDeleteUrl' => route('admin.tags.bulk-destroy'),
+        'bulkUnit' => '个',
+        'bulkItemName' => '标签',
+        'bulkConfirm' => '删除后不可恢复，相关文章、资源与收藏不会被删除，只会解除关联。',
+    ])
+
     <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[40rem] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
+                        <th class="w-10 px-5 py-3">
+                            <input type="checkbox" data-bulk-all aria-label="全选本页"
+                                   class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                        </th>
                         <th class="px-5 py-3 font-semibold">名称</th>
                         <th class="px-5 py-3 font-semibold">标识</th>
                         <th class="px-5 py-3 font-semibold">文章数</th>
@@ -35,6 +47,11 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($tags as $tag)
                         <tr class="transition hover:bg-slate-50/70">
+                            <td class="px-5 py-4">
+                                <input type="checkbox" form="tags-bulk" name="ids[]" value="{{ $tag->id }}"
+                                       data-bulk-item aria-label="选择「{{ $tag->name }}」"
+                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                            </td>
                             <td class="px-5 py-4">
                                 <a href="{{ route('admin.tags.edit', $tag) }}" class="font-medium text-slate-800 hover:text-indigo-600">
                                     {{ $tag->name }}
@@ -59,7 +76,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-16 text-center text-slate-400">
+                            <td colspan="6" class="px-5 py-16 text-center text-slate-400">
                                 还没有标签，可以在编辑文章时直接输入创建。
                             </td>
                         </tr>

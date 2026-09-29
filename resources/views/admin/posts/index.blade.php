@@ -32,11 +32,29 @@
         </a>
     </div>
 
+    @include('admin.partials.bulk-toolbar', [
+        'bulkFormId' => 'posts-bulk',
+        'bulkDeleteUrl' => route('admin.posts.bulk-destroy'),
+        'bulkStatusUrl' => route('admin.posts.bulk-status'),
+        'bulkStatusField' => 'status',
+        'bulkStatusButtons' => [
+            ['value' => 'published', 'label' => '批量发布'],
+            ['value' => 'draft', 'label' => '转为草稿'],
+        ],
+        'bulkUnit' => '篇',
+        'bulkItemName' => '文章',
+        'bulkConfirm' => '删除后不可恢复，封面图文件会一并清理。',
+    ])
+
     <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[52rem] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
+                        <th class="w-10 px-5 py-3">
+                            <input type="checkbox" data-bulk-all aria-label="全选本页"
+                                   class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                        </th>
                         <th class="px-5 py-3 font-semibold">标题</th>
                         <th class="px-5 py-3 font-semibold">分类</th>
                         <th class="px-5 py-3 font-semibold">状态</th>
@@ -48,6 +66,11 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($posts as $post)
                         <tr class="transition hover:bg-slate-50/70">
+                            <td class="px-5 py-4">
+                                <input type="checkbox" form="posts-bulk" name="ids[]" value="{{ $post->id }}"
+                                       data-bulk-item aria-label="选择《{{ $post->title }}》"
+                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                            </td>
                             <td class="px-5 py-4">
                                 <a href="{{ route('admin.posts.edit', $post) }}" class="font-medium text-slate-800 hover:text-indigo-600">
                                     {{ $post->title }}
@@ -86,7 +109,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-16 text-center text-slate-400">
+                            <td colspan="7" class="px-5 py-16 text-center text-slate-400">
                                 没有符合条件的文章。
                                 <a href="{{ route('admin.posts.create') }}" class="ml-1 font-medium text-indigo-600 hover:underline">立即创建</a>
                             </td>

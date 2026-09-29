@@ -129,14 +129,29 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
+        // 文章批量管理：必须声明在 resource 之前，否则 DELETE posts/{post} 会先把 posts/bulk 匹配掉
+        Route::delete('posts/bulk', [AdminPostController::class, 'destroyMany'])->name('posts.bulk-destroy');
+        Route::patch('posts/bulk/status', [AdminPostController::class, 'updateStatus'])->name('posts.bulk-status');
+
         Route::resource('posts', AdminPostController::class)->except('show');
         Route::resource('categories', AdminCategoryController::class)->except('show');
         Route::resource('pages', AdminPageController::class)->except('show');
         Route::resource('blocks', AdminBlockController::class)->except('show');
+        // 标签批量管理：必须声明在 resource 之前，否则 DELETE tags/{tag} 会先把 tags/bulk 匹配掉
+        Route::delete('tags/bulk', [AdminTagController::class, 'destroyMany'])->name('tags.bulk-destroy');
+
         Route::resource('tags', AdminTagController::class)->except('show');
 
         Route::get('resources/{resource}/download', [AdminResourceController::class, 'download'])->name('resources.download');
+        // 资源批量管理：必须声明在 resource 之前，否则 DELETE resources/{resource} 会先把 resources/bulk 匹配掉
+        Route::delete('resources/bulk', [AdminResourceController::class, 'destroyMany'])->name('resources.bulk-destroy');
+        Route::patch('resources/bulk/status', [AdminResourceController::class, 'updateStatus'])->name('resources.bulk-status');
+
         Route::resource('resources', AdminResourceController::class)->except('show');
+
+        // 收藏夹批量管理：必须声明在 resource 之前，否则 DELETE bookmarks/{bookmark} 会先把 bookmarks/bulk 匹配掉
+        Route::delete('bookmarks/bulk', [AdminBookmarkController::class, 'destroyMany'])->name('bookmarks.bulk-destroy');
+        Route::patch('bookmarks/bulk/status', [AdminBookmarkController::class, 'updateStatus'])->name('bookmarks.bulk-status');
 
         Route::resource('bookmarks', AdminBookmarkController::class)->except('show');
 
@@ -152,6 +167,10 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         // 热榜：平台与条目手动维护（采集功能后续接入）
         Route::resource('hot-platforms', AdminHotPlatformController::class)->except('show');
         Route::resource('hot-items', AdminHotItemController::class)->except('show');
+
+        // 音乐盒批量管理：必须声明在 resource 之前，否则 DELETE music/{music} 会先把 music/bulk 匹配掉
+        Route::delete('music/bulk', [AdminMusicController::class, 'destroyMany'])->name('music.bulk-destroy');
+        Route::patch('music/bulk/status', [AdminMusicController::class, 'updateStatus'])->name('music.bulk-status');
 
         // 音乐盒：上传音频与封面，维护前台播放列表
         Route::resource('music', AdminMusicController::class)->except('show');

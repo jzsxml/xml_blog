@@ -8,6 +8,7 @@ use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class BookmarkController extends Controller
@@ -93,6 +94,62 @@ class BookmarkController extends Controller
         return redirect()
             ->route('admin.bookmarks.index')
             ->with('success', "收藏《{$title}》已删除。");
+    }
+
+    /**
+     * 批量删除收藏。
+     */
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+
+        // 显式清理标签关联，不依赖各数据库对级联删除的支持差异
+        DB::table('bookmark_tag')->whereIn('bookmark_id', $ids)->delete();
+
+        $deleted = Bookmark::query()->whereIn('id', $ids)->delete();
+
+        return back()->with('success', "已删除 {$deleted} 条收藏。");
+    }
+
+    /**
+     * 批量修改发布状态（发布 / 隐藏）。
+     */
+    public function updateStatus(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+
+        $status = (string) $request->validate([
+            'status' => ['required', Rule::in(array_keys(Bookmark::STATUSES))],
+        ], [], ['status' => '状态'])['status'];
+
+        $updated = Bookmark::query()->whereIn('id', $ids)->update(['status' => $status]);
+        $label = Bookmark::STATUSES[$status];
+
+        return back()->with('success', "已把 {$updated} 条收藏设为「{$label}」。");
+    }
+
+    /**
+     * 取出勾选的收藏 ID：至少勾一条，并只保留真实存在的记录。
+     *
+     * @return list<int>
+     */
+    protected function selectedIds(Request $request): array
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => '请先勾选要操作的收藏。',
+            'ids.min' => '请先勾选要操作的收藏。',
+        ], [
+            'ids' => '收藏',
+        ])['ids'];
+
+        return Bookmark::query()
+            ->whereIn('id', $ids)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 
     /**

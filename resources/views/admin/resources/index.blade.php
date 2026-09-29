@@ -33,11 +33,28 @@
         </a>
     </div>
 
+    @include('admin.partials.bulk-toolbar', [
+        'bulkFormId' => 'resources-bulk',
+        'bulkDeleteUrl' => route('admin.resources.bulk-destroy'),
+        'bulkStatusUrl' => route('admin.resources.bulk-status'),
+        'bulkStatusButtons' => [
+            ['value' => 'published', 'label' => '批量发布'],
+            ['value' => 'draft', 'label' => '批量隐藏'],
+        ],
+        'bulkUnit' => '个',
+        'bulkItemName' => '资源',
+        'bulkConfirm' => '删除后不可恢复，已上传的文件会一并清理。',
+    ])
+
     <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[56rem] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
+                        <th class="w-10 px-5 py-3">
+                            <input type="checkbox" data-bulk-all aria-label="全选本页"
+                                   class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                        </th>
                         <th class="px-5 py-3 font-semibold">资源</th>
                         <th class="px-5 py-3 font-semibold">类型</th>
                         <th class="px-5 py-3 font-semibold">大小</th>
@@ -51,6 +68,11 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($resources as $resource)
                         <tr class="transition hover:bg-slate-50/70">
+                            <td class="px-5 py-4">
+                                <input type="checkbox" form="resources-bulk" name="ids[]" value="{{ $resource->id }}"
+                                       data-bulk-item aria-label="选择《{{ $resource->title }}》"
+                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                            </td>
                             <td class="px-5 py-4">
                                 <a href="{{ route('admin.resources.edit', $resource) }}" class="font-medium text-slate-800 hover:text-indigo-600">
                                     {{ $resource->title }}
@@ -99,7 +121,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-5 py-16 text-center text-slate-400">
+                            <td colspan="9" class="px-5 py-16 text-center text-slate-400">
                                 还没有资源，
                                 <a href="{{ route('admin.resources.create') }}" class="font-medium text-indigo-600 hover:underline">立即上传</a>
                                 。

@@ -150,6 +150,64 @@ class ResourceController extends Controller
     }
 
     /**
+     * 批量删除资源：本地文件与标签关联一并清理。
+     */
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+        $resources = Resource::query()->whereIn('id', $ids)->get();
+
+        foreach ($resources as $resource) {
+            $this->deleteFile($resource->file_path);
+            $resource->tags()->detach();
+            $resource->delete();
+        }
+
+        return back()->with('success', '已删除 '.$resources->count().' 个资源，文件同时清理。');
+    }
+
+    /**
+     * 批量发布 / 隐藏。
+     */
+    public function updateStatus(Request $request): RedirectResponse
+    {
+        $ids = $this->selectedIds($request);
+
+        $status = (string) $request->validate([
+            'status' => ['required', 'in:published,draft'],
+        ], [], ['status' => '状态'])['status'];
+
+        $updated = Resource::query()->whereIn('id', $ids)->update(['status' => $status]);
+        $label = Resource::STATUSES[$status] ?? $status;
+
+        return back()->with('success', "已把 {$updated} 个资源设为「{$label}」。");
+    }
+
+    /**
+     * 取出勾选的资源 ID：至少勾一条，并只保留真实存在的记录。
+     *
+     * @return list<int>
+     */
+    protected function selectedIds(Request $request): array
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => '请先勾选要操作的资源。',
+            'ids.min' => '请先勾选要操作的资源。',
+        ], [
+            'ids' => '资源',
+        ])['ids'];
+
+        return Resource::query()
+            ->whereIn('id', $ids)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
      * 保存上传文件并整理文件属性。
      *
      * @return array<string, mixed>

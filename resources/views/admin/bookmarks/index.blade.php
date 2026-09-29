@@ -32,11 +32,28 @@
         </a>
     </div>
 
+    @include('admin.partials.bulk-toolbar', [
+        'bulkFormId' => 'bookmark-bulk',
+        'bulkDeleteUrl' => route('admin.bookmarks.bulk-destroy'),
+        'bulkStatusUrl' => route('admin.bookmarks.bulk-status'),
+        'bulkStatusButtons' => [
+            ['value' => 'published', 'label' => '批量发布'],
+            ['value' => 'draft', 'label' => '批量隐藏'],
+        ],
+        'bulkUnit' => '条',
+        'bulkItemName' => '收藏',
+        'bulkConfirm' => '删除后不可恢复。',
+    ])
+
     <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[52rem] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
+                        <th class="w-10 px-5 py-3">
+                            <input type="checkbox" data-bulk-all aria-label="全选本页"
+                                   class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                        </th>
                         <th class="px-5 py-3 font-semibold">收藏</th>
                         <th class="px-5 py-3 font-semibold">标签</th>
                         <th class="px-5 py-3 font-semibold">访问</th>
@@ -49,6 +66,11 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($bookmarks as $bookmark)
                         <tr class="transition hover:bg-slate-50/70">
+                            <td class="px-5 py-4">
+                                <input type="checkbox" form="bookmark-bulk" name="ids[]" value="{{ $bookmark->id }}"
+                                       data-bulk-item aria-label="选择《{{ $bookmark->title }}》"
+                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                            </td>
                             <td class="px-5 py-4">
                                 <div class="flex items-start gap-3">
                                     <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br {{ $bookmark->iconColor() }} text-xs font-bold text-white">
@@ -96,7 +118,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-16 text-center text-slate-400">
+                            <td colspan="8" class="px-5 py-16 text-center text-slate-400">
                                 还没有收藏，
                                 <a href="{{ route('admin.bookmarks.create') }}" class="font-medium text-indigo-600 hover:underline">立即添加</a>
                                 。
@@ -111,4 +133,5 @@
     <div class="mt-6">
         {{ $bookmarks->links() }}
     </div>
+
 @endsection

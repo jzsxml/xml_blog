@@ -40,11 +40,29 @@
         </div>
     </div>
 
+    @include('admin.partials.bulk-toolbar', [
+        'bulkFormId' => 'music-bulk',
+        'bulkDeleteUrl' => route('admin.music.bulk-destroy'),
+        'bulkStatusUrl' => route('admin.music.bulk-status'),
+        'bulkStatusField' => 'published',
+        'bulkStatusButtons' => [
+            ['value' => '1', 'label' => '批量发布'],
+            ['value' => '0', 'label' => '批量取消发布'],
+        ],
+        'bulkUnit' => '首',
+        'bulkItemName' => '曲目',
+        'bulkConfirm' => '删除后不可恢复，音频与封面文件会一并删除。',
+    ])
+
     <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[52rem] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
+                        <th class="w-10 px-5 py-3">
+                            <input type="checkbox" data-bulk-all aria-label="全选本页"
+                                   class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                        </th>
                         <th class="px-5 py-3 font-semibold">排序</th>
                         <th class="px-5 py-3 font-semibold">曲目</th>
                         <th class="px-5 py-3 font-semibold">时长</th>
@@ -58,6 +76,11 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($tracks as $track)
                         <tr class="transition hover:bg-slate-50/70">
+                            <td class="px-5 py-4">
+                                <input type="checkbox" form="music-bulk" name="ids[]" value="{{ $track->id }}"
+                                       data-bulk-item aria-label="选择《{{ $track->title }}》"
+                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                            </td>
                             <td class="px-5 py-4 text-slate-500">{{ $track->sort_order }}</td>
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
@@ -117,7 +140,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-5 py-16 text-center text-slate-400">
+                            <td colspan="9" class="px-5 py-16 text-center text-slate-400">
                                 还没有曲目，
                                 <a href="{{ route('admin.music.create') }}" class="font-medium text-indigo-600 hover:underline">立即添加</a>
                                 。
@@ -132,4 +155,5 @@
     <div class="mt-6">
         {{ $tracks->links() }}
     </div>
+
 @endsection
