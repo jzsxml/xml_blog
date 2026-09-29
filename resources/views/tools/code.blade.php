@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -21,8 +23,6 @@
             支持 JavaScript、CSS、HTML、JSON、SQL，压缩使用 Terser、csso 等成熟工具，处理全部在浏览器本地完成。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

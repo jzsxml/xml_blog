@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -21,8 +23,6 @@
             压缩优化、裁剪与水印可自由组合；处理结果只在服务器临时目录停留一次下载的时间，下载后立即删除。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

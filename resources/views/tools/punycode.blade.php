@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -22,8 +24,6 @@
             <span class="font-mono text-xs">xn--fiq228c.xn--fiqs8s</span>。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

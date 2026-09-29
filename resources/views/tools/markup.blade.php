@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -21,8 +23,6 @@
             把 HTML 转义成可以直接粘贴进 JS 的字符串，或把 JS 字符串、document.write、数组拼接还原为 HTML。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

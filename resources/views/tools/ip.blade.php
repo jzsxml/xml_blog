@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -21,8 +23,6 @@
             查询 IP 的国家、地区、城市与运营商，并给出地址类型、格式换算与网段信息，数据来自服务端离线库。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

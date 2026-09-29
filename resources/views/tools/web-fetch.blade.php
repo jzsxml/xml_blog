@@ -14,6 +14,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -28,8 +30,6 @@
             出于安全考虑，内网与保留地址不可访问，单次最多读取 {{ round(config('tool_fetch.max_bytes') / 1024) }} KB。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

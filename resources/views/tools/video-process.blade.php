@@ -14,6 +14,8 @@
         $maxDuration = (int) round(config('video_tools.max_duration') / 60);
     @endphp
 
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -27,8 +29,6 @@
             转码 / 截图 / 合并 / 水印 / 提取音频，由服务端 ffmpeg 完成；处理结果下载后立即从服务器删除。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

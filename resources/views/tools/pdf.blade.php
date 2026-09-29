@@ -13,6 +13,8 @@
         $postLimit = (string) ini_get('post_max_size');
     @endphp
 
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -26,8 +28,6 @@
             合并 / 拆分 / 水印 / 加密 / 转 PDF，全部在服务端完成；处理结果下载后立即从服务器删除。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

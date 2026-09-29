@@ -12,6 +12,8 @@
 @endphp
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -25,8 +27,6 @@
             粘贴 B 站视频地址，服务端调用 bilibili-parse 解析出真实播放地址，可直接预览、复制直链或下载。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

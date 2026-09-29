@@ -15,6 +15,8 @@
 @endphp
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -28,8 +30,6 @@
             粘贴需要解析的播放地址，选择接口后点击「解析视频」，即可在上方播放器中直接观看。
         </p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

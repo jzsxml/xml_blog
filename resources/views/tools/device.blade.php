@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -19,8 +21,6 @@
         <h1 class="mt-3 text-2xl font-bold text-slate-900">设备测试与生活计算</h1>
         <p class="mt-1.5 text-sm text-slate-500">检测键鼠、麦克风、摄像头与屏幕参数，或进行日常单位与生活指标计算。</p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

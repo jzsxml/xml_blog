@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -19,8 +21,6 @@
         <h1 class="mt-3 text-2xl font-bold text-slate-900">数字工具</h1>
         <p class="mt-1.5 text-sm text-slate-500">进制与位运算、浮点表示、权限与屏幕换算，全部在浏览器本地计算，不上传任何数据。</p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 

@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('tools.partials.nav')
+
     <header class="mb-6">
         <nav class="flex items-center gap-2 text-sm text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
@@ -19,8 +21,6 @@
         <h1 class="mt-3 text-2xl font-bold text-slate-900">文本处理工具</h1>
         <p class="mt-1.5 text-sm text-slate-500">批量转换与清理文本，输入后即时统计字数、行数与字节数。</p>
     </header>
-
-    @include('tools.partials.nav')
 
     <div class="space-y-5">
 
