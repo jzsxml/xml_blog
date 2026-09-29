@@ -65,10 +65,12 @@ Route::get('/music/{music}/audio', MusicAudioController::class)->name('music.aud
 Route::get('/music/{music}/cover', MusicCoverController::class)->name('music.cover');
 Route::get('/music/{music}/play', [MusicController::class, 'play'])->name('music.play');
 
-// 网站配置上传的图片（LOGO、标签图标、打赏二维码）：从私有磁盘按需输出
-Route::get('/site-media/{path}', SiteMediaController::class)
-    ->where('path', '.*')
-    ->name('site.media');
+// 网站配置上传的图片（LOGO、标签图标、打赏二维码）：从私有磁盘按需输出。
+// 文件路径放在 query 里而不是 URL 路径中：宝塔 / Nginx 站点默认带一条
+//   location ~ .*\.(gif|jpg|jpeg|png|bmp|swf)$ { expires 30d; }
+// 这类静态直出规则，URL 以图片扩展名结尾时会被它拦下，Nginx 直接去 public/ 下找文件，
+// 找不到就返回 404，请求根本进不到 PHP（本地 artisan serve 正常、线上不显示即此原因）。
+Route::get('/site-media', SiteMediaController::class)->name('site.media');
 
 /*
 |--------------------------------------------------------------------------

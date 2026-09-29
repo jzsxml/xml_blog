@@ -182,7 +182,8 @@ class SiteSettings
             return $value;
         }
 
-        return route('site.media', ['path' => ltrim($value, '/')]);
+        // 路径作为 query 参数，保证 URL 不以图片扩展名结尾，避免被 Nginx 静态规则拦截
+        return route('site.media').'?path='.str_replace('%2F', '/', rawurlencode(ltrim($value, '/')));
     }
 
     /**

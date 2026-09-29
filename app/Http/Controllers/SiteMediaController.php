@@ -20,9 +20,11 @@ class SiteMediaController extends Controller
      */
     protected const DIRECTORY = 'site/';
 
-    public function __invoke(Request $request, string $path): StreamedResponse
+    public function __invoke(Request $request): StreamedResponse
     {
-        $path = ltrim(str_replace('\\', '/', $path), '/');
+        // 路径走 query（?path=site/xxx.png）而不用路由参数：URL 不再以图片扩展名结尾，
+        // 避免被 Nginx 的静态文件 location 拦截（原因详见 routes/web.php 的注释）
+        $path = ltrim(str_replace('\\', '/', (string) $request->query('path', '')), '/');
 
         abort_if(
             ! str_starts_with($path, self::DIRECTORY) || str_contains($path, '..'),

@@ -136,6 +136,9 @@ $PHP_BIN artisan config:cache
 $PHP_BIN artisan route:cache
 $PHP_BIN artisan view:cache
 
+echo "==> 确保上传目录存在（后台上传的 LOGO / 收款码落在 storage/app/private/site）"
+mkdir -p storage/app/private/site
+
 echo "==> 修正目录权限"
 chown -R www:www storage bootstrap/cache database 2>/dev/null || true
 
