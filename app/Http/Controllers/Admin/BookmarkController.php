@@ -85,14 +85,17 @@ class BookmarkController extends Controller
 
     /**
      * 删除收藏。
+     *
+     * 列表页的搜索与翻页参数由删除表单原样带到这个请求上（见 bookmarks/index.blade.php），
+     * 这里再原样带回列表页，避免删完一条就被弹回第一页、丢掉搜索结果。
      */
-    public function destroy(Bookmark $bookmark): RedirectResponse
+    public function destroy(Request $request, Bookmark $bookmark): RedirectResponse
     {
         $title = $bookmark->title;
         $bookmark->delete();
 
         return redirect()
-            ->route('admin.bookmarks.index')
+            ->route('admin.bookmarks.index', $request->query())
             ->with('success', "收藏《{$title}》已删除。");
     }
 

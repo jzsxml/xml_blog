@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BSN0iXYM.css",
+    "file": "assets/app-CtnpWTH3.css",
     "name": "app",
     "names": [
       "app.css"
@@ -144,7 +144,7 @@
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-DZITasHO.js",
+    "file": "assets/admin-BmPb9LUm.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true

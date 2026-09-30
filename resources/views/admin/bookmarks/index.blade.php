@@ -107,7 +107,8 @@
                                     <a href="{{ $bookmark->url }}" target="_blank" rel="noopener nofollow"
                                        class="text-slate-400 transition hover:text-indigo-600">打开</a>
                                     <a href="{{ route('admin.bookmarks.edit', $bookmark) }}" class="text-indigo-600 hover:underline">编辑</a>
-                                    <form action="{{ route('admin.bookmarks.destroy', $bookmark) }}" method="POST"
+                                    {{-- 带上当前搜索 / 翻页参数，删除后能停在原来的位置 --}}
+                                    <form action="{{ route('admin.bookmarks.destroy', ['bookmark' => $bookmark] + request()->query()) }}" method="POST"
                                           onsubmit="return confirm('删除收藏《{{ $bookmark->title }}》？');">
                                         @csrf
                                         @method('DELETE')
