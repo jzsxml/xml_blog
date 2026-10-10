@@ -198,6 +198,14 @@ return [
             'icon' => '🎞',
             'color' => 'from-violet-500 to-purple-600',
         ],
+        'tools.ncm' => [
+            'name' => '网易云 NCM 转 MP3',
+            'nav' => 'NCM 转 MP3',
+            'desc' => '把网易云音乐的 NCM 加密缓存还原成 MP3 / FLAC，浏览器本地解密、音频不上传，支持批量转换并按「歌手 - 歌名」自动命名。',
+            'tags' => ['NCM / MP3', '本地解密', '批量'],
+            'icon' => '♫',
+            'color' => 'from-red-500 to-rose-500',
+        ],
         'tools.video' => [
             'name' => 'B 站视频解析',
             'nav' => 'B 站视频解析',
@@ -311,8 +319,9 @@ return [
             'tools.qrcode',
             'tools.pdf',
         ],
-        '视频工具' => [
+        '音视频工具' => [
             'tools.video-process',
+            'tools.ncm',
             'tools.video',
             'tools.short-video',
             'tools.vip-video',

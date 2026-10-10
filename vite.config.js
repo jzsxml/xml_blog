@@ -24,6 +24,7 @@ export default defineConfig({
                 'resources/js/tools/image.js',
                 'resources/js/tools/pdf.js',
                 'resources/js/tools/video-process.js',
+                'resources/js/tools/ncm.js',
                 'resources/js/tools/calendar.js',
                 'resources/js/tools/pinyin.js',
                 'resources/js/tools/chinese.js',

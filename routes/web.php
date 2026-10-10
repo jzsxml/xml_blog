@@ -99,6 +99,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('image', 'tools.image')->name('image');
     Route::view('pdf', 'tools.pdf')->name('pdf');
     Route::view('video-process', 'tools.video-process')->name('video-process');
+    Route::view('ncm', 'tools.ncm')->name('ncm');
     Route::view('calendar', 'tools.calendar')->name('calendar');
 
     // 扩展工具包（侧栏新增独立分组）
