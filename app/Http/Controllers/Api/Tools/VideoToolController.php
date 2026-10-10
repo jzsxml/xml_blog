@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Tools;
 use App\Http\Controllers\Controller;
 use App\Models\ToolRecord;
 use App\Services\VideoToolService;
+use App\Services\VideoUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -33,9 +34,17 @@ class VideoToolController extends Controller
     ];
 
     /**
-     * 允许上传的扩展名（真实校验交给 ffprobe，这里只为给出更友好的提示）。
+     * 本次请求用到的分片上传号：处理结束后连同任务目录一起删除。
+     *
+     * @var array<int, string>
      */
-    protected const EXTENSIONS = [
+    protected array $uploadTokens = [];
+
+    /**
+     * 允许上传的扩展名（真实校验交给 ffprobe，这里只为给出更友好的提示）。
+     * 公开给分片上传接口复用，避免上传通过、处理时才报错。
+     */
+    public const EXTENSIONS = [
         'mp4', 'mov', 'm4v', 'mkv', 'avi', 'webm', 'flv', 'wmv', '3gp', 'ts', 'mpg', 'mpeg', 'vob', 'rmvb',
         'mp3', 'wav', 'aac', 'm4a', 'flac', 'ogg', 'wma',
     ];
@@ -43,7 +52,7 @@ class VideoToolController extends Controller
     /**
      * POST /api/tools/video-process
      */
-    public function __invoke(Request $request, VideoToolService $videos): BinaryFileResponse|JsonResponse
+    public function __invoke(Request $request, VideoToolService $videos, VideoUploadService $uploads): BinaryFileResponse|JsonResponse
     {
         if ((int) $request->header('CONTENT_LENGTH') > 0 && $request->files->count() === 0 && $request->all() === []) {
             throw ValidationException::withMessages([
@@ -69,17 +78,20 @@ class VideoToolController extends Controller
         }
 
         try {
-            $this->guardExtensions($request, $action);
+            $source = $action === 'merge' ? null : $this->sourceFile($request, $uploads);
+            $sources = $action === 'merge' ? $this->files($request, $uploads) : [];
+
+            $this->guardExtensions($source, $sources, $request);
 
             if ($action === 'info') {
-                $result = $videos->info($request->file('file'));
+                $result = $videos->info($source);
             } else {
                 $result = match ($action) {
-                    'transcode' => $videos->transcode($request->file('file'), $request->all()),
-                    'screenshot' => $videos->screenshot($request->file('file'), $request->all()),
-                    'merge' => $videos->merge($this->files($request), $request->all()),
-                    'watermark' => $videos->watermark($request->file('file'), $this->watermarkOptions($request)),
-                    'audio' => $videos->audio($request->file('file'), $request->all()),
+                    'transcode' => $videos->transcode($source, $request->all()),
+                    'screenshot' => $videos->screenshot($source, $request->all()),
+                    'merge' => $videos->merge($sources, $request->all()),
+                    'watermark' => $videos->watermark($source, $this->watermarkOptions($request)),
+                    'audio' => $videos->audio($source, $request->all()),
                 };
             }
         } catch (ValidationException $exception) {
@@ -96,8 +108,14 @@ class VideoToolController extends Controller
             throw ValidationException::withMessages(['file' => $exception->getMessage()]);
         }
 
-        // 处理结果发送完毕后再清理任务目录（此时文件已经下载完）
-        app()->terminating(fn () => $videos->cleanupAll());
+        // 处理结果发送完毕后再清理：任务目录 + 分片上传留下的临时文件
+        app()->terminating(function () use ($videos, $uploads) {
+            $videos->cleanupAll();
+
+            foreach ($this->uploadTokens as $token) {
+                $uploads->forget($token);
+            }
+        });
 
         if ($action === 'info') {
             return response()->json([
@@ -124,8 +142,10 @@ class VideoToolController extends Controller
         $maxKb = max(1024, (int) config('video_tools.max_kb'));
         $maxFiles = max(2, (int) config('video_tools.max_files'));
 
+        // 文件有两种来源：直传（file）或先分片上传拿到 upload_token，二者取其一
         $single = [
-            'file' => ['required', 'file', 'max:'.$maxKb],
+            'file' => ['nullable', 'file', 'max:'.$maxKb],
+            'upload_token' => ['nullable', 'string', 'max:64'],
         ];
 
         $quality = ['nullable', Rule::in(array_keys(['high' => 1, 'medium' => 1, 'low' => 1]))];
@@ -149,8 +169,10 @@ class VideoToolController extends Controller
                 'filename' => ['nullable', 'string', 'max:80'],
             ],
             'merge' => [
-                'files' => ['required', 'array', 'min:2', 'max:'.$maxFiles],
+                'files' => ['nullable', 'array', 'min:2', 'max:'.$maxFiles],
                 'files.*' => ['required', 'file', 'max:'.$maxKb],
+                'upload_tokens' => ['nullable', 'array', 'min:2', 'max:'.$maxFiles],
+                'upload_tokens.*' => ['required', 'string', 'max:64'],
                 'mode' => ['nullable', Rule::in(['copy', 'unify'])],
                 'filename' => ['nullable', 'string', 'max:80'],
             ],
@@ -235,21 +257,74 @@ class VideoToolController extends Controller
     }
 
     /**
+     * 取出待处理的单个文件。
+     *
+     * 优先用请求里的直传文件；带 upload_token 时换成等价的 UploadedFile，
+     * 于是分片上传与直传在下游看起来完全一样。
+     */
+    protected function sourceFile(Request $request, VideoUploadService $uploads): UploadedFile
+    {
+        $file = $request->file('file');
+
+        if ($file instanceof UploadedFile) {
+            return $file;
+        }
+
+        $token = trim((string) $request->input('upload_token', ''));
+        $resolved = $token === '' ? null : $uploads->toUploadedFile($token);
+
+        if (! $resolved instanceof UploadedFile) {
+            throw ValidationException::withMessages([
+                'file' => $token === ''
+                    ? '请先选择需要处理的视频文件。'
+                    : '分片上传的内容已失效（可能超时被清理），请重新选择文件。',
+            ]);
+        }
+
+        $this->uploadTokens[] = $token;
+
+        return $resolved;
+    }
+
+    /**
+     * 取出待合并的多个文件，同样兼容直传与分片上传。
+     *
      * @return array<int, UploadedFile>
      */
-    protected function files(Request $request): array
+    protected function files(Request $request, VideoUploadService $uploads): array
     {
         $files = $request->file('files');
 
-        return is_array($files) ? array_values(array_filter($files)) : [];
+        if (is_array($files) && $files !== []) {
+            return array_values(array_filter($files));
+        }
+
+        $resolved = [];
+
+        foreach (array_filter((array) $request->input('upload_tokens', [])) as $token) {
+            $file = $uploads->toUploadedFile((string) $token);
+
+            if (! $file instanceof UploadedFile) {
+                throw ValidationException::withMessages([
+                    'files' => '部分文件的分片上传已失效（可能超时被清理），请重新选择。',
+                ]);
+            }
+
+            $this->uploadTokens[] = (string) $token;
+            $resolved[] = $file;
+        }
+
+        return $resolved;
     }
 
     /**
      * 扩展名白名单校验（真实格式仍以 ffprobe 判定）。
+     *
+     * @param  array<int, UploadedFile>  $sources
      */
-    protected function guardExtensions(Request $request, string $action): void
+    protected function guardExtensions(?UploadedFile $source, array $sources, Request $request): void
     {
-        $files = $action === 'merge' ? $this->files($request) : array_filter([$request->file('file')]);
+        $files = $sources !== [] ? $sources : array_filter([$source]);
 
         foreach ($files as $file) {
             if ($file instanceof UploadedFile) {
@@ -273,13 +348,22 @@ class VideoToolController extends Controller
 
     protected function sourceName(Request $request): string
     {
-        if ($request->file('file') !== null) {
-            return (string) $request->file('file')?->getClientOriginalName();
+        $file = $request->file('file');
+
+        if ($file instanceof UploadedFile) {
+            return (string) $file->getClientOriginalName();
         }
 
-        $files = $this->files($request);
+        $tokens = array_filter((array) $request->input('upload_tokens', []));
 
-        return implode(' + ', array_slice(array_map(fn ($file) => $file->getClientOriginalName(), $files), 0, 3));
+        if ($tokens !== []) {
+            return count($tokens).' 个文件（分片上传）';
+        }
+
+        // 分片上传时客户端会把原始文件名一起提交，取不到就退化成通用描述
+        $name = trim((string) $request->input('filename', ''));
+
+        return $name !== '' ? $name : '分片上传文件';
     }
 
     protected function guardExtension(?string $extension): void

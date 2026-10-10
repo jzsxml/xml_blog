@@ -9,8 +9,8 @@
 
 @section('content')
     @php
-        $uploadLimit = (string) ini_get('upload_max_filesize');
-        $postLimit = (string) ini_get('post_max_size');
+        $maxMb = (int) round((int) config('video_tools.max_kb') / 1024);
+        $chunkMb = max(1, (int) round((int) config('video_tools.chunk_kb') / 1024));
         $maxDuration = (int) round(config('video_tools.max_duration') / 60);
     @endphp
 
@@ -411,6 +411,7 @@
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">说明</h2>
                 <p>· 上传的视频与处理结果仅用于本次操作，结果下载完成后立即从服务器删除，不做长期保存。</p>
+                <p>· 单个视频上限 {{ $maxMb }} MB：选择文件后会按 {{ $chunkMb }} MB 分片上传，上传进度实时显示，不再受 php.ini 上传限制影响。</p>
                 <p>· 单个视频时长上限约 {{ $maxDuration }} 分钟，超出请先用「转码」里的时间段截取；大文件转码耗时较长，请耐心等待。</p>
             </section>
         </div>

@@ -16,8 +16,12 @@ return [
     'ffmpeg' => env('FFMPEG_BINARIES', 'ffmpeg'),
     'ffprobe' => env('FFPROBE_BINARIES', 'ffprobe'),
 
-    // 单个上传文件上限（KB）。实际还受 php.ini 的 upload_max_filesize / post_max_size 限制
-    'max_kb' => (int) env('VIDEO_TOOLS_MAX_KB', 51200),
+    // 单个上传文件上限（KB）。视频走分片上传，单次请求只传一片，
+    // 因此不再受 php.ini 的 upload_max_filesize / post_max_size 拖累。
+    'max_kb' => (int) env('VIDEO_TOOLS_MAX_KB', 102400),
+
+    // 分片大小（KB）：单片越小越不容易撞上 php.ini 的上传限制，但片数会变多
+    'chunk_kb' => (int) env('VIDEO_TOOLS_CHUNK_KB', 2048),
 
     // 单次提交的文件数量上限（合并）
     'max_files' => (int) env('VIDEO_TOOLS_MAX_FILES', 10),

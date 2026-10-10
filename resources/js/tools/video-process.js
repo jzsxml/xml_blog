@@ -4,7 +4,11 @@ import { initTabs, initToolkit, showFeedback, toast } from './shared.js';
  * 视频处理：转码 / 截图 / 合并 / 水印 / 提取音频。
  *
  * 五种能力共用一个接口（action 区分），响应直接是处理后的文件（批量截图为 ZIP），
- * 时长、分辨率等信息放在 X-Video-Stats 响应头。选择文件后会自动读取视频信息。
+ * 时长、分辨率等信息放在 X-Video-Stats 响应头。
+ *
+ * 文件不直接随处理请求上传：选择文件后先走分片上传（2 MB 一片），上传完成后
+ * 拿到 upload_token，处理请求只带这个 token。这样单次请求体很小，不会撞上
+ * php.ini 的 upload_max_filesize / post_max_size，也就能支持 100 MB 的视频。
  */
 const ACTIONS = {
     transcode: '转码',
@@ -37,6 +41,17 @@ function init() {
     initTabs();
 
     const endpoint = root.dataset.endpoint;
+    const uploadEndpoint = `${endpoint}/upload`;
+    // 与 config/video_tools.php 的 max_kb 保持一致
+    const MAX_BYTES = 100 * 1024 * 1024;
+    const CHUNK_BYTES = 2 * 1024 * 1024;
+
+    /**
+     * 每个文件输入框的上传状态：{ tokens: string[], uploading: boolean }
+     * 用 WeakMap 存，换文件、清空时不会残留。
+     */
+    const uploadState = new WeakMap();
+    const tokensOf = (input) => uploadState.get(input)?.tokens ?? [];
     const el = (id) => root.querySelector(`#${id}`);
     const files = (input) => Array.from(input?.files ?? []);
     const panelOf = (element) => element.closest('[data-panel]') ?? root;
@@ -64,8 +79,9 @@ function init() {
 
         data.append('action', action);
 
+        // 主视频文件已经分片上传过，这里只提交上传号
         if (action === 'transcode') {
-            data.append('file', el('vt-file').files[0]);
+            data.append('upload_token', tokensOf(el('vt-file'))[0] ?? '');
             data.append('format', el('vt-format').value);
             data.append('resolution', el('vt-resolution').value);
             data.append('quality', el('vt-quality').value);
@@ -75,7 +91,7 @@ function init() {
         }
 
         if (action === 'screenshot') {
-            data.append('file', el('vs-file').files[0]);
+            data.append('upload_token', tokensOf(el('vs-file'))[0] ?? '');
             data.append('mode', el('vs-mode').value);
             data.append('time', el('vs-time').value || '0');
             data.append('interval', el('vs-interval').value || '5');
@@ -85,13 +101,13 @@ function init() {
         }
 
         if (action === 'merge') {
-            files(el('vm-files')).forEach((file) => data.append('files[]', file));
+            tokensOf(el('vm-files')).forEach((token) => data.append('upload_tokens[]', token));
             data.append('mode', el('vm-mode').value);
             data.append('filename', el('vm-name').value.trim());
         }
 
         if (action === 'watermark') {
-            data.append('file', el('vw-file').files[0]);
+            data.append('upload_token', tokensOf(el('vw-file'))[0] ?? '');
             data.append('type', el('vw-type').value);
             data.append('position', el('vw-position').value);
             data.append('margin', el('vw-margin').value || '20');
@@ -104,6 +120,7 @@ function init() {
                 data.append('size', el('vw-size').value || '0');
                 data.append('color', el('vw-color').value);
             } else {
+                // 水印图片体积很小，仍然随请求直传
                 const watermark = el('vw-image').files[0];
 
                 if (watermark) {
@@ -115,7 +132,7 @@ function init() {
         }
 
         if (action === 'audio') {
-            data.append('file', el('va-file').files[0]);
+            data.append('upload_token', tokensOf(el('va-file'))[0] ?? '');
             data.append('format', el('va-format').value);
             data.append('bitrate', el('va-bitrate').value || '192');
             data.append('start', el('va-start').value || '0');
@@ -128,7 +145,18 @@ function init() {
 
     const validate = (action) => {
         if (action === 'merge') {
-            return files(el('vm-files')).length < 2 ? '请至少选择 2 个视频文件。' : '';
+            const input = el('vm-files');
+            const count = Array.from(input?.files ?? []).length;
+
+            if (count < 2) {
+                return '请至少选择 2 个视频文件。';
+            }
+
+            if (tokensOf(input).length < count) {
+                return '文件还在上传，请等上传全部完成后再试。';
+            }
+
+            return '';
         }
 
         const input = {
@@ -138,8 +166,16 @@ function init() {
             audio: el('va-file'),
         }[action];
 
-        if (! input?.files[0]) {
+        if (! input?.files?.[0]) {
             return '请先选择需要处理的视频文件。';
+        }
+
+        if (uploadState.get(input)?.uploading === true) {
+            return '文件正在上传，请等上传完成后再试。';
+        }
+
+        if (! tokensOf(input)[0]) {
+            return '文件还没有上传成功，请重新选择。';
         }
 
         if (action === 'watermark' && el('vw-type').value === 'text' && el('vw-text').value.trim() === '') {
@@ -183,8 +219,8 @@ function init() {
     /**
      * 选择文件后自动向服务端读取视频信息（同一个文件只读一次）。
      */
-    const loadInfo = async (file) => {
-        if (! file) {
+    const loadInfo = async (uploadToken) => {
+        if (! uploadToken) {
             return;
         }
 
@@ -197,7 +233,7 @@ function init() {
         const data = new FormData();
 
         data.append('action', 'info');
-        data.append('file', file);
+        data.append('upload_token', uploadToken);
 
         try {
             const response = await fetch(endpoint, {
@@ -218,7 +254,7 @@ function init() {
                 throw new Error(first || body?.message || '读取失败');
             }
 
-            renderInfo(body.meta ?? {}, body.filename ?? file.name);
+            renderInfo(body.meta ?? {}, body.filename ?? '');
         } catch (error) {
             if (token !== infoToken) {
                 return;
@@ -231,6 +267,124 @@ function init() {
                 infoState.textContent = error.message;
             }
         }
+    };
+
+    /* ------------------------------ 分片上传 ------------------------------ */
+
+    /** 向分片上传接口发一个 JSON 请求（start / finish / abort） */
+    const uploadRequest = async (payload) => {
+        const response = await fetch(uploadEndpoint, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (! response.ok) {
+            throw new Error(await readError(response));
+        }
+
+        return response.json();
+    };
+
+    /** 把一个文件按片传完，返回上传号 */
+    const uploadFile = async (file, onProgress) => {
+        const total = Math.max(1, Math.ceil(file.size / CHUNK_BYTES));
+        const started = await uploadRequest({ action: 'start', filename: file.name, size: file.size });
+        const id = started.id;
+
+        for (let index = 0; index < total; index += 1) {
+            const data = new FormData();
+
+            data.append('action', 'chunk');
+            data.append('upload_id', id);
+            data.append('index', String(index));
+            data.append('chunk', file.slice(index * CHUNK_BYTES, (index + 1) * CHUNK_BYTES));
+
+            const response = await fetch(uploadEndpoint, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: data,
+            });
+
+            if (! response.ok) {
+                throw new Error(await readError(response));
+            }
+
+            onProgress?.((index + 1) / total);
+        }
+
+        const finished = await uploadRequest({ action: 'finish', upload_id: id, chunks: total });
+
+        return { id, token: finished.token };
+    };
+
+    /** 放弃某个输入框已上传的内容 */
+    const releaseUpload = async (input) => {
+        const state = uploadState.get(input);
+
+        uploadState.delete(input);
+
+        if (! state || state.ids.length === 0) {
+            return;
+        }
+
+        await Promise.all(state.ids.map((id) => uploadRequest({ action: 'abort', upload_id: id }).catch(() => null)));
+    };
+
+    /**
+     * 选好文件后立刻开始分片上传；上传完成后单个文件顺带读一次视频信息。
+     * 处理按钮提交时只需要带上传号，不再携带文件本体。
+     */
+    const prepareUpload = async (input) => {
+        const picked = Array.from(input?.files ?? []);
+        const feedback = feedbackOf(input);
+
+        await releaseUpload(input);
+
+        if (picked.length === 0) {
+            return;
+        }
+
+        const state = { ids: [], tokens: [], uploading: true };
+        uploadState.set(input, state);
+
+        for (let index = 0; index < picked.length; index += 1) {
+            const file = picked[index];
+            const prefix = picked.length > 1 ? `第 ${index + 1}/${picked.length} 个：` : '';
+
+            if (file.size > MAX_BYTES) {
+                state.uploading = false;
+                showFeedback(feedback, `${prefix}文件 ${humanSize(file.size)} 超过 ${Math.round(MAX_BYTES / 1024 / 1024)} MB 上限。`);
+
+                return;
+            }
+
+            try {
+                const uploaded = await uploadFile(file, (ratio) => {
+                    showFeedback(feedback, `${prefix}正在上传 ${Math.round(ratio * 100)}%…`, 'ok');
+                });
+
+                state.ids.push(uploaded.id);
+                state.tokens.push(uploaded.token);
+            } catch (error) {
+                state.uploading = false;
+                showFeedback(feedback, `${prefix}${error.message}`);
+
+                return;
+            }
+        }
+
+        state.uploading = false;
+
+        if (picked.length === 1) {
+            await loadInfo(state.tokens[0]);
+        }
+
+        showFeedback(feedback, `上传完成（${picked.length} 个文件 · ${humanSize(picked.reduce((sum, file) => sum + file.size, 0))}），可以开始处理了。`, 'ok');
     };
 
     /* ------------------------------- 结果处理 ------------------------------- */
@@ -393,6 +547,8 @@ function init() {
 
             panel.querySelectorAll('input[type="file"]').forEach((input) => {
                 input.value = '';
+                // 清空的同时放弃服务端已上传的分片
+                releaseUpload(input);
             });
 
             panel.querySelectorAll('[data-video-feedback]').forEach((element) => element.classList.add('hidden'));
@@ -400,9 +556,9 @@ function init() {
         });
     });
 
-    // 选择文件后自动读取信息
+    // 选择文件后自动分片上传（上传完成会顺带读取视频信息）
     root.querySelectorAll('[data-video-file]').forEach((input) => {
-        input.addEventListener('change', () => loadInfo(input.files?.[0]));
+        input.addEventListener('change', () => prepareUpload(input));
     });
 
     // 截图方式切换
