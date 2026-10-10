@@ -13,6 +13,7 @@ use App\Services\Hot\Sources\SinaNewsHotSource;
 use App\Services\Hot\Sources\SspaiHotSource;
 use App\Services\Hot\Sources\TencentNewsHotSource;
 use App\Services\Hot\Sources\ThePaperHotSource;
+use App\Services\Hot\Sources\TiebaHotSource;
 use App\Services\Hot\Sources\WeiboHotSource;
 use App\Services\Hot\Sources\ZhihuHotSource;
 
@@ -29,6 +30,7 @@ return [
 
     'drivers' => [
         'baidu' => BaiduHotSource::class,
+        'tieba' => TiebaHotSource::class,
         'douyin' => DouyinHotSource::class,
         'weibo' => WeiboHotSource::class,
         'bilibili' => BilibiliHotSource::class,
