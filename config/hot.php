@@ -2,6 +2,7 @@
 
 use App\Services\Hot\Sources\BaiduHotSource;
 use App\Services\Hot\Sources\BilibiliHotSource;
+use App\Services\Hot\Sources\DoubanGroupHotSource;
 use App\Services\Hot\Sources\DouyinHotSource;
 use App\Services\Hot\Sources\HuxiuHotSource;
 use App\Services\Hot\Sources\IfengNewsHotSource;
@@ -31,6 +32,7 @@ return [
     'drivers' => [
         'baidu' => BaiduHotSource::class,
         'tieba' => TiebaHotSource::class,
+        'douban' => DoubanGroupHotSource::class,
         'douyin' => DouyinHotSource::class,
         'weibo' => WeiboHotSource::class,
         'bilibili' => BilibiliHotSource::class,
