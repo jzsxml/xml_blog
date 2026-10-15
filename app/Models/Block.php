@@ -21,6 +21,7 @@ class Block extends Model
         'site_top' => '全站顶部',
         'site_footer' => '全站页脚',
         'home_bottom' => '首页列表底部',
+        'home_sidebar' => '首页侧栏',
         'post_top' => '文章顶部',
         'post_bottom' => '文章底部',
         'post_sidebar' => '文章侧栏',

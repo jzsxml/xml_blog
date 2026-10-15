@@ -10,6 +10,7 @@
  *  - tunnel：极坐标星流从中心向外飞出，近大远小、越远越快，配少量同心圆环，形成时空隧道（纵深穿梭感）
  *  - wormhole：粒子沿螺旋线向中心卷入（越靠内转得越快），配多层摆动的旋涡环与中心光核，形成虫洞（漩涡吸入感）
  *  - circuit：横平竖直的电路走线 + 沿线流动的数据脉冲，鼠标靠近会「接通」走线（技术工具感，用于「在线工具」）
+ *  - bubbles：实心小圆点自下而上匀速漂移，透明度恒定、到寿命终点后从底部再生（泡泡上浮，用于「首页」头部）
  *
  * 内建能力（调用方不用再操心）：
  *  - 光斑预渲染成贴图，绘制时缩放贴图而非每帧建渐变；
@@ -49,7 +50,7 @@ function createSprite(rgb) {
  * @param {HTMLCanvasElement} canvas
  * @param {object} options
  * @param {number[][]} [options.colors]   粒子颜色（RGB 数组）
- * @param {'rise'|'float'|'sweep'|'grid'|'mesh'|'tunnel'|'wormhole'|'circuit'} [options.mode]
+ * @param {'rise'|'float'|'sweep'|'grid'|'mesh'|'tunnel'|'wormhole'|'circuit'|'bubbles'} [options.mode]
  * @param {number} [options.baseAngle]  sweep 模式：主运动方向（弧度）
  * @param {number} [options.spread]     sweep 模式：方向离散程度（弧度）
  * @param {number} [options.cellSize]   grid 模式：网格间距（px）
@@ -58,6 +59,10 @@ function createSprite(rgb) {
  * @param {number} [options.coreSize]   wormhole 模式：中心光核直径（px）
  * @param {number} [options.wires]      circuit 模式：走线条数
  * @param {number} [options.gridSize]   circuit 模式：走线对齐的网格尺寸（px）
+ * @param {number} [options.bubbleRadius]  bubbles 模式：圆点半径基准（实际半径为基准的 0.1~0.4 倍）
+ * @param {number} [options.bubbleDensity] bubbles 模式：每像素宽度的圆点数量（参考站为 0.2）
+ * @param {number} [options.bubbleAlpha] bubbles 模式：圆点不透明度（恒定，不做淡入淡出）
+ * @param {number[]} [options.bubbleLife] bubbles 模式：单个圆点的存活时间范围（秒）
  * @param {number} [options.density]      面积除数：越大粒子越少
  * @param {number} [options.minCount]
  * @param {number} [options.maxCount]
@@ -82,6 +87,10 @@ export function mountParticleField(canvas, options = {}) {
         coreSize = 64,
         wires = 7,
         gridSize = 36,
+        bubbleRadius = 10,
+        bubbleDensity = 0.2,
+        bubbleAlpha = 0.4,
+        bubbleLife = [6, 28],
         density = 8200,
         minCount = 18,
         maxCount = 110,
@@ -108,6 +117,10 @@ export function mountParticleField(canvas, options = {}) {
     const tunnels = mode === 'tunnel';
     const wormholes = mode === 'wormhole';
     const circuits = mode === 'circuit';
+    const bubbles = mode === 'bubbles';
+
+    /** bubbles 模式：圆点填充样式（整场共用一种颜色，透明度恒定） */
+    const bubbleStyle = `rgba(${(colors[0] ?? [255, 255, 255]).join(',')},${bubbleAlpha})`;
 
     /** circuit 模式：电路走线（每条含折线点、脉冲进度与亮度） */
     let circuitWires = [];
@@ -317,7 +330,33 @@ export function mountParticleField(canvas, options = {}) {
         };
     };
 
+    /** bubbles 模式：一枚自下而上匀速漂移的实心圆点 */
+    const makeBubble = (initial) => {
+        const ttl = bubbleLife[0] + Math.random() * (bubbleLife[1] - bubbleLife[0]);
+
+        return {
+            x: Math.random() * width,
+            // 一律从画布下方之外冒出来，首屏不会看到「凭空出现」的圆点
+            y: height + (initial ? Math.random() * 80 : 8 + Math.random() * 80),
+            // 参考站的半径是基准值的 0.1~0.4 倍（基准 10 → 实际 1~4px）
+            r: bubbleRadius * (0.1 + Math.random() * 0.3),
+            vy: speed[0] + Math.random() * (speed[1] - speed[0]),
+            ttl,
+            // 初始打散剩余寿命，避免整场圆点同一时刻集体消失
+            life: initial ? Math.random() * ttl : ttl,
+        };
+    };
+
     const seed = () => {
+        if (bubbles) {
+            // 数量按「每像素宽度」算，与参考站一致：1280px 宽约 256 枚
+            const count = Math.max(minCount, Math.min(maxCount, Math.round(width * bubbleDensity)));
+
+            particles = Array.from({ length: count }, () => makeBubble(true));
+
+            return;
+        }
+
         if (circuits) {
             circuitWires = Array.from({ length: Math.max(1, wires) }, () => makeWire());
 
@@ -496,6 +535,28 @@ export function mountParticleField(canvas, options = {}) {
         const time = now / 1000;
 
         ctx.clearRect(0, 0, width, height);
+
+        if (bubbles) {
+            // 实心圆点垂直上浮：不淡入淡出，寿命耗尽后从底部再生（与参考站一致）
+            ctx.fillStyle = bubbleStyle;
+
+            particles.forEach((particle, index) => {
+                particle.life -= dt;
+                particle.y -= particle.vy * dt;
+
+                if (particle.life <= 0) {
+                    particles[index] = makeBubble(false);
+
+                    return;
+                }
+
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            return;
+        }
 
         if (circuits) {
             const range = 150;

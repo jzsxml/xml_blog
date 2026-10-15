@@ -3,9 +3,12 @@
 namespace App\Providers;
 
 use App\Models\Block;
+use App\Models\Category;
 use App\Models\HotPlatform;
 use App\Models\MusicTrack;
 use App\Models\Page;
+use App\Models\Post;
+use App\Models\Tag;
 use App\Services\SiteSettings;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
@@ -29,6 +32,32 @@ class AppServiceProvider extends ServiceProvider
      * 播放器歌单缓存键：等用户点播放、按需拉取播放器时再用。
      */
     public const MUSIC_CACHE_KEY = 'layout:music-playlist';
+
+    /**
+     * 首页统计（文章 / 分类 / 标签数）缓存键。
+     */
+    public const HOME_STATS_CACHE_KEY = 'home:stats';
+
+    /**
+     * 首页展示用的站点统计。
+     *
+     * 只是三个 count，缓存 10 分钟并由模型事件（ClearsNavCache）在增删改后清掉，
+     * 避免首页每次请求都为这几个数字各查一次库。
+     *
+     * @return array{posts: int, categories: int, tags: int}
+     */
+    public static function homeStats(): array
+    {
+        return Cache::remember(
+            self::HOME_STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn () => [
+                'posts' => (int) Post::query()->published()->count(),
+                'categories' => (int) Category::query()->count(),
+                'tags' => (int) Tag::query()->count(),
+            ],
+        );
+    }
 
     /**
      * 是否存在可播放的曲目。

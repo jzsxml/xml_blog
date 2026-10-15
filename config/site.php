@@ -85,6 +85,47 @@ return [
             ],
         ],
 
+        'profile' => [
+            'label' => '博主资料',
+            'description' => '首页右侧栏顶部的资料卡：头像、昵称、签名与社交图标；统计数字（文章 / 分类 / 标签）由系统自动统计，无需填写。',
+            'fields' => [
+                'profile_avatar' => [
+                    'label' => '头像',
+                    'type' => 'image',
+                    'default' => null,
+                    'max' => 512,
+                    'help' => '建议 1:1 正方形图片（如 400×400）；留空则显示昵称首字。',
+                ],
+                'profile_name' => [
+                    'label' => '昵称',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 40,
+                    'placeholder' => '例如：小茉莉',
+                    'help' => '显示在头像下方，留空则使用站点名称。',
+                ],
+                'profile_bio' => [
+                    'label' => '一句话签名',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 80,
+                    'placeholder' => '例如：造句是计划之外的东西',
+                    'help' => '显示在昵称下方，留空则不显示这一行。',
+                ],
+                'profile_links' => [
+                    'label' => '社交链接',
+                    'type' => 'textarea',
+                    'default' => null,
+                    'max' => 1000,
+                    'rows' => 5,
+                    'mono' => true,
+                    'placeholder' => "每行一个，格式：图标|名称|地址\ngithub|GitHub|https://github.com/xxx\napi|API 文档|https://example.com/api",
+                    'help' => '每行一个，用竖线「|」隔开图标、名称与地址；图标可填 code、mail、rss、music、image、chart、chat、globe、link（填其它值或不填都按 link 显示）。'
+                        .'地址可以是 http(s) 外链、mailto: 邮箱或站内路径（如 /music）；只填地址时，站内路径用路径本身作名称、外链用域名；以 # 开头的行会被忽略。',
+                ],
+            ],
+        ],
+
         'status' => [
             'label' => '网站状态',
             'description' => '维护期间前台显示提示页；后台、接口与已登录用户不受影响。',

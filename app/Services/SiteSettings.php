@@ -302,6 +302,67 @@ class SiteSettings
         return $interfaces;
     }
 
+    /**
+     * 首页资料卡数据：头像、昵称、签名与社交链接。
+     *
+     * 社交链接由后台按「图标|名称|地址」每行一条维护：
+     *  - 三段：图标、名称、地址；
+     *  - 两段：名称、地址（图标按 link 处理）；
+     *  - 一段：只有地址（名称取域名）。
+     * 非 http(s) / mailto 的地址会被丢弃，避免输出不可用链接。
+     *
+     * @return array{avatar: string, name: string, bio: string, links: list<array{icon: string, label: string, url: string}>}
+     */
+    public static function profile(): array
+    {
+        $links = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', (string) static::get('profile_links')) ?: [] as $line) {
+            $line = trim($line);
+
+            if ($line === '' || str_starts_with($line, '#')) {
+                continue;
+            }
+
+            $parts = array_map('trim', explode('|', $line));
+            $icon = 'link';
+            $label = '';
+
+            if (count($parts) >= 3) {
+                [$icon, $label, $url] = $parts;
+            } elseif (count($parts) === 2) {
+                [$label, $url] = $parts;
+            } else {
+                $url = $parts[0];
+            }
+
+            if (preg_match('#^(https?://|mailto:|/)#i', $url) !== 1) {
+                // 只放行 http(s)、mailto 与站内绝对路径，挡掉 javascript: 之类
+                continue;
+            }
+
+            if ($label === '') {
+                // 没填名称时：站内路径用路径本身，外链用域名
+                $label = str_starts_with($url, '/')
+                    ? $url
+                    : (string) (parse_url($url, PHP_URL_HOST) ?: '链接');
+            }
+
+            $links[] = [
+                'icon' => $icon !== '' ? $icon : 'link',
+                'label' => $label,
+                'url' => $url,
+            ];
+        }
+
+        return [
+            'avatar' => static::mediaUrl((string) static::get('profile_avatar')),
+            'name' => trim((string) static::get('profile_name')),
+            'bio' => trim((string) static::get('profile_bio')),
+            'links' => $links,
+        ];
+    }
+
     public static function siteName(): string
     {
         $name = trim((string) static::get('site_name'));
