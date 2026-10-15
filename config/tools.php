@@ -173,6 +173,14 @@ return [
             'icon' => '🖼',
             'color' => 'from-emerald-500 to-cyan-500',
         ],
+        'tools.image-webp' => [
+            'name' => '图片转 WebP',
+            'nav' => '图片转 WebP',
+            'desc' => '批量把 JPG / PNG / GIF / BMP / AVIF 转成 WebP，逐张对比转换前后的体积，可单张下载或一次性全部下载。',
+            'tags' => ['WebP', '批量转换', '体积对比'],
+            'icon' => '◐',
+            'color' => 'from-teal-500 to-sky-500',
+        ],
         'tools.qrcode' => [
             'name' => '二维码生成 / 解析',
             'nav' => '二维码生成解析',
@@ -316,6 +324,7 @@ return [
         ],
         '图片与文档' => [
             'tools.image',
+            'tools.image-webp',
             'tools.qrcode',
             'tools.pdf',
         ],
