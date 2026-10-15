@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-stb6eVOo.css",
+    "file": "assets/app-C7x9gup6.css",
     "name": "app",
     "names": [
       "app.css"
@@ -941,6 +941,15 @@
     "imports": [
       "_shared-pVM0hZZn.js",
       "_markup-utils-BbD3GTYp.js"
+    ]
+  },
+  "resources/js/tools/music.js": {
+    "file": "assets/music-CxbFh04R.js",
+    "name": "music",
+    "src": "resources/js/tools/music.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
     ]
   },
   "resources/js/tools/ncm.js": {

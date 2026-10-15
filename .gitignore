@@ -14,6 +14,9 @@
 /.zed
 /auth.json
 /node_modules
+# 音乐搜索边车服务：依赖在服务器上单独 npm install，本地令牌不进仓库
+/music-service/node_modules
+/music-service/.env
 # /public/build  前端构建产物随仓库提交，服务器无需安装 Node（改动前端后需本地 npm run build 再提交）
 /public/fonts-manifest.dev.json
 /public/hot

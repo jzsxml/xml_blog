@@ -103,6 +103,8 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('pdf', 'tools.pdf')->name('pdf');
     Route::view('video-process', 'tools.video-process')->name('video-process');
     Route::view('ncm', 'tools.ncm')->name('ncm');
+    // 音乐搜索：跨平台搜歌与试听，搜索与试听地址由本机 Node 边车提供（见 config/tool_music.php）
+    Route::view('music', 'tools.music')->name('music');
     Route::view('calendar', 'tools.calendar')->name('calendar');
 
     // 扩展工具包（侧栏新增独立分组）

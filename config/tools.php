@@ -214,6 +214,14 @@ return [
             'icon' => '♫',
             'color' => 'from-red-500 to-rose-500',
         ],
+        'tools.music' => [
+            'name' => '音乐搜索',
+            'nav' => '音乐搜索',
+            'desc' => '一次搜索同时查酷狗音乐、QQ 音乐与网易云音乐，按歌名、歌手或专辑找歌；免费曲目可在页面内直接试听，付费或版权受限的曲目会明确提示。',
+            'tags' => ['酷狗 / QQ / 网易云', '跨平台搜歌', '站内试听'],
+            'icon' => '♬',
+            'color' => 'from-emerald-500 to-teal-600',
+        ],
         'tools.video' => [
             'name' => 'B 站视频解析',
             'nav' => 'B 站视频解析',
@@ -331,6 +339,7 @@ return [
         '音视频工具' => [
             'tools.video-process',
             'tools.ncm',
+            'tools.music',
             'tools.video',
             'tools.short-video',
             'tools.vip-video',

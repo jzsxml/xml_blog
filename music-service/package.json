@@ -1,0 +1,17 @@
+{
+    "name": "xml-blog-music-service",
+    "private": true,
+    "version": "1.0.0",
+    "description": "音乐搜索边车服务：为 Laravel 的「音乐搜索」工具提供网易云 / QQ / 酷狗 / 酷我 / 百度的搜索、播放地址、歌词与封面。",
+    "type": "module",
+    "main": "server.mjs",
+    "scripts": {
+        "start": "node server.mjs"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {
+        "@meting/core": "^1.6.2"
+    }
+}

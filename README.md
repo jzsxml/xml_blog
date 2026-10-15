@@ -128,7 +128,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数，展示标签并可点击筛选 |
 | 收藏夹 | `/bookmarks` | 常用网站、文档与工具链接的卡片墙，支持搜索与按标签筛选，点击记录访问次数后跳转外部站点 |
 | 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，另有腾讯新闻、网易新闻、新浪新闻、凤凰网、InfoQ、澎湃新闻等新闻 / 技术热榜，以及贴吧热议、豆瓣小组精选等社区热榜，每个平台预览前 8 条，点进平台查看完整榜单（均支持定时自动采集，见「热榜自动采集」） |
-| 在线工具 | `/tools` | 33 个工具，支持关键词搜索（可分享 `?q=` 链接）与「最近使用」记录（保存在浏览器本地，最多 8 条，可清空），见下表 |
+| 在线工具 | `/tools` | 34 个工具，支持关键词搜索（可分享 `?q=` 链接）与「最近使用」记录（保存在浏览器本地，最多 8 条，可清空），见下表 |
 
 ### 后台（`/admin`，需登录）
 
@@ -148,7 +148,7 @@ php artisan optimize        # 缓存配置与路由，可选
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
-### 在线工具（33 个，下表为早期清单，完整工具见 `/tools`）
+### 在线工具（34 个，下表为早期清单，完整工具见 `/tools`）
 
 | 分组 | 工具 | 地址 | 运行位置 |
 | --- | --- | --- | --- |
@@ -168,6 +168,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 实用工具 | B 站视频解析（BV / av 号，清晰度与格式选择、在线预览） | `/tools/video` | 服务端接口 |
 | 实用工具 | 短视频去水印（抖音、快手、小红书、微博、今日头条、皮皮虾） | `/tools/short-video` | 服务端接口 |
 | 音视频 | 网易云 NCM 转 MP3（还原缓存为 MP3 / FLAC，本地解密、批量、自动命名） | `/tools/ncm` | 浏览器本地 |
+| 音视频 | 音乐搜索（酷狗 / QQ 音乐 / 网易云跨平台搜歌，免费曲目站内试听） | `/tools/music` | 服务端接口 + 本机 Node 边车 |
 
 新增工具的做法：在 `resources/js/tools/` 添加入口脚本，注册到 `vite.config.js` 的 `input`，再新增对应的 Blade 页面与路由（`routes/web.php` 的 `tools` 分组）。
 
@@ -187,6 +188,9 @@ php artisan optimize        # 缓存配置与路由，可选
 | POST | `/api/tools/video` | `url`、`quality`、`format`、`captcha_challenge`、`captcha_code` | B 站视频解析 |
 | POST | `/api/tools/short-video` | `url`、`platform`、`captcha_challenge`、`captcha_code` | 短视频去水印解析 |
 | GET | `/api/tools/short-video/stream` | 签名参数 | 视频预览代理（透传 Range，供浏览器拖动进度条） |
+| POST | `/api/tools/music/search` | `keyword`、`sites[]`（`kugou` / `tencent` / `netease`）、`page` | 跨平台搜歌：一次并行查多个平台，单平台失败不影响整体，原因在 `errors` 里返回 |
+| POST | `/api/tools/music/play` | `site`、`id` | 解析试听地址，返回站内签名代理链接（不暴露平台直链） |
+| GET | `/api/tools/music/stream` | 签名参数 | 试听代理（透传 Range，供浏览器拖动进度条） |
 | GET | `/api/tools/records` | `tool`（`ip` / `video` / `short-video`）、`limit` | 工具使用记录：只返回请求方 IP 自己的记录，含完整返回结果，供「最近查询 / 最近解析」回放 |
 | DELETE | `/api/tools/records` | `tool` | 清空请求方 IP 在该工具下的记录 |
 
@@ -211,9 +215,11 @@ app/
 │   └── Api/Tools/   在线工具接口
 ├── Http/Middleware/ RecordVisit：前台访客记录（去重、排除后台与接口）
 ├── Models/          Post、Category、Tag、Page、Block、Resource、Bookmark、HotPlatform、HotItem、ToolRecord、Visit、User
-├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、验证码、解析防护
+├── Services/        拼音、简繁、金额、IP 查询、B 站解析、短视频解析、音乐搜索、验证码、解析防护
+├── Services/Music/  音乐边车服务的客户端与异常（平台签名由边车负责，这里只做聚合与错误收敛）
 └── Support/         Bilibili / ShortVideo 解析实现（短视频解析源自开源项目 jiuhunwl/short_videos，MIT）
-config/              bilibili.php、short_video.php 为工具相关配置
+config/              bilibili.php、short_video.php、tool_music.php 为工具相关配置
+music-service/       音乐搜索边车服务（Node + @meting/core，可选组件，见「音乐搜索（可选组件）」）
 database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客、热榜、工具记录、新闻 / 技术热榜平台共 18 个迁移
 database/seeders/    演示数据（含生成的示例资源文件）
 resources/js/tools/  各在线工具的前端脚本
@@ -232,6 +238,8 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `BILIBILI_TIMEOUT` | B 站接口超时秒数，默认 15 |
 | `SHORT_VIDEO_DOUYIN_COOKIE` / `SHORT_VIDEO_KUAISHOU_COOKIE` / `SHORT_VIDEO_XIAOHONGSHU_COOKIE` | 对应平台登录后的完整 Cookie，显著提高解析成功率 |
 | `SHORT_VIDEO_TIMEOUT` / `SHORT_VIDEO_CACHE_TTL` / `SHORT_VIDEO_STREAM_TTL` | 请求超时、结果缓存、预览代理签名有效期 |
+| `TOOL_MUSIC_ENABLED` / `TOOL_MUSIC_ENDPOINT` / `TOOL_MUSIC_TOKEN` | 音乐搜索：是否启用、边车服务地址（默认 `http://127.0.0.1:8765`）与访问令牌；令牌需与 `music-service/.env` 的 `METING_TOKEN` 一致，留空则音乐搜索不可用 |
+| `TOOL_MUSIC_TIMEOUT` / `TOOL_MUSIC_CACHE_TTL` / `TOOL_MUSIC_LIMIT` / `TOOL_MUSIC_BITRATE` / `TOOL_MUSIC_STREAM_TTL` | 音乐搜索：请求超时、搜索结果缓存、单平台返回条数、期望码率、试听代理签名有效期 |
 
 > 抖音必须使用带登录态的 Cookie（如 `sessionid`、`ttwid` 等），只填设备标识会按游客处理并解析失败。
 
@@ -275,6 +283,65 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
    - 队列：`php artisan queue:work --sleep=1 --tries=3`（用 supervisor 常驻）
    - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`（热榜采集已注册在 `routes/console.php`，每 20 分钟自动跑一次 `hot:fetch`）
 9. 目录权限：`storage/`、`bootstrap/cache/` 与 `database/`（SQLite 时含数据库文件）对 PHP 进程可写
+10. （可选）音乐搜索需要额外常驻一个 Node 边车服务，见下节；不部署它不影响站点其它功能
+
+### 音乐搜索（可选组件）
+
+`/tools/music` 的搜索与试听地址要计算各音乐平台的加密 / 签名参数，这类逻辑版本变动频繁，因此没有在 PHP 里重复实现，而是交给一个只监听本机的 Node 边车服务（`music-service/`，基于 MIT 协议的 `@meting/core`，零外部依赖）。
+
+**不部署这个边车，站点其它功能完全不受影响**，只会在打开 `/tools/music` 时提示服务未启动。
+
+1. 服务器安装 Node 18+（建议 20 / 22），进入目录装依赖（只有 1 个包、无子依赖）：
+
+   ```bash
+   cd music-service
+   npm install --omit=dev
+   ```
+
+2. 生成访问令牌并写入两处，两边必须一致：
+
+   ```bash
+   cp .env.example .env
+   openssl rand -hex 16
+   # 写入 music-service/.env 的 METING_TOKEN
+   # 写入站点 .env 的 TOOL_MUSIC_TOKEN
+   ```
+
+   两边都没填时边车会自己随机生成一把并打印在启动日志里，把它抄到站点 `.env` 即可。
+
+3. 常驻运行（只监听 127.0.0.1，端口不必对外开放）：
+
+   ```bash
+   # supervisor / pm2 均可，pm2 示例
+   pm2 start server.mjs --name xml-blog-music
+   pm2 save
+   ```
+
+   宝塔面板可用「Node 项目」添加：启动文件 `server.mjs`、运行目录 `music-service`、端口 `8765`、绑定 `127.0.0.1`。
+
+4. 确认服务正常，再回站点执行 `php artisan optimize` 让新令牌生效：
+
+   ```bash
+   curl http://127.0.0.1:8765/health
+   # {"ok":true,"platforms":["netease","tencent","kugou","kuwo","baidu"],...}
+   ```
+
+**平台能力（实测结论，不是配置问题）**
+
+| 平台 | 搜索 | 试听 |
+| --- | --- | --- |
+| 酷狗音乐 | 可用 | 免费曲目可用；付费 / 版权受限会返回「需要付费」。库内置的取址网关已失效，边车改用移动端明文接口补上 |
+| QQ 音乐 | 可用 | 同上，只有免费曲目 |
+| 网易云音乐 | 可用 | **当前不开放**：匿名请求实测能拿到完整直链，但为避免合规风险只做搜索展示。确认要放开，把 `config/tool_music.php` 里 `netease` 的 `playable` 改成 `true` 即可，后端已完整支持 |
+| 酷我 / 百度 | 已失效 | 未接入（搜索接口不再返回数据） |
+
+平台接口随时会变，排查先看边车日志（`pm2 logs xml-blog-music`）。`@meting/core` 仍在活跃维护，平台改版后升级依赖通常就能跟上：
+
+```bash
+cd music-service && npm update @meting/core && pm2 restart xml-blog-music
+```
+
+> 该工具只做检索与在线试听，音频经服务端转发、不落盘。请仅用于个人试听，不要用于下载或传播受版权保护的内容。
 
 ### 页面加载慢，按这个顺序排查
 
@@ -343,6 +410,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 - [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到各平台（含腾讯 / 网易 / 新浪 / 凤凰）的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
 - [ ] 性能：已执行 `php artisan optimize`；OPcache 已开启（`php -i | grep opcache`）；`public/vite.hot` 不存在；Nginx 已开 gzip 与 `/build/` 强缓存；`SESSION_DRIVER` / `CACHE_STORE` 不是 `database`
 - [ ] 本次新增过页面 / 工具的话：新的 JS 模块已登记进 `vite.config.js` 的 `input` 列表并重新执行过 `npm run build`（否则该页会报 `Unable to resolve asset resource`，见下）
+- [ ] 音乐搜索（可选组件）：`music-service` 已执行 `npm install --omit=dev` 并常驻，`TOOL_MUSIC_TOKEN` 与 `music-service/.env` 的 `METING_TOKEN` 一致；`curl http://127.0.0.1:8765/health` 返回 `"ok":true`，`/tools/music` 搜索能出结果且免费曲目可试听
 
 ## 常见问题
 

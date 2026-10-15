@@ -3,6 +3,9 @@
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
 use App\Http\Controllers\Api\Tools\ImageController;
 use App\Http\Controllers\Api\Tools\IpController;
+use App\Http\Controllers\Api\Tools\MusicPlayController;
+use App\Http\Controllers\Api\Tools\MusicSearchController;
+use App\Http\Controllers\Api\Tools\MusicStreamController;
 use App\Http\Controllers\Api\Tools\PdfController;
 use App\Http\Controllers\Api\Tools\PinyinController;
 use App\Http\Controllers\Api\Tools\RecordController;
@@ -60,8 +63,16 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('web-fetch', WebFetchController::class)
         ->middleware('throttle:20,1')
         ->name('api.tools.web-fetch');
+
+    // 音乐搜索：搜索由本机的 Node 边车服务承担（见 config/tool_music.php）
+    Route::post('music/search', MusicSearchController::class)->name('api.tools.music.search');
+    Route::post('music/play', MusicPlayController::class)->name('api.tools.music.play');
 });
 
 // 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额
 Route::get('tools/short-video/stream', ShortVideoStreamController::class)
     ->name('api.tools.short-video.stream');
+
+// 试听代理：平台直链多为 http，交给站内转发才能避开混合内容；同样不共用接口配额
+Route::get('tools/music/stream', MusicStreamController::class)
+    ->name('api.tools.music.stream');
