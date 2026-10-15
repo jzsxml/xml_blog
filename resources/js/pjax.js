@@ -201,6 +201,13 @@ async function navigate(url, { push = true } = {}) {
 
         window.scrollTo({ top: 0, behavior: 'auto' });
 
+        // 跨页锚点（如 /tools#tool-group-3）：新内容上屏后滚到对应位置
+        const hash = new URL(url, window.location.href).hash;
+
+        if (hash !== '') {
+            document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+        }
+
         document.dispatchEvent(new CustomEvent('pjax:navigate', { detail: { url } }));
         document.dispatchEvent(new CustomEvent('pjax:loaded', { detail: { url } }));
     } catch {

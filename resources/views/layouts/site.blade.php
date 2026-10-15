@@ -60,13 +60,87 @@
                 ? request()->route('page')?->slug
                 : (request()->routeIs('about') ? 'about' : null);
 
-            // 导航项集中定义：桌面端与移动端菜单共用，避免两处维护
+            // 「在线工具」三级导航：导航项 → 工具分类 → 具体工具（工具可直接点击进入）。
+            // 分类与名称仍取自 config/tools.php 的单一数据源，这里不另维护一份。
+            $toolCatalog = config('tools.catalog');
+            $toolMega = [];
+            $toolGroupIndex = 0;
+
+            foreach (config('tools.groups') as $groupName => $routes) {
+                $toolGroupIndex++;
+
+                $toolMega[] = [
+                    // 分类标题跳到工具首页对应的分组锚点（/tools#tool-group-N）
+                    'label' => $groupName,
+                    'url' => route('tools.index').'#tool-group-'.$toolGroupIndex,
+                    'items' => array_map(fn (string $route) => [
+                        'url' => route($route),
+                        'label' => $toolCatalog[$route]['nav'] ?? $toolCatalog[$route]['name'] ?? $route,
+                        'active' => request()->routeIs($route),
+                    ], $routes),
+                ];
+            }
+
+            // 「热榜」二级：数据库里已启用的平台，随后台增删自动变化
+            $hotLinks = \App\Models\HotPlatform::query()
+                ->enabled()
+                ->ordered()
+                ->withCount('items')
+                ->get()
+                ->map(fn ($platform) => [
+                    'url' => route('hot.show', $platform),
+                    'label' => $platform->name,
+                    'active' => request()->routeIs('hot.show') && request()->route('hotPlatform')?->is($platform),
+                    'meta' => $platform->items_count,
+                ])
+                ->all();
+
+            // 「资源下载」二级：列出全部资源类型，数量缓存 10 分钟（避免每页全表统计），
+            // 该类型还没有资源时不显示数量，避免满屏的 0。
+            $resourceTypeCounts = \Illuminate\Support\Facades\Cache::remember(
+                'nav.resource-type-counts',
+                now()->addMinutes(10),
+                fn () => \App\Models\Resource::typeCounts(),
+            );
+            $resourceLinks = [];
+
+            foreach (\App\Models\Resource::TYPE_GROUPS as $typeKey => $typeLabel) {
+                $typeCount = (int) ($resourceTypeCounts[$typeKey] ?? 0);
+
+                $resourceLinks[] = [
+                    'url' => route('resources.index', ['type' => $typeKey]),
+                    'label' => $typeLabel,
+                    'active' => request()->routeIs('resources.index') && request()->query('type') === $typeKey,
+                    'meta' => $typeCount > 0 ? $typeCount : null,
+                ];
+            }
+
+            // 导航项集中定义：桌面端与移动端菜单共用，避免两处维护。
+            // 带 mega / children 的项会渲染出二级（mega 为三级）：桌面端浮层、窄屏折成手风琴。
             $navItems = [
                 ['url' => route('home'), 'label' => '首页', 'active' => request()->routeIs('home', 'posts.*', 'categories.*', 'tags.*')],
-                ['url' => route('tools.index'), 'label' => '在线工具', 'active' => request()->routeIs('tools.*')],
-                ['url' => route('resources.index'), 'label' => '资源下载', 'active' => request()->routeIs('resources.*')],
+                [
+                    'url' => route('tools.index'),
+                    'label' => '在线工具',
+                    'active' => request()->routeIs('tools.*'),
+                    'mega' => $toolMega,
+                    'more_label' => '查看全部工具（'.count($toolCatalog).' 个）',
+                ],
+                [
+                    'url' => route('resources.index'),
+                    'label' => '资源下载',
+                    'active' => request()->routeIs('resources.*'),
+                    'children' => $resourceLinks ?: null,
+                    'more_label' => '查看全部资源',
+                ],
                 ['url' => route('bookmarks.index'), 'label' => '收藏夹', 'active' => request()->routeIs('bookmarks.*')],
-                ['url' => route('hot.index'), 'label' => '热榜', 'active' => request()->routeIs('hot.*')],
+                [
+                    'url' => route('hot.index'),
+                    'label' => '热榜',
+                    'active' => request()->routeIs('hot.*'),
+                    'children' => $hotLinks ?: null,
+                    'more_label' => '查看全部榜单',
+                ],
                 ['url' => route('music.index'), 'label' => '音乐盒', 'active' => request()->routeIs('music.*')],
             ];
 
@@ -80,13 +154,84 @@
             }
         @endphp
 
-        {{-- 桌面端导航：窄屏隐藏，改由右侧「菜单」按钮展开 --}}
+        {{-- 桌面端导航：窄屏隐藏，改由右侧「菜单」按钮展开。
+             带二级的栏目渲染成浮层下拉；「在线工具」是分类 + 工具的三级面板。
+             展开 / 收起逻辑见 resources/js/app.js 的 initSiteNav()。 --}}
         <nav class="hidden items-center gap-1 text-sm font-medium lg:flex">
             @foreach ($navItems as $item)
-                <a href="{{ $item['url'] }}"
-                   class="rounded-lg px-3 py-2 transition hover:bg-slate-100 {{ $item['active'] ? 'text-indigo-600' : 'text-slate-600' }}">
-                    {{ $item['label'] }}
-                </a>
+                @php $hasChildren = ! empty($item['mega']) || ! empty($item['children']); @endphp
+
+                @if (! $hasChildren)
+                    <a href="{{ $item['url'] }}"
+                       class="rounded-lg px-3 py-2 transition hover:bg-slate-100 {{ $item['active'] ? 'text-indigo-600' : 'text-slate-600' }}">
+                        {{ $item['label'] }}
+                    </a>
+                @else
+                    <div class="site-nav-dropdown" data-nav-dropdown>
+                        <a href="{{ $item['url'] }}"
+                           data-nav-dropdown-toggle
+                           aria-expanded="false"
+                           aria-haspopup="true"
+                           class="site-nav-trigger {{ $item['active'] ? 'text-indigo-600' : 'text-slate-600' }}">
+                            {{ $item['label'] }}
+                            <svg class="site-nav-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                                      clip-rule="evenodd" />
+                            </svg>
+                        </a>
+
+                        <div class="site-nav-panel">
+                            @if (! empty($item['mega']))
+                                {{-- 在线工具：每个分类一列，列内是该分类下的工具（可直接点进） --}}
+                                <div class="site-nav-mega">
+                                    @foreach ($item['mega'] as $group)
+                                        <div class="site-nav-mega-group">
+                                            <a href="{{ $group['url'] }}" class="site-nav-mega-title">{{ $group['label'] }}</a>
+
+                                            <ul>
+                                                @foreach ($group['items'] as $child)
+                                                    <li>
+                                                        <a href="{{ $child['url'] }}"
+                                                           class="site-nav-panel-link {{ $child['active'] ? 'is-active' : '' }}">
+                                                            <span class="min-w-0 truncate">{{ $child['label'] }}</span>
+                                                        </a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <ul class="site-nav-list {{ count($item['children']) > 6 ? 'is-columns' : '' }}">
+                                    @foreach ($item['children'] as $child)
+                                        <li>
+                                            <a href="{{ $child['url'] }}"
+                                               class="site-nav-panel-link {{ $child['active'] ? 'is-active' : '' }}">
+                                                <span class="min-w-0 truncate">{{ $child['label'] }}</span>
+
+                                                @if (! empty($child['meta']))
+                                                    <span class="site-nav-meta">{{ $child['meta'] }}</span>
+                                                @endif
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+
+                            @if (! empty($item['more_label']))
+                                <a href="{{ $item['url'] }}" class="site-nav-more">
+                                    {{ $item['more_label'] }}
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <path fill-rule="evenodd"
+                                              d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
+                                              clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endif
             @endforeach
         </nav>
 
@@ -123,14 +268,61 @@
         </div>
     </div>
 
-    {{-- 窄屏展开菜单：栏目 + 后台管理 --}}
+    {{-- 窄屏展开菜单：与桌面端同一份分类数据，折成手风琴（栏目 → 分类 → 工具）。
+         用原生 <details> 实现，无需额外脚本；当前所在栏目默认展开，与跳转后的高亮保持一致。 --}}
     <div id="site-nav-menu" data-nav-menu class="hidden border-t border-slate-200 bg-white lg:hidden">
         <nav class="mx-auto flex w-full max-w-6xl flex-col gap-0.5 px-4 py-3 text-sm font-medium">
             @foreach ($navItems as $item)
-                <a href="{{ $item['url'] }}"
-                   class="rounded-lg px-3 py-2.5 transition hover:bg-slate-100 {{ $item['active'] ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600' }}">
-                    {{ $item['label'] }}
-                </a>
+                @php $hasChildren = ! empty($item['mega']) || ! empty($item['children']); @endphp
+
+                @if (! $hasChildren)
+                    <a href="{{ $item['url'] }}"
+                       class="site-nav-mobile-link {{ $item['active'] ? 'is-active' : '' }}">
+                        {{ $item['label'] }}
+                    </a>
+                @else
+                    <details class="site-nav-mobile-group" @if ($item['active']) open @endif>
+                        <summary class="site-nav-mobile-summary {{ $item['active'] ? 'is-active' : '' }}">
+                            <span>{{ $item['label'] }}</span>
+                            <svg class="site-nav-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                                      clip-rule="evenodd" />
+                            </svg>
+                        </summary>
+
+                        <div class="site-nav-mobile-body">
+                            @if (! empty($item['mega']))
+                                @foreach ($item['mega'] as $group)
+                                    <p class="site-nav-mobile-title">{{ $group['label'] }}</p>
+                                    <div class="site-nav-mobile-chips">
+                                        @foreach ($group['items'] as $child)
+                                            <a href="{{ $child['url'] }}"
+                                               class="site-nav-mobile-chip {{ $child['active'] ? 'is-active' : '' }}">
+                                                {{ $child['label'] }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            @else
+                                @foreach ($item['children'] as $child)
+                                    <a href="{{ $child['url'] }}"
+                                       class="site-nav-mobile-link {{ $child['active'] ? 'is-active' : '' }}">
+                                        <span class="min-w-0 truncate">{{ $child['label'] }}</span>
+
+                                        @if (! empty($child['meta']))
+                                            <span class="site-nav-meta">{{ $child['meta'] }}</span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            @endif
+
+                            @if (! empty($item['more_label']))
+                                <a href="{{ $item['url'] }}" class="site-nav-mobile-all">{{ $item['more_label'] }} →</a>
+                            @endif
+                        </div>
+                    </details>
+                @endif
             @endforeach
         </nav>
     </div>

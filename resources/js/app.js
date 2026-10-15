@@ -211,17 +211,137 @@ function initBackToTop() {
     paint();
 }
 
+/**
+ * 顶部导航的二级下拉（桌面端浮层）。
+ *
+ * 事件都绑在 document 上（委托）：pjax 换页会替换整个 #page-shell（含导航），
+ * 委托绑定一次即可一直有效，换页后新渲染出来的下拉不用重新绑定。
+ *
+ * 交互约定：
+ * - 支持悬停的设备：鼠标移入即展开，移开延迟 200ms 收起（鼠标落到面板上时不收起），
+ *   点击栏目名仍正常跳转到该栏目首页；
+ * - 触屏设备：点击栏目名展开 / 收起、不跳转，否则一碰就跳走、看不到子项；
+ * - 点击面板之外、按 Esc、窗口尺寸变化、切页后都会收起。
+ */
+function initSiteNav() {
+    const canHover = window.matchMedia('(hover: hover)').matches;
+    let closeTimer = null;
+
+    const dropdowns = () => Array.from(document.querySelectorAll('[data-nav-dropdown]'));
+
+    function close(dropdown) {
+        dropdown.classList.remove('is-open');
+        dropdown.querySelector('[data-nav-dropdown-toggle]')?.setAttribute('aria-expanded', 'false');
+    }
+
+    function closeAll() {
+        dropdowns().forEach(close);
+    }
+
+    /** 面板靠右时会超出视口，向左回收（需在展开、量到宽度之后再调用）。 */
+    function position(dropdown) {
+        const panel = dropdown.querySelector('.site-nav-panel');
+
+        if (!panel) {
+            return;
+        }
+
+        panel.style.left = '';
+
+        const overflow = dropdown.getBoundingClientRect().left + panel.offsetWidth - window.innerWidth + 16;
+
+        if (overflow > 0) {
+            panel.style.left = `${-overflow}px`;
+        }
+    }
+
+    function open(dropdown) {
+        window.clearTimeout(closeTimer);
+        closeAll();
+        dropdown.classList.add('is-open');
+        dropdown.querySelector('[data-nav-dropdown-toggle]')?.setAttribute('aria-expanded', 'true');
+        position(dropdown);
+    }
+
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest?.('[data-nav-dropdown-toggle]');
+
+        if (toggle) {
+            if (! canHover) {
+                event.preventDefault();
+
+                const dropdown = toggle.closest('[data-nav-dropdown]');
+
+                if (dropdown.classList.contains('is-open')) {
+                    close(dropdown);
+                } else {
+                    open(dropdown);
+                }
+            }
+
+            return;
+        }
+
+        if (! event.target.closest?.('[data-nav-dropdown]')) {
+            closeAll();
+        }
+    });
+
+    if (canHover) {
+        document.addEventListener('mouseover', (event) => {
+            const dropdown = event.target.closest?.('[data-nav-dropdown]');
+
+            if (dropdown && ! dropdown.classList.contains('is-open')) {
+                open(dropdown);
+            }
+        });
+
+        document.addEventListener('mouseout', (event) => {
+            const dropdown = event.target.closest?.('[data-nav-dropdown]');
+
+            if (! dropdown) {
+                return;
+            }
+
+            const next = event.relatedTarget;
+
+            // 移到下拉内部（含面板）不算离开
+            if (next && dropdown.contains(next)) {
+                return;
+            }
+
+            // 延迟收起，并在关闭前复核 :hover：鼠标斜向移入面板时不会被误判为离开
+            closeTimer = window.setTimeout(() => {
+                if (! dropdown.matches(':hover')) {
+                    close(dropdown);
+                }
+            }, 200);
+        });
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAll();
+        }
+    });
+
+    window.addEventListener('resize', closeAll);
+    document.addEventListener('pjax:navigate', closeAll);
+}
+
 if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             initCopyText();
             initMobileNav();
+            initSiteNav();
             initBackToTop();
             initThemeToggle();
         });
     } else {
         initCopyText();
         initMobileNav();
+        initSiteNav();
         initBackToTop();
         initThemeToggle();
     }
