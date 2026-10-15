@@ -1,5 +1,8 @@
-{{-- 音乐盒播放器：常驻左下角，切换页面时自动收成迷你条并继续播放 --}}
-@php $musicTracks = $site['music_tracks'] ?? []; @endphp
+{{-- 音乐盒播放器：常驻左下角，切换页面时自动收成迷你条并继续播放。
+
+     这段是「按需加载」的片段：首屏不渲染，由 /music/player 在用户点播放时返回，
+     前端插入 DOM 后再执行 music-player.js。歌单由控制器传入。 --}}
+@php $musicTracks = $musicTracks ?? []; @endphp
 
 @if ($musicTracks !== [])
     <script type="application/json" id="music-box-tracks">@json($musicTracks)</script>

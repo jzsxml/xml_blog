@@ -19,6 +19,7 @@ trait ClearsNavCache
         $forget = static function (): void {
             try {
                 Cache::forget(AppServiceProvider::NAV_CACHE_KEY);
+                Cache::forget(AppServiceProvider::HAS_MUSIC_CACHE_KEY);
                 Cache::forget(AppServiceProvider::MUSIC_CACHE_KEY);
             } catch (Throwable) {
                 // 缓存存储暂不可用（例如还没跑迁移）时忽略，下次请求会重新写入

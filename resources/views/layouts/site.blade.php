@@ -460,7 +460,11 @@
     </script>
 @endif
 
-{{-- 音乐盒播放器：在 #page-shell 之外，切页不销毁，播放不会中断 --}}
-@include('partials.music-player')
+{{-- 音乐盒：按需加载。首屏只输出右下角一个入口按钮（没有播放器、没有歌单），
+     用户点击后才由前端去 /music/player 取播放器片段并执行 music-player.js。
+     播放器始终挂在 #page-shell 之外，加载后切页不会中断播放。 --}}
+@if ($site['has_music'] ?? false)
+    @include('partials.music-launcher')
+@endif
 </body>
 </html>

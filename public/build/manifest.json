@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BSbWPUBv.css",
+    "file": "assets/app-CWqFPtfc.css",
     "name": "app",
     "names": [
       "app.css"
@@ -150,10 +150,16 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-YJBwqiQw.js",
+    "file": "assets/app-QV_Y2ipY.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_preload-helper-CwIXHf_L.js"
+    ],
+    "dynamicImports": [
+      "resources/js/music-player.js"
+    ]
   },
   "resources/js/blog-bookmarks.js": {
     "file": "assets/blog-bookmarks-Ds_K5Nt_.js",
@@ -221,6 +227,12 @@
       "assets/editor-DVB7LGv8.css"
     ]
   },
+  "resources/js/music-player.js": {
+    "file": "assets/music-player-FKCqsDLU.js",
+    "name": "music-player",
+    "src": "resources/js/music-player.js",
+    "isDynamicEntry": true
+  },
   "resources/js/tools/calendar.js": {
     "file": "assets/calendar-C0XHCSBA.js",
     "name": "calendar",
@@ -250,14 +262,14 @@
     ]
   },
   "resources/js/tools/code.js": {
-    "file": "assets/code-_6kYamIS.js",
+    "file": "assets/code-2om39FAn.js",
     "name": "code",
     "src": "resources/js/tools/code.js",
     "isEntry": true,
     "imports": [
+      "_preload-helper-CwIXHf_L.js",
       "_shared-pVM0hZZn.js",
-      "_html-minify-DGz9DBgm.js",
-      "_preload-helper-CwIXHf_L.js"
+      "_html-minify-DGz9DBgm.js"
     ],
     "dynamicImports": [
       "node_modules/prettier/standalone.mjs",
@@ -271,14 +283,14 @@
     ]
   },
   "resources/js/tools/crypto-extra.js": {
-    "file": "assets/crypto-extra-KdITwkkN.js",
+    "file": "assets/crypto-extra-hiMRMjqO.js",
     "name": "crypto-extra",
     "src": "resources/js/tools/crypto-extra.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
-      "_shared-pVM0hZZn.js",
       "_preload-helper-CwIXHf_L.js",
+      "_shared-pVM0hZZn.js",
       "_crypto-js-CVnec8Z5.js"
     ],
     "dynamicImports": [
@@ -318,15 +330,15 @@
     ]
   },
   "resources/js/tools/format.js": {
-    "file": "assets/format-0j6T8ELC.js",
+    "file": "assets/format-CGa6o07-.js",
     "name": "format",
     "src": "resources/js/tools/format.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
+      "_preload-helper-CwIXHf_L.js",
       "_shared-pVM0hZZn.js",
       "_html-minify-DGz9DBgm.js",
-      "_preload-helper-CwIXHf_L.js",
       "_markup-utils-BbD3GTYp.js",
       "_esm-Dnt3XeLP.js"
     ],

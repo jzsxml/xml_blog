@@ -61,6 +61,8 @@ Route::get('/hot/{hotPlatform:slug}', [HotController::class, 'show'])->name('hot
 // 路由参数统一叫 music，控制器方法签名也用 MusicTrack $music，走隐式模型绑定。
 // 注意：不要改用 Route::bind()——线上执行 route:cache 后 binders 不会被缓存，绑定会失效。
 Route::get('/music', [MusicController::class, 'index'])->name('music.index');
+// 播放器片段：首屏不渲染播放器，用户点播放时才来取这一段（按需加载）
+Route::get('/music/player', [MusicController::class, 'player'])->name('music.player');
 Route::get('/music/{music}/audio', MusicAudioController::class)->name('music.audio');
 Route::get('/music/{music}/cover', MusicCoverController::class)->name('music.cover');
 Route::get('/music/{music}/play', [MusicController::class, 'play'])->name('music.play');

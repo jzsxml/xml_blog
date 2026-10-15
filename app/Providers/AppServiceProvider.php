@@ -21,9 +21,41 @@ class AppServiceProvider extends ServiceProvider
     public const NAV_CACHE_KEY = 'layout:site-nav';
 
     /**
-     * 播放器歌单缓存键。
+     * 「有没有可播放曲目」缓存键：首屏只需要这个布尔值。
+     */
+    public const HAS_MUSIC_CACHE_KEY = 'layout:has-music';
+
+    /**
+     * 播放器歌单缓存键：等用户点播放、按需拉取播放器时再用。
      */
     public const MUSIC_CACHE_KEY = 'layout:music-playlist';
+
+    /**
+     * 是否存在可播放的曲目。
+     *
+     * 播放器改成按需加载后，首屏不再输出歌单，只靠这个布尔值决定要不要渲染
+     * 右下角的音乐盒入口按钮。
+     */
+    public static function hasMusic(): bool
+    {
+        return Cache::remember(
+            self::HAS_MUSIC_CACHE_KEY,
+            now()->addMinutes(10),
+            fn () => MusicTrack::query()->published()->exists(),
+        );
+    }
+
+    /**
+     * 播放器歌单（带缓存）：播放器片段被按需拉取时由控制器调用。
+     */
+    public static function musicPlaylist(): array
+    {
+        return Cache::remember(
+            self::MUSIC_CACHE_KEY,
+            now()->addMinutes(10),
+            fn () => MusicTrack::playlist(),
+        );
+    }
 
     /**
      * Register any application services.
@@ -85,12 +117,9 @@ class AppServiceProvider extends ServiceProvider
                 'donation' => SiteSettings::donation(),
                 'status' => SiteSettings::status(),
                 'status_label' => SiteSettings::statusLabel(),
-                // 播放器歌单：每个前台页面都要输出给播放器，同样缓存
-                'music_tracks' => Cache::remember(
-                    self::MUSIC_CACHE_KEY,
-                    now()->addMinutes(10),
-                    fn () => MusicTrack::playlist(),
-                ),
+                // 播放器按需加载：首屏只带一个布尔值（决定要不要渲染入口按钮），
+                // 播放器 HTML 与歌单等用户点播放时再取
+                'has_music' => self::hasMusic(),
                 'keywords' => trim((string) SiteSettings::get('seo_keywords')),
                 'robots_index' => SiteSettings::bool('seo_robots_index'),
                 'copyright' => SiteSettings::copyright(),

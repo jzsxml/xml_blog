@@ -1,8 +1,9 @@
-// 无刷新页面切换（让音乐盒播放器跨页继续播放）与音乐盒播放器
+// 无刷新页面切换（让按需加载的播放器跨页继续播放）
 import './pjax.js';
-import './music-player.js';
 // 跳转加载提示：普通整页跳转与 pjax 无刷新切换都会出现顶部进度条
 import './page-loading.js';
+// 音乐盒播放器改为「按需加载」：这里不再静态引入，
+// 由 initMusicBox() 在用户点播放时 import('./music-player.js')，避免每个页面都带上播放器。
 
 /**
  * 站点通用交互：复制文本（如网盘提取码）。
@@ -329,12 +330,104 @@ function initSiteNav() {
     document.addEventListener('pjax:navigate', closeAll);
 }
 
+/**
+ * 音乐盒按需加载。
+ *
+ * 页面里只放一个入口按钮：播放器 HTML、歌单数据与播放器脚本都不进首屏。
+ * 用户点右下角入口、或在音乐盒页点「播放全部 / 某首播放」时，才去
+ * /music/player 取播放器片段插入 DOM，再 import 播放器脚本。
+ * 播放器始终挂在 #page-shell 之外，加载之后站内切页不会中断播放。
+ */
+let musicPlayerUrl = '/music/player';
+let musicBoxLoading = null;
+
+function loadMusicBox() {
+    if (musicBoxLoading) {
+        return musicBoxLoading;
+    }
+
+    musicBoxLoading = (async () => {
+        try {
+            const response = await fetch(musicPlayerUrl, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+
+            if (! response.ok) {
+                return false;
+            }
+
+            const html = await response.text();
+
+            // 没有歌时后端返回空片段，这里直接跳过
+            if (! html.includes('data-mb')) {
+                return false;
+            }
+
+            document.body.insertAdjacentHTML('beforeend', html);
+
+            // 入口按钮让位给播放器自己的按钮
+            document.querySelector('[data-mb-launcher]')?.remove();
+
+            await import('./music-player.js');
+
+            return true;
+        } catch (error) {
+            return false;
+        } finally {
+            musicBoxLoading = null;
+        }
+    })();
+
+    return musicBoxLoading;
+}
+
+function initMusicBox() {
+    const launcher = document.querySelector('[data-mb-launcher]');
+
+    // 没有可播放的曲目时布局不会渲染入口按钮，这里也就无需按需加载
+    if (! launcher) {
+        return;
+    }
+
+    musicPlayerUrl = launcher.dataset.url || musicPlayerUrl;
+
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest?.('[data-mb-launcher], [data-music-play-all], [data-music-play]');
+
+        if (! trigger) {
+            return;
+        }
+
+        // 播放器已经在页面里：交给 music-player.js 自己的处理，避免重复触发
+        if (document.querySelector('[data-mb]')) {
+            return;
+        }
+
+        event.preventDefault();
+
+        loadMusicBox().then((loaded) => {
+            if (! loaded) {
+                return;
+            }
+
+            // 把这一次点击补交给刚初始化的播放器，避免「点了没反应」
+            if (trigger.isConnected) {
+                trigger.click();
+            } else {
+                document.querySelector('[data-mb-open]')?.click();
+            }
+        });
+    });
+}
+
 if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             initCopyText();
             initMobileNav();
             initSiteNav();
+            initMusicBox();
             initBackToTop();
             initThemeToggle();
         });
@@ -342,6 +435,7 @@ if (typeof document !== 'undefined') {
         initCopyText();
         initMobileNav();
         initSiteNav();
+        initMusicBox();
         initBackToTop();
         initThemeToggle();
     }
