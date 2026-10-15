@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Blog;
 
 use App\Http\Controllers\Controller;
+use App\Models\HotItem;
 use App\Models\HotPlatform;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -28,10 +29,19 @@ class HotController extends Controller
         $slug = trim((string) $request->query('platform', ''));
         $activePlatform = $slug === '' ? null : $platforms->firstWhere('slug', $slug);
 
-        // 聚合模式：每个平台只取前若干条，完整榜单进平台页查看
+        // 聚合模式：每个平台只预览前若干条。
+        // 这里一次取回全部平台的条目、在内存里按平台分组截取，
+        // 而不是每个平台各查一次 —— 平台多的时候那就是十几次查询的 N+1。
+        $previewItems = HotItem::query()
+            ->whereIn('platform_id', $platforms->pluck('id'))
+            ->orderBy('platform_id')
+            ->ranked()
+            ->get()
+            ->groupBy('platform_id');
+
         $platforms->each(fn (HotPlatform $platform) => $platform->setRelation(
             'items',
-            $platform->items()->take(self::PREVIEW_ITEMS)->get(),
+            $previewItems->get($platform->id, collect())->take(self::PREVIEW_ITEMS)->values(),
         ));
 
         return view('blog.hot', [

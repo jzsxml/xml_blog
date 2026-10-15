@@ -267,12 +267,51 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 3. `composer install --optimize-autoloader --no-dev`
 4. `php artisan migrate --force`；演示数据（`db:seed`）仅在全新库且需要时执行，上线后务必修改演示账号 `admin@example.com` 的密码
 5. `npm install && npm run build`
-6. 缓存加速：`php artisan config:cache && php artisan route:cache && php artisan view:cache`（更新代码后需重新执行）
+6. **缓存加速（必做）**：`php artisan optimize`（等价于 `config:cache` + `route:cache` + `view:cache`，仓库也提供 `composer run optimize`）。**每次更新代码后都要重新执行**，否则可能继续读旧的配置 / 路由 / 视图缓存
 7. Nginx 站点根目录指向 `public/`，配置 `try_files $uri $uri/ /index.php?$query_string`；全站 HTTPS，并在 `.env` 开启 `SESSION_SECURE_COOKIE=true`
 8. 常驻进程与调度：
    - 队列：`php artisan queue:work --sleep=1 --tries=3`（用 supervisor 常驻）
    - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`（热榜采集已注册在 `routes/console.php`，每 20 分钟自动跑一次 `hot:fetch`）
 9. 目录权限：`storage/`、`bootstrap/cache/` 与 `database/`（SQLite 时含数据库文件）对 PHP 进程可写
+
+### 页面加载慢，按这个顺序排查
+
+本站每页只有十几次查询、前端资源也做了哈希与缓存，正常情况下 TTFB 在几十毫秒。线上明显偏慢时，越靠前的项收益越大：
+
+1. **PHP OPcache 必须开启**（最常见的原因）。`php.ini`：
+
+   ```ini
+   opcache.enable=1
+   opcache.memory_consumption=128
+   opcache.max_accelerated_files=20000
+   opcache.validate_timestamps=0   ; 生产建议关闭，改代码后重启 php-fpm
+   ```
+
+2. **生产缓存**：`php artisan optimize`（更新代码后重跑）。可用 `php artisan about` 确认已生效。
+3. **会话 / 缓存别用数据库驱动**：`.env` 用 `SESSION_DRIVER=file`、`CACHE_STORE=file`（生产示例已默认如此）。数据库驱动每个请求都要多读写一次库，用 SQLite 时还会和其他写入抢锁；内存富余就上 redis（`CACHE_STORE=redis`、`SESSION_DRIVER=redis`，需 phpredis 扩展）。
+4. **Nginx 开压缩与静态资源强缓存**（Vite 产物带内容哈希，可放心长缓存）：
+
+   ```nginx
+   gzip on;
+   gzip_comp_level 5;
+   gzip_min_length 1024;
+   gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+   location /build/ {
+       expires 1y;
+       add_header Cache-Control "public, immutable";
+       access_log off;
+   }
+   ```
+
+   有条件再启用 brotli，并把 HTTP/2 打开（`listen 443 ssl http2;`）。
+5. **确认不是调试模式**：`APP_ENV=production`、`APP_DEBUG=false`。开着 debug 会禁用部分缓存、并写入大量日志。
+6. **确认 `public/vite.hot` 不存在**：它是本地 `npm run dev` 的开发标记；线上一旦残留，页面会去连不存在的 Vite 开发服务器，资源一直转圈。删掉它，并确保执行过 `npm run build`。
+7. **访客记录已在响应之后写库**（中间件走 `terminate()`），不占用页面响应时间；不需要访客统计时，可在 `bootstrap/app.php` 里去掉 `RecordVisit`。
+8. **SQLite 写入争用**：内容量不大时 SQLite 完全够用；但并发写多（大量采集、访客记录、后台操作）会互相等锁，建议换 MySQL / MariaDB，并给 `posts`、`hot_items` 等表加好索引。
+9. **定位慢在哪**：`php artisan about` 看驱动与版本；`storage/logs/laravel.log` 看异常与慢请求；数据库侧开慢查询日志。
+
+> 顺带一提：热榜聚合页原先每个平台各查一次榜单（平台多时十几次查询），现已合并为一次查询后在内存里分组；前台导航用到的单页 / 热榜平台 / 播放器歌单也做了缓存（后台改动会立即失效，10 分钟只是兜底）。
 
 ### 热榜自动采集
 
@@ -298,6 +337,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 - [ ] 备份策略：SQLite 数据库文件（或 MySQL）+ `storage/app/private`（LOGO、收款码等上传图片）定期备份
 - [ ] 自检：`php artisan about` 无异常；`/`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
 - [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到各平台（含腾讯 / 网易 / 新浪 / 凤凰）的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
+- [ ] 性能：已执行 `php artisan optimize`；OPcache 已开启（`php -i | grep opcache`）；`public/vite.hot` 不存在；Nginx 已开 gzip 与 `/build/` 强缓存；`SESSION_DRIVER` / `CACHE_STORE` 不是 `database`
 
 ## 常见问题
 

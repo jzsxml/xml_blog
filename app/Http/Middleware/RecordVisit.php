@@ -30,15 +30,23 @@ class RecordVisit
 
     public function handle(Request $request, Closure $next): Response
     {
-        $response = $next($request);
+        // 真正的记录放到 terminate()：不占用页面响应时间
+        return $next($request);
+    }
 
+    /**
+     * 响应发送给浏览器之后才写访客记录。
+     *
+     * 记录包含一次数据库写入，IP 归属地查询还要读离线库；放在响应之后，
+     * 这部分耗时就不会算进「页面加载时间」，慢库 / 慢磁盘时体感差别很明显。
+     */
+    public function terminate(Request $request, Response $response): void
+    {
         try {
             $this->record($request, $response);
         } catch (Throwable) {
             // 访客记录失败不应影响正常访问
         }
-
-        return $response;
     }
 
     /**

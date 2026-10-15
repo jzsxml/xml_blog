@@ -48,6 +48,9 @@
             "npm install --ignore-scripts",
             "npm run build"
         ],
+        "optimize": [
+            "@php artisan optimize"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"

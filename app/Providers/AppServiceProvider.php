@@ -3,16 +3,28 @@
 namespace App\Providers;
 
 use App\Models\Block;
+use App\Models\HotPlatform;
 use App\Models\MusicTrack;
 use App\Models\Page;
 use App\Services\SiteSettings;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /**
+     * 前台导航数据（单页列表 + 热榜平台）缓存键。
+     */
+    public const NAV_CACHE_KEY = 'layout:site-nav';
+
+    /**
+     * 播放器歌单缓存键。
+     */
+    public const MUSIC_CACHE_KEY = 'layout:music-playlist';
+
     /**
      * Register any application services.
      */
@@ -40,9 +52,27 @@ class AppServiceProvider extends ServiceProvider
         // 与 vite.config.js 的 hotFile 配置保持一致。
         Vite::useHotFile(public_path('vite.hot'));
 
-        // 前台导航中的单页由后台「单页管理」维护
+        // 前台导航数据：导航里的单页（后台「单页管理」维护）与热榜平台。
+        // 几乎每个前台页面都要用，缓存成一条，省掉每页 1~2 次查询；
+        // 相关模型保存 / 删除时会清掉这个缓存（见 Models\Concerns\ClearsNavCache），
+        // 10 分钟只是兜底过期时间。
         View::composer('layouts.site', function ($view) {
-            $view->with('navPages', Page::query()->inNav()->get());
+            $view->with('navData', Cache::remember(
+                self::NAV_CACHE_KEY,
+                now()->addMinutes(10),
+                fn () => [
+                    'pages' => Page::query()->inNav()->get()
+                        ->map(fn (Page $page) => ['title' => $page->title, 'slug' => $page->slug])
+                        ->all(),
+                    'hot_platforms' => HotPlatform::query()->enabled()->ordered()->withCount('items')->get()
+                        ->map(fn (HotPlatform $platform) => [
+                            'name' => $platform->name,
+                            'slug' => $platform->slug,
+                            'items_count' => $platform->items_count,
+                        ])
+                        ->all(),
+                ],
+            ));
         });
 
         // 网站配置：站点名称、页脚版权/备案、统计代码等，由后台「网站配置」维护
@@ -55,7 +85,12 @@ class AppServiceProvider extends ServiceProvider
                 'donation' => SiteSettings::donation(),
                 'status' => SiteSettings::status(),
                 'status_label' => SiteSettings::statusLabel(),
-                'music_tracks' => MusicTrack::playlist(),
+                // 播放器歌单：每个前台页面都要输出给播放器，同样缓存
+                'music_tracks' => Cache::remember(
+                    self::MUSIC_CACHE_KEY,
+                    now()->addMinutes(10),
+                    fn () => MusicTrack::playlist(),
+                ),
                 'keywords' => trim((string) SiteSettings::get('seo_keywords')),
                 'robots_index' => SiteSettings::bool('seo_robots_index'),
                 'copyright' => SiteSettings::copyright(),

@@ -81,17 +81,15 @@
                 ];
             }
 
-            // 「热榜」二级：数据库里已启用的平台，随后台增删自动变化
-            $hotLinks = \App\Models\HotPlatform::query()
-                ->enabled()
-                ->ordered()
-                ->withCount('items')
-                ->get()
-                ->map(fn ($platform) => [
-                    'url' => route('hot.show', $platform),
-                    'label' => $platform->name,
-                    'active' => request()->routeIs('hot.show') && request()->route('hotPlatform')?->is($platform),
-                    'meta' => $platform->items_count,
+            // 「热榜」二级：已启用平台，取自 AppServiceProvider 里缓存好的导航数据
+            // （缓存随后台增删平台自动失效，这里不再重复查库）
+            $currentHotSlug = request()->routeIs('hot.show') ? request()->route('hotPlatform')?->slug : null;
+            $hotLinks = collect($navData['hot_platforms'] ?? [])
+                ->map(fn (array $platform) => [
+                    'url' => route('hot.show', $platform['slug']),
+                    'label' => $platform['name'],
+                    'active' => $currentHotSlug === $platform['slug'],
+                    'meta' => $platform['items_count'],
                 ])
                 ->all();
 
@@ -144,12 +142,12 @@
                 ['url' => route('music.index'), 'label' => '音乐盒', 'active' => request()->routeIs('music.*')],
             ];
 
-            // 导航中的单页由后台「单页管理」维护
-            foreach ($navPages ?? [] as $navPage) {
+            // 导航中的单页由后台「单页管理」维护（数据同样来自缓存好的导航数据）
+            foreach ($navData['pages'] ?? [] as $navPage) {
                 $navItems[] = [
-                    'url' => route('pages.show', $navPage),
-                    'label' => $navPage->title,
-                    'active' => $currentPageSlug === $navPage->slug,
+                    'url' => route('pages.show', $navPage['slug']),
+                    'label' => $navPage['title'],
+                    'active' => $currentPageSlug === $navPage['slug'],
                 ];
             }
         @endphp
