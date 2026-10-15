@@ -21,7 +21,7 @@ return [
     'enabled' => (bool) env('TOOL_MUSIC_ENABLED', true),
 
     // 边车服务地址：必须是本机地址，边车自身也只监听回环
-    'endpoint' => rtrim((string) env('TOOL_MUSIC_ENDPOINT', 'http://127.0.0.1:8765'), '/'),
+    'endpoint' => rtrim((string) env('TOOL_MUSIC_ENDPOINT', 'http://127.0.0.1:18765'), '/'),
 
     // 访问令牌：与 music-service/.env 里的 METING_TOKEN 填同一个值，留空则接口直接报错
     'token' => trim((string) env('TOOL_MUSIC_TOKEN', '')),
@@ -55,19 +55,27 @@ return [
     |
     | 另外两家（酷我、百度）的搜索接口实测已不再返回数据，故未接入。
     |
+    | page 是「原曲页面」的地址模板：{id} 会替换成搜索结果里的歌曲标识，
+    | 前台每首歌右侧的「原站」链接用它拼接。用模板而不是写死在代码里，
+    | 是因为平台改版换域名时改这一行就行，不必动 PHP。
+    |
     */
     'platforms' => [
         'kugou' => [
             'label' => '酷狗音乐',
             'playable' => true,
+            'page' => 'https://www.kugou.com/song/#hash={id}',
         ],
         'tencent' => [
             'label' => 'QQ 音乐',
             'playable' => true,
+            // 旧的 /n/ryqq/songDetail/ 会 302 到这里，直接用新地址省一跳
+            'page' => 'https://y.qq.com/n/ryqq_v2/songDetail/{id}',
         ],
         'netease' => [
             'label' => '网易云音乐',
             'playable' => false,
+            'page' => 'https://music.163.com/#/song?id={id}',
         ],
     ],
 ];

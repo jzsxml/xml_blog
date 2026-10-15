@@ -238,7 +238,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `BILIBILI_TIMEOUT` | B 站接口超时秒数，默认 15 |
 | `SHORT_VIDEO_DOUYIN_COOKIE` / `SHORT_VIDEO_KUAISHOU_COOKIE` / `SHORT_VIDEO_XIAOHONGSHU_COOKIE` | 对应平台登录后的完整 Cookie，显著提高解析成功率 |
 | `SHORT_VIDEO_TIMEOUT` / `SHORT_VIDEO_CACHE_TTL` / `SHORT_VIDEO_STREAM_TTL` | 请求超时、结果缓存、预览代理签名有效期 |
-| `TOOL_MUSIC_ENABLED` / `TOOL_MUSIC_ENDPOINT` / `TOOL_MUSIC_TOKEN` | 音乐搜索：是否启用、边车服务地址（默认 `http://127.0.0.1:8765`）与访问令牌；令牌需与 `music-service/.env` 的 `METING_TOKEN` 一致，留空则音乐搜索不可用 |
+| `TOOL_MUSIC_ENABLED` / `TOOL_MUSIC_ENDPOINT` / `TOOL_MUSIC_TOKEN` | 音乐搜索：是否启用、边车服务地址（默认 `http://127.0.0.1:18765`）与访问令牌；令牌需与 `music-service/.env` 的 `METING_TOKEN` 一致，留空则音乐搜索不可用 |
 | `TOOL_MUSIC_TIMEOUT` / `TOOL_MUSIC_CACHE_TTL` / `TOOL_MUSIC_LIMIT` / `TOOL_MUSIC_BITRATE` / `TOOL_MUSIC_STREAM_TTL` | 音乐搜索：请求超时、搜索结果缓存、单平台返回条数、期望码率、试听代理签名有效期 |
 
 > 抖音必须使用带登录态的 Cookie（如 `sessionid`、`ttwid` 等），只填设备标识会按游客处理并解析失败。
@@ -317,12 +317,12 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
    pm2 save
    ```
 
-   宝塔面板可用「Node 项目」添加：启动文件 `server.mjs`、运行目录 `music-service`、端口 `8765`、绑定 `127.0.0.1`。
+   宝塔面板可用「Node 项目」添加：启动文件 `server.mjs`、运行目录 `music-service`、端口 `18765`、绑定 `127.0.0.1`。
 
 4. 确认服务正常，再回站点执行 `php artisan optimize` 让新令牌生效：
 
    ```bash
-   curl http://127.0.0.1:8765/health
+   curl http://127.0.0.1:18765/health
    # {"ok":true,"platforms":["netease","tencent","kugou","kuwo","baidu"],...}
    ```
 
@@ -410,7 +410,7 @@ cd music-service && npm update @meting/core && pm2 restart xml-blog-music
 - [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到各平台（含腾讯 / 网易 / 新浪 / 凤凰）的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
 - [ ] 性能：已执行 `php artisan optimize`；OPcache 已开启（`php -i | grep opcache`）；`public/vite.hot` 不存在；Nginx 已开 gzip 与 `/build/` 强缓存；`SESSION_DRIVER` / `CACHE_STORE` 不是 `database`
 - [ ] 本次新增过页面 / 工具的话：新的 JS 模块已登记进 `vite.config.js` 的 `input` 列表并重新执行过 `npm run build`（否则该页会报 `Unable to resolve asset resource`，见下）
-- [ ] 音乐搜索（可选组件）：`music-service` 已执行 `npm install --omit=dev` 并常驻，`TOOL_MUSIC_TOKEN` 与 `music-service/.env` 的 `METING_TOKEN` 一致；`curl http://127.0.0.1:8765/health` 返回 `"ok":true`，`/tools/music` 搜索能出结果且免费曲目可试听
+- [ ] 音乐搜索（可选组件）：`music-service` 已执行 `npm install --omit=dev` 并常驻，`TOOL_MUSIC_TOKEN` 与 `music-service/.env` 的 `METING_TOKEN` 一致；`curl http://127.0.0.1:18765/health` 返回 `"ok":true`，`/tools/music` 搜索能出结果且免费曲目可试听
 
 ## 常见问题
 

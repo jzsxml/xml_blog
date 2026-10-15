@@ -54,6 +54,7 @@ class MusicService
                 'key' => (string) $key,
                 'label' => (string) ($meta['label'] ?? $key),
                 'playable' => (bool) ($meta['playable'] ?? false),
+                'page' => (string) ($meta['page'] ?? ''),
             ];
         }
 
@@ -118,7 +119,7 @@ class MusicService
             }
 
             foreach ($resultSongs as $song) {
-                $songs[] = $this->formatSong($song, $site, $meta['label'], $meta['playable']);
+                $songs[] = $this->formatSong($song, $site, $meta);
             }
         }
 
@@ -227,9 +228,10 @@ class MusicService
      * 统一成前台直接可用的结构。
      *
      * @param  array<string, mixed>  $song
+     * @param  array{key: string, label: string, playable: bool, page: string}  $platform
      * @return array<string, mixed>
      */
-    protected function formatSong(array $song, string $site, string $label, bool $playable): array
+    protected function formatSong(array $song, string $site, array $platform): array
     {
         $artists = array_values(array_filter(array_map(
             static fn ($item): string => trim((string) $item),
@@ -242,13 +244,29 @@ class MusicService
             // 同一首歌在不同平台是不同 id，试听入参必须带上平台
             'key' => $site.':'.$id,
             'site' => $site,
-            'site_label' => $label,
-            'playable' => $playable,
+            'site_label' => $platform['label'],
+            'playable' => $platform['playable'],
             'id' => $id,
+            'page_url' => $this->pageUrl($platform['page'], $id),
             'name' => (string) ($song['name'] ?? '未知歌曲'),
             'artist' => implode(' / ', $artists),
             'album' => (string) ($song['album'] ?? ''),
         ];
+    }
+
+    /**
+     * 拼出歌曲在原平台的页面地址。
+     *
+     * 它除了给用户一条「去官方客户端听」的路，也是网易云这类只做搜索展示的平台唯一的收听入口，
+     * 所以拿不到 id 时返回空串，由前台把链接整个省掉。
+     */
+    protected function pageUrl(string $template, string $id): string
+    {
+        if ($template === '' || $id === '') {
+            return '';
+        }
+
+        return str_replace('{id}', rawurlencode($id), $template);
     }
 
     /**

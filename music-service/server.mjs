@@ -87,7 +87,7 @@ function persistToken(token) {
 loadEnvFile();
 
 const HOST = process.env.METING_HOST || '127.0.0.1';
-const PORT = Number(process.env.METING_PORT || 8765);
+const PORT = Number(process.env.METING_PORT || 18765);
 const TIMEOUT = Math.max(3, Number(process.env.METING_TIMEOUT || 10)) * 1000;
 const CACHE_TTL = Math.max(0, Number(process.env.METING_CACHE_TTL || 300)) * 1000;
 const MAX_LIMIT = 50;

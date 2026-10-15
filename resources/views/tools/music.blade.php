@@ -123,8 +123,10 @@
                 <h2 class="tool-label">使用说明</h2>
                 <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-slate-500">
                     <li>· 搜索与地址解析由本站自建的音乐服务完成，不经过第三方公开接口，也没有广告与跳转。</li>
-                    <li>· <strong class="font-medium text-slate-600">只有免费曲目能试听</strong>：平台对需要付费或版权受限的曲子会明确拒绝，此时会提示「需要付费」，换一首即可。</li>
-                    <li>· 网易云音乐当前只提供搜索展示，不提供站内试听；需要收听请到该平台客户端。</li>
+                    <li>· 结果<strong class="font-medium text-slate-600">按平台分组</strong>展示，点标题右侧的「收起 / 展开」可以折叠某个平台。</li>
+                    <li>· 每首歌右侧的<strong class="font-medium text-slate-600">「原站」</strong>会跳到该平台的原曲页面，可以用官方客户端收听。</li>
+                    <li>· <strong class="font-medium text-slate-600">只有免费曲目能站内试听</strong>：平台对需要付费或版权受限的曲子会明确拒绝，此时会提示「需要付费」，换一首即可。</li>
+                    <li>· 网易云音乐当前只做搜索展示，不提供站内试听，请用「去原站收听」到该平台官方客户端。</li>
                     <li>· 试听是站内转发，音频不会保存到服务器；已解析的地址带签名与有效期，过期后重新点「试听」即可。</li>
                     <li>· 本工具仅供个人试听与检索使用，请勿用于下载或传播。</li>
                 </ul>

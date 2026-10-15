@@ -20,7 +20,7 @@ class MetingClient
 {
     public function endpoint(): string
     {
-        return (string) config('tool_music.endpoint', 'http://127.0.0.1:8765');
+        return (string) config('tool_music.endpoint', 'http://127.0.0.1:18765');
     }
 
     /**

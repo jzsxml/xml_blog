@@ -1,13 +1,13 @@
 import { initToolkit, postJson, toast } from './shared.js';
 
 /**
- * 音乐搜索：跨平台搜歌 + 站内试听。
+ * 音乐搜索：跨平台搜歌、按平台分组展示、站内试听。
  *
- * 歌名、歌手、专辑都来自外部平台，一律用 textContent 写入 DOM；
+ * 歌名、歌手、专辑、原站地址都来自外部平台，一律用 textContent / setAttribute 写入 DOM；
  * 不要图省事用 innerHTML 拼接，否则平台返回的内容里带上标签就会被执行。
  */
 
-/** 建节点的小工具：el('p', 'class', '文本' | 节点) */
+/** 建节点的小工具：el('p', 'class', '文本' | 节点)，null / false 会被跳过 */
 const el = (tag, className, ...children) => {
     const node = document.createElement(tag);
 
@@ -16,13 +16,17 @@ const el = (tag, className, ...children) => {
     }
 
     children.forEach((child) => {
+        if (child === null || child === undefined || child === false) {
+            return;
+        }
+
         node.append(child instanceof Node ? child : document.createTextNode(String(child)));
     });
 
     return node;
 };
 
-const TAG_CLASS = 'shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500';
+const PILL_CLASS = 'shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500';
 
 function init() {
     const root = document.getElementById('music-tool');
@@ -57,7 +61,13 @@ function init() {
     }
 
     let songs = [];
+    let platforms = [];
+    let errors = {};
     let playingKey = '';
+    let searched = false;
+
+    // 播放会重绘整个列表，折叠状态存在这里才不会丢
+    const collapsed = new Set();
 
     const selectedSites = () => Array.from(root.querySelectorAll('[data-music-site]:checked'))
         .map((input) => input.value);
@@ -77,44 +87,134 @@ function init() {
         status.append(el('p', tone === 'error' ? 'tool-error' : 'tool-ok', message));
     };
 
-    const renderSummary = (platforms) => {
-        summary.replaceChildren(...platforms.map((item) => el(
-            'span',
-            TAG_CLASS,
-            `${item.label} ${item.count}`,
-        )));
+    /** 每首歌一行：歌名 / 歌手·专辑 + 试听按钮 + 原站链接 */
+    const renderRow = (song) => {
+        const actions = el('div', 'flex shrink-0 items-center gap-1.5');
+
+        if (song.playable) {
+            const playButton = el('button', 'tool-chip', song.key === playingKey ? '播放中' : '试听');
+            playButton.type = 'button';
+            playButton.dataset.playKey = song.key;
+            actions.append(playButton);
+        }
+
+        if (song.page_url) {
+            // 原站链接：只做搜索展示的平台（当前的网易云）靠它兜底到官方客户端收听
+            const link = el('a', 'tool-chip', song.playable ? '原站' : '去原站收听');
+            link.href = song.page_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer nofollow';
+            actions.append(link);
+        }
+
+        return el(
+            'li',
+            'flex items-center gap-3 py-2.5',
+            el(
+                'div',
+                'min-w-0 flex-1',
+                el('p', 'truncate text-sm font-medium text-slate-700', song.name),
+                el(
+                    'p',
+                    'truncate text-xs text-slate-400',
+                    [song.artist, song.album].filter(Boolean).join(' · ') || '未知歌手',
+                ),
+            ),
+            actions,
+        );
     };
 
-    const renderSongs = () => {
-        empty.classList.toggle('hidden', songs.length > 0);
+    /** 一个平台的区块：标题行（可折叠）+ 该平台的歌曲列表 */
+    const renderSection = (platform, rows, error) => {
+        const body = el('ul', 'divide-y divide-slate-100');
 
-        list.replaceChildren(...songs.map((song) => {
-            // 平台只提供搜索（例如当前的网易云）时不给试听入口，避免点了必然失败
-            let action;
+        if (error) {
+            body.append(el('li', 'py-2.5 text-sm text-rose-500', `解析失败：${error}`));
+        } else if (rows.length === 0) {
+            body.append(el('li', 'py-2.5 text-sm text-slate-400', '没有匹配的结果'));
+        } else {
+            rows.forEach((song) => body.append(renderRow(song)));
+        }
 
-            if (song.playable) {
-                action = el('button', 'tool-chip shrink-0', song.key === playingKey ? '播放中' : '试听');
-                action.type = 'button';
-                action.dataset.playKey = song.key;
-            } else {
-                action = el('span', 'shrink-0 text-[11px] text-slate-300', '仅搜索');
-            }
+        const heading = el(
+            'div',
+            'flex items-center justify-between gap-2 border-b border-slate-100 pb-2',
+            el(
+                'h3',
+                'flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700',
+                platform.label,
+                el('span', 'text-xs font-normal text-slate-400', `${rows.length} 首`),
+                platform.playable
+                    ? null
+                    : el('span', 'rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-normal text-slate-400', '仅搜索'),
+            ),
+        );
 
-            const subtitle = [song.artist, song.album].filter(Boolean).join(' · ') || '未知歌手';
+        // 没有结果就没什么可折叠的，省掉按钮
+        if (rows.length > 0) {
+            const toggle = el('button', 'shrink-0 text-xs text-slate-400 transition hover:text-indigo-600', '');
+            toggle.type = 'button';
+            toggle.dataset.sectionToggle = '1';
 
-            return el(
-                'li',
-                'flex items-center gap-3 py-2.5',
-                el('span', TAG_CLASS, song.site_label),
-                el(
-                    'div',
-                    'min-w-0 flex-1',
-                    el('p', 'truncate text-sm font-medium text-slate-700', song.name),
-                    el('p', 'truncate text-xs text-slate-400', subtitle),
-                ),
-                action,
-            );
-        }));
+            const apply = () => {
+                const isCollapsed = collapsed.has(platform.key);
+
+                body.classList.toggle('hidden', isCollapsed);
+                toggle.textContent = isCollapsed ? '展开' : '收起';
+            };
+
+            toggle.addEventListener('click', () => {
+                if (collapsed.has(platform.key)) {
+                    collapsed.delete(platform.key);
+                } else {
+                    collapsed.add(platform.key);
+                }
+
+                apply();
+            });
+
+            apply();
+            heading.append(toggle);
+        }
+
+        return el('section', 'mt-5 first:mt-4', heading, body);
+    };
+
+    const renderList = () => {
+        empty.classList.toggle('hidden', searched);
+        list.replaceChildren();
+
+        if (! searched) {
+            return;
+        }
+
+        platforms.forEach((platform) => {
+            list.append(renderSection(
+                platform,
+                songs.filter((song) => song.site === platform.key),
+                errors[platform.key],
+            ));
+        });
+    };
+
+    const renderOverview = (payload) => {
+        summary.replaceChildren();
+
+        const total = Number(payload.total ?? 0);
+        const hit = (Array.isArray(payload.platforms) ? payload.platforms : [])
+            .filter((item) => Number(item.count ?? 0) > 0).length;
+
+        if (total > 0) {
+            summary.append(el('span', PILL_CLASS, `共 ${total} 首 · ${hit} 个平台`));
+        }
+    };
+
+    const resetResults = () => {
+        songs = [];
+        platforms = [];
+        errors = {};
+        searched = false;
+        collapsed.clear();
     };
 
     const runSearch = async () => {
@@ -133,22 +233,32 @@ function init() {
         try {
             const payload = await postJson(searchEndpoint, { keyword, sites: selectedSites() });
 
-            songs = Array.isArray(payload.songs) ? payload.songs : [];
-            renderSummary(Array.isArray(payload.platforms) ? payload.platforms : []);
-            renderSongs();
+            songs = (Array.isArray(payload.songs) ? payload.songs : []).filter((song) => song && song.site);
+            platforms = Array.isArray(payload.platforms) ? payload.platforms : [];
+            errors = {};
+            (Array.isArray(payload.errors) ? payload.errors : []).forEach((item) => {
+                errors[item.key] = item.message;
+            });
+            searched = true;
 
-            const failures = (Array.isArray(payload.errors) ? payload.errors : [])
-                .map((item) => `${item.label}：${item.message}`);
+            // 本次搜索没有出现的平台不必占位
+            platforms = platforms.filter((platform) => songs.some((song) => song.site === platform.key) || errors[platform.key]);
 
-            if (failures.length > 0) {
-                setStatus(`部分平台没有返回结果 —— ${failures.join('；')}`);
-            } else if (songs.length === 0) {
-                setStatus('没有找到匹配的歌曲，换个关键词或勾选更多平台试试。', 'ok');
+            renderOverview(payload);
+            renderList();
+
+            if (songs.length === 0) {
+                setStatus(
+                    Object.keys(errors).length > 0
+                        ? '所有平台都没有返回结果，失败原因见下方各平台说明。'
+                        : '没有找到匹配的歌曲，换个关键词或勾选更多平台试试。',
+                    Object.keys(errors).length > 0 ? 'error' : 'ok',
+                );
             }
         } catch (error) {
-            songs = [];
-            renderSummary([]);
-            renderSongs();
+            resetResults();
+            renderOverview({ total: 0, platforms: [] });
+            renderList();
             setStatus(error instanceof Error ? error.message : '搜索失败，请稍后重试。');
         } finally {
             setBusy(false);
@@ -184,7 +294,7 @@ function init() {
             audio.src = payload.url;
 
             // 重绘后原按钮已被替换，不要再改它
-            renderSongs();
+            renderList();
 
             try {
                 await audio.play();
@@ -222,7 +332,7 @@ function init() {
         }
     });
 
-    renderSongs();
+    renderList();
 }
 
 if (document.readyState === 'loading') {
