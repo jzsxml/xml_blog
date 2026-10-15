@@ -115,7 +115,11 @@
                     还没有搜索，先输入歌名或歌手试试
                 </p>
 
-                <ul id="music-list" class="mt-1 divide-y divide-slate-100"></ul>
+                {{-- 平台切换：标签与面板都由搜索结果动态生成，切换交给 initTabs() 的事件委托 --}}
+                <div id="music-results" class="mt-4 hidden">
+                    <div id="music-tabs" data-tabs class="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1"></div>
+                    <div id="music-panels" class="mt-1"></div>
+                </div>
             </section>
 
             {{-- 说明 --}}
@@ -123,7 +127,7 @@
                 <h2 class="tool-label">使用说明</h2>
                 <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-slate-500">
                     <li>· 搜索与地址解析由本站自建的音乐服务完成，不经过第三方公开接口，也没有广告与跳转。</li>
-                    <li>· 结果<strong class="font-medium text-slate-600">按平台分组</strong>展示，点标题右侧的「收起 / 展开」可以折叠某个平台。</li>
+                    <li>· 结果<strong class="font-medium text-slate-600">按平台分标签页</strong>展示，点标签切换平台即可看到该平台的全部结果。</li>
                     <li>· 每首歌右侧的<strong class="font-medium text-slate-600">「原站」</strong>会跳到该平台的原曲页面，可以用官方客户端收听。</li>
                     <li>· <strong class="font-medium text-slate-600">只有免费曲目能站内试听</strong>：平台对需要付费或版权受限的曲子会明确拒绝，此时会提示「需要付费」，换一首即可。</li>
                     <li>· 网易云音乐当前只做搜索展示，不提供站内试听，请用「去原站收听」到该平台官方客户端。</li>
