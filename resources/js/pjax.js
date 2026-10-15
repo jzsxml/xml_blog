@@ -157,6 +157,9 @@ async function navigate(url, { push = true } = {}) {
     navigating = true;
     document.documentElement.dataset.pjaxLoading = '1';
 
+    // 广播给加载提示（resources/js/page-loading.js）
+    document.dispatchEvent(new CustomEvent('pjax:start', { detail: { url } }));
+
     try {
         const response = await fetch(url, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' },

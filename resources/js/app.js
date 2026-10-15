@@ -1,6 +1,8 @@
 // 无刷新页面切换（让音乐盒播放器跨页继续播放）与音乐盒播放器
 import './pjax.js';
 import './music-player.js';
+// 跳转加载提示：普通整页跳转与 pjax 无刷新切换都会出现顶部进度条
+import './page-loading.js';
 
 /**
  * 站点通用交互：复制文本（如网盘提取码）。
