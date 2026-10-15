@@ -242,7 +242,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `composer run dev` | 一键启动开发环境（服务、队列、日志、Vite） |
 | `php artisan dev` | 同上，等价写法 |
 | `php artisan serve` | 仅启动 Web 服务 |
-| `npm run dev` / `npm run build` | 前端热更新 / 生产构建 |
+| `npm run dev` / `npm run build` | 前端热更新 / 生产构建（`build` 会先跑 `check:vite` 校验 Blade 的 `@vite` 引用是否都登记进 `vite.config.js` 的 input 清单，漏登记直接中止构建） |
 | `php artisan migrate --seed` | 迁移并写入演示数据 |
 | `php artisan db:seed` | 仅写入演示数据（可重复执行） |
 | `php artisan hot:fetch` | 采集各平台热榜（可加平台 slug 只采一个，`--dry-run` 只试运行不写库） |
@@ -342,6 +342,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 - [ ] 自检：`php artisan about` 无异常；`/`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
 - [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到各平台（含腾讯 / 网易 / 新浪 / 凤凰）的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
 - [ ] 性能：已执行 `php artisan optimize`；OPcache 已开启（`php -i | grep opcache`）；`public/vite.hot` 不存在；Nginx 已开 gzip 与 `/build/` 强缓存；`SESSION_DRIVER` / `CACHE_STORE` 不是 `database`
+- [ ] 本次新增过页面 / 工具的话：新的 JS 模块已登记进 `vite.config.js` 的 `input` 列表并重新执行过 `npm run build`（否则该页会报 `Unable to resolve asset resource`，见下）
 
 ## 常见问题
 
@@ -356,6 +357,11 @@ PHP 未启用 SQLite 扩展。执行 `php --ini` 查看实际加载的 `php.ini`
 
 **访问 `/hot` 打不开，或页面只显示 `http://127.0.0.1:5173`**
 这是 Vite 开发服务器的标记文件与路由同名导致的：`php artisan serve` 会优先返回 `public/` 下的真实文件，早期标记文件叫 `public/hot`，会把 `/hot`（热榜）路由「劫持」成这个文本文件，请求根本进不到 Laravel。项目已把标记文件改为 `public/vite.hot`（`vite.config.js` 的 `hotFile` 配合 `AppServiceProvider` 的 `Vite::useHotFile`），遇到该现象时删除残留的 `public/hot` 并重启 `npm run dev` 即可；`.gitignore` 已同时忽略这两个文件。
+
+**新加的页面 / 工具在本地正常，部署到服务器就 500（`Unable to locate file in Vite manifest`）**
+`vite.config.js` 的 `input` 是**显式清单**：新增 `resources/js/xxx.js` 后若忘了登记，`npm run build` 生成的 `public/build/manifest.json` 里就没有这个文件，模板里对应的 `@vite('resources/js/xxx.js')` 会直接抛异常（本地开发不依赖该清单，所以本地看不出问题）。处理：① 按提示把脚本补进 `input`；② 重新 `npm run build`；③ **上传 `public/build`**（只传代码不传产物就会出现本行报错）；④ 执行 `php artisan optimize` 刷新路由 / 视图 / 配置缓存。若是新加的**路由**没生效导致 404，同样需要第 ④ 步（服务器上跑着 `route:cache`）。
+
+项目已内置守卫：`npm run build` 会先跑 `scripts/check-vite-input.mjs`（也可单独执行 `npm run check:vite`），扫出所有 Blade 里的 `@vite(...)` 引用与 input 清单比对，漏登记时打印对应页面路径并以非零码中止构建，避免这类问题再次漏到线上。
 
 **页面没有样式，HTML 里的资源地址是 `http://[::1]:5173`**
 说明 Vite 开发服务器正在运行（`public/hot` 标记文件存在），此时页面引用的是 dev server 的资源。不想用热更新时，删掉 `public/hot` 并刷新，页面即改用 `public/build` 的构建产物（需要先执行过 `npm run build`）；想继续用热更新，保持 `npm run dev` 运行即可。本项目已在 `vite.config.js` 中把 `server.host` 固定为 `127.0.0.1`，避免生成浏览器访问不到的 `[::1]` 地址（需要局域网 / 手机调试时用 `VITE_DEV_HOST=0.0.0.0` 启动）。

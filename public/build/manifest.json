@@ -64,8 +64,8 @@
     "file": "assets/parse-guard-CKiaoF9u.js",
     "name": "parse-guard"
   },
-  "_particles-DRTc7S5e.js": {
-    "file": "assets/particles-DRTc7S5e.js",
+  "_particles-VjjnPEZ-.js": {
+    "file": "assets/particles-VjjnPEZ-.js",
     "name": "particles"
   },
   "_preload-helper-CwIXHf_L.js": {
@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CWqFPtfc.css",
+    "file": "assets/app-stb6eVOo.css",
     "name": "app",
     "names": [
       "app.css"
@@ -162,57 +162,57 @@
     ]
   },
   "resources/js/blog-bookmarks.js": {
-    "file": "assets/blog-bookmarks-Ds_K5Nt_.js",
+    "file": "assets/blog-bookmarks-D6ysjP7r.js",
     "name": "blog-bookmarks",
     "src": "resources/js/blog-bookmarks.js",
     "isEntry": true,
     "imports": [
-      "_particles-DRTc7S5e.js"
+      "_particles-VjjnPEZ-.js"
     ]
   },
   "resources/js/blog-home.js": {
-    "file": "assets/blog-home-DlYWEl8O.js",
+    "file": "assets/blog-home-B3KrJukU.js",
     "name": "blog-home",
     "src": "resources/js/blog-home.js",
     "isEntry": true,
     "imports": [
-      "_particles-DRTc7S5e.js"
+      "_particles-VjjnPEZ-.js"
     ]
   },
   "resources/js/blog-hot.js": {
-    "file": "assets/blog-hot-CBT-Eddw.js",
+    "file": "assets/blog-hot-CWCkllKb.js",
     "name": "blog-hot",
     "src": "resources/js/blog-hot.js",
     "isEntry": true,
     "imports": [
-      "_particles-DRTc7S5e.js"
+      "_particles-VjjnPEZ-.js"
     ]
   },
   "resources/js/blog-music.js": {
-    "file": "assets/blog-music-DmvEz-t4.js",
+    "file": "assets/blog-music-BmDN1Bob.js",
     "name": "blog-music",
     "src": "resources/js/blog-music.js",
     "isEntry": true,
     "imports": [
-      "_particles-DRTc7S5e.js"
+      "_particles-VjjnPEZ-.js"
     ]
   },
   "resources/js/blog-resources.js": {
-    "file": "assets/blog-resources-MVgWLVKH.js",
+    "file": "assets/blog-resources-CVAXR5gz.js",
     "name": "blog-resources",
     "src": "resources/js/blog-resources.js",
     "isEntry": true,
     "imports": [
-      "_particles-DRTc7S5e.js"
+      "_particles-VjjnPEZ-.js"
     ]
   },
   "resources/js/blog-tools.js": {
-    "file": "assets/blog-tools-BYFuSGxE.js",
+    "file": "assets/blog-tools-Cs6D2nq6.js",
     "name": "blog-tools",
     "src": "resources/js/blog-tools.js",
     "isEntry": true,
     "imports": [
-      "_particles-DRTc7S5e.js"
+      "_particles-VjjnPEZ-.js"
     ]
   },
   "resources/js/editor.js": {
@@ -889,6 +889,15 @@
     "name": "globe",
     "src": "resources/js/tools/globe.js",
     "isEntry": true
+  },
+  "resources/js/tools/image-webp.js": {
+    "file": "assets/image-webp-CTDKTiyU.js",
+    "name": "image-webp",
+    "src": "resources/js/tools/image-webp.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
   },
   "resources/js/tools/image.js": {
     "file": "assets/image-CurARYEW.js",

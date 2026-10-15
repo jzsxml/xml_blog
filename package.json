@@ -3,7 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "check:vite": "node scripts/check-vite-input.mjs",
+        "build": "node scripts/check-vite-input.mjs && vite build",
         "dev": "vite"
     },
     "devDependencies": {
