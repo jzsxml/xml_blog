@@ -175,7 +175,7 @@ php artisan optimize        # 缓存配置与路由，可选
 
 新增工具的做法：在 `resources/js/tools/` 添加入口脚本，注册到 `vite.config.js` 的 `input`，再新增对应的 Blade 页面与路由（`routes/web.php` 的 `tools` 分组）。
 
-> IP 地址查询、身份证解析、手机号归属地、天气查询、B 站视频解析、短视频去水印的每次调用都会写入「工具记录」（含完整返回结果，每个 IP 每工具保留最近 20 条）：前台对应页面提供「最近查询 / 最近解析」，点击即可回放当时的结果，无需重新请求平台；后台可在「工具记录」中查看与清理。
+> IP 地址查询、身份证解析、手机号归属地、天气查询、网站收录查询、B 站视频解析、短视频去水印的每次调用都会写入「工具记录」（含完整返回结果，每个 IP 每工具保留最近 20 条）：前台对应页面提供「最近查询 / 最近解析」，点击即可回放当时的结果，无需重新请求平台；后台可在「工具记录」中查看与清理。
 
 ### 开放接口（`/api/tools/*`）
 
@@ -190,6 +190,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | POST | `/api/tools/id-card` | `id`（15 / 18 位身份证号，可带空格与连字符） | 身份证归属地解析（省市区、性别、生日、周岁、校验位；返回与记录均为脱敏号码） |
 | POST | `/api/tools/phone` | `phone`（11 位手机号，可带 `+86` 前缀、空格与连字符） | 手机号归属地查询（省 / 市、邮编、区号、运营商；号段未收录时 `found=false`，不报错） |
 | POST | `/api/tools/weather` | `location`（城市名称或 LocationID，留空用后台默认城市） | 天气查询（实时、逐天、逐小时、生活指数、空气质量、预警；城市不存在 422，未配置或上游异常 502） |
+| POST | `/api/tools/index-check` | `domain`（域名或整条网址，也接受 `site:` 写法）、`force`（跳过缓存） | 网站收录查询：并发抓百度 / 必应 / 搜狗 / 360 的 `site:` 结果页解析收录量，取不到时以 `blocked` / `no_count` / `error` 返回原因（限流 10 次/分钟） |
 | GET | `/api/tools/video/captcha` | — | 获取人机验证挑战（含配额状态） |
 | POST | `/api/tools/video` | `url`、`quality`、`format`、`captcha_challenge`、`captcha_code` | B 站视频解析 |
 | POST | `/api/tools/short-video` | `url`、`platform`、`captcha_challenge`、`captcha_code` | 短视频去水印解析 |
@@ -249,6 +250,8 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `QWEATHER_KEY` / `QWEATHER_HOST` | 天气查询：和风天气 API Key 与 API Host；**后台「网站配置 → 天气服务」优先**。`QWEATHER_HOST` **必填**，填控制台「设置 → API Host」分配的专属域名（形如 `abcdefg.xy.qweatherapi.com`）；公共地址 `devapi.qweather.com` / `api.qweather.com` 对新账号会返回 403 Invalid Host，只有早期账号还能用 |
 | `QWEATHER_DEFAULT_LOCATION` / `QWEATHER_ENABLED` / `QWEATHER_TIMEOUT` / `QWEATHER_CACHE_TTL` | 天气查询：默认城市（名称或 LocationID；国内访客优先按其 IP 归属地定位，境外 IP 不自动查询，定位不到时才用它）、是否启用、超时秒数、同城结果缓存秒数（默认 600，和风数据约 10 分钟一更） |
 | `QWEATHER_PER_DAY` / `QWEATHER_PER_MINUTE` / `QWEATHER_COOLDOWN` | 天气查询限流（按 IP）：每天真正请求和风的次数（默认 20）、每分钟次数（默认 12）、两次查询最小间隔秒数（默认 1）；命中缓存（`QWEATHER_CACHE_TTL` 内查同一城市）的重复查询不占每日次数，配置见 `config/qweather.php` 的 `limits` |
+| `TOOL_SITE_INDEX_ENABLED` / `TOOL_SITE_INDEX_CACHE_TTL` | 网站收录查询：是否启用、同一域名同一引擎的结果复用秒数（默认 300，前台可勾选「跳过缓存」强制重抓），配置见 `config/tool_site_index.php` |
+| `TOOL_SITE_INDEX_TIMEOUT` / `TOOL_SITE_INDEX_CONNECT_TIMEOUT` | 网站收录查询：单个搜索引擎的超时与连接超时秒数（默认 12 / 5），四家并发发出 |
 
 > 抖音必须使用带登录态的 Cookie（如 `sessionid`、`ttwid` 等），只填设备标识会按游客处理并解析失败。
 

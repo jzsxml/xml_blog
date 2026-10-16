@@ -48,6 +48,7 @@ export default defineConfig({
                 'resources/js/tools/device.js',
                 'resources/js/tools/globe.js',
                 'resources/js/tools/web-fetch.js',
+        'resources/js/tools/index-check.js',
                 'resources/js/tools/games.js',
                 'resources/js/blog-hot.js',
                 'resources/js/blog-bookmarks.js',

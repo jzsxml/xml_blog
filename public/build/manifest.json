@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BfM4iFGu.css",
+    "file": "assets/app-BNRozUku.css",
     "name": "app",
     "names": [
       "app.css"
@@ -912,6 +912,15 @@
     "file": "assets/image-CurARYEW.js",
     "name": "image",
     "src": "resources/js/tools/image.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/index-check.js": {
+    "file": "assets/index-check-C7M7R2XR.js",
+    "name": "index-check",
+    "src": "resources/js/tools/index-check.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"

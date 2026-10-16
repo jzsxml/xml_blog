@@ -28,6 +28,7 @@ use App\Http\Controllers\MusicCoverController;
 use App\Http\Controllers\SiteMediaController;
 use App\Services\IpLookupService;
 use App\Services\QWeatherService;
+use App\Services\SiteIndexService;
 use App\Services\WeatherGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -101,6 +102,11 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('ip', 'tools.ip')->name('ip');
     Route::view('id-card', 'tools.id-card')->name('id-card');
     Route::view('phone', 'tools.phone')->name('phone');
+
+    // 网站收录查询：页面上的说明要用到缓存时长、引擎清单与本站域名，用闭包一并传进视图
+    Route::get('index-check', fn (SiteIndexService $siteIndex) => view('tools.index-check', [
+        'siteIndexStatus' => $siteIndex->status(),
+    ]))->name('index-check');
 
     // 天气查询：页面要展示「配置状态 + 剩余查询次数 + 首屏查询的城市」，所以用闭包把这几项一并传进视图。
     // 首屏默认查询只对国内 IP 生效：按归属地定位（本地离线库，不请求第三方）后自动查询；

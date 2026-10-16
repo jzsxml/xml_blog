@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
 use App\Http\Controllers\Api\Tools\IdCardController;
 use App\Http\Controllers\Api\Tools\ImageController;
+use App\Http\Controllers\Api\Tools\IndexCheckController;
 use App\Http\Controllers\Api\Tools\IpController;
 use App\Http\Controllers\Api\Tools\MusicPlayController;
 use App\Http\Controllers\Api\Tools\MusicSearchController;
@@ -72,6 +73,11 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('web-fetch', WebFetchController::class)
         ->middleware('throttle:20,1')
         ->name('api.tools.web-fetch');
+
+    // 网站收录查询：一次查询会并发抓四家搜索引擎的结果页，配额收紧到 10 次/分钟
+    Route::post('index-check', IndexCheckController::class)
+        ->middleware('throttle:10,1')
+        ->name('api.tools.index-check');
 
     // 音乐搜索：搜索由本机的 Node 边车服务承担（见 config/tool_music.php）
     Route::post('music/search', MusicSearchController::class)->name('api.tools.music.search');

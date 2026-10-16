@@ -31,6 +31,7 @@ class ToolRecord extends Model
         'pdf' => 'PDF 工具',
         'video-process' => '视频处理',
         'web-fetch' => '网页抓取',
+        'index-check' => '网站收录查询',
     ];
 
     /**
@@ -236,6 +237,15 @@ class ToolRecord extends Model
                 $result['response']['size_text'] ?? null,
                 isset($result['response']['elapsed_ms']) ? (int) $result['response']['elapsed_ms'].' ms' : null,
             ],
+            'index-check' => array_merge(
+                [$result['domain'] ?? null],
+                array_map(
+                    fn (array $engine) => ($engine['count'] ?? null) === null
+                        ? null
+                        : ($engine['name'] ?? '').' '.number_format((int) $engine['count']),
+                    array_slice((array) ($result['engines'] ?? []), 0, 4),
+                ),
+            ),
             default => [],
         };
 

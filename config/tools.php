@@ -272,6 +272,14 @@ return [
             'icon' => '🕸',
             'color' => 'from-slate-600 to-indigo-700',
         ],
+        'tools.index-check' => [
+            'name' => '网站收录查询',
+            'nav' => '网站收录查询',
+            'desc' => '输入域名，一次拿到百度、必应、搜狗、360 搜索四家给出的收录量：服务端实时抓取各家的「site:域名」结果页并解析数字，同时附上原文片段与自己做同样查询的入口；被反爬拦住或页面没给数字时如实说明原因，不编造数据。',
+            'tags' => ['百度 / 必应', '搜狗 / 360', '实时抓取'],
+            'icon' => '🔍',
+            'color' => 'from-emerald-500 to-teal-600',
+        ],
         'tools.games' => [
             'name' => '在线小游戏',
             'nav' => '在线小游戏',
@@ -372,6 +380,7 @@ return [
             'tools.ip',
             'tools.punycode',
             'tools.web-fetch',
+            'tools.index-check',
         ],
         '设备与生活' => [
             'tools.device',
