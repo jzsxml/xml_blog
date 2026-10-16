@@ -61,7 +61,7 @@ function initMobileNav() {
 
     function setOpen(open) {
         const menu = document.querySelector('[data-nav-menu]');
-        const toggle = document.querySelector('[data-nav-toggle]');
+        const toggle = document.querySelector('[data-site-nav-toggle]');
 
         if (! menu || ! toggle) {
             return;
@@ -76,7 +76,7 @@ function initMobileNav() {
     const close = () => setOpen(false);
 
     document.addEventListener('click', (event) => {
-        if (event.target.closest('[data-nav-toggle]')) {
+        if (event.target.closest('[data-site-nav-toggle]')) {
             setOpen(! menuOpen());
 
             return;

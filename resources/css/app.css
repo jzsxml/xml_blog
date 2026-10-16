@@ -447,8 +447,8 @@
         @apply rotate-180;
     }
 
-    /* 移动端在导航条内静态展开，lg 以上改为浮层并紧贴按钮下方（间距 4px）。
-       分类换行时浮层会盖住后面的分类，所以用更重的阴影 + 描边把它和导航条明确分开，
+    /* lg 以上是浮层并紧贴按钮下方（间距 4px）。分类换行时浮层会盖住后面的分类，
+       所以用更重的阴影 + 描边把它和导航条明确分开，
        看起来是「按钮的下拉菜单」而不是两条导航条叠在一起。 */
     .tool-nav-panel {
         @apply mt-1.5 hidden w-full rounded-xl border border-slate-200 bg-white p-2 shadow-xl ring-1 ring-slate-900/5 lg:absolute lg:left-0 lg:top-full lg:mt-1 lg:max-h-80 lg:w-64 lg:overflow-y-auto;
@@ -456,6 +456,36 @@
 
     .tool-nav-group.is-open .tool-nav-panel {
         @apply block;
+    }
+
+    /*
+     * 手机端：分类已经有十几个，一换行就堆成五六行，吸顶后长期占着大半屏，很挡内容。
+     * 这里压成固定一行的横向滚动条，导航条高度不再随分类数量增长。
+     */
+    @media (max-width: 1023px) {
+        .tool-nav-track {
+            @apply flex-nowrap overflow-x-auto;
+            -webkit-overflow-scrolling: touch;
+            /* 横滑到尽头时不要把整页一起带着滑动 */
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+        }
+
+        .tool-nav-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 分组改成 static，把定位父级让给外层吸顶的导航条：
+           展开的面板于是变成整条宽度的浮层 —— 既不会被上面那句 overflow-x 裁掉，
+           也不会在横滑的这一行里把行高撑起来。 */
+        .tool-nav-group {
+            @apply static;
+        }
+
+        .tool-nav-panel {
+            @apply absolute inset-x-0 top-full mt-1.5 max-h-80 overflow-y-auto;
+            z-index: 30;
+        }
     }
 
     /*

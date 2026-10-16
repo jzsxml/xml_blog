@@ -249,9 +249,11 @@
                 </svg>
             </button>
 
-            {{-- 窄屏菜单开关：点击展开全部栏目（图标状态由 app.js 切换） --}}
+            {{-- 窄屏菜单开关：点击展开全部栏目（图标状态由 app.js 切换）。
+                 属性名带 site 前缀，与工具页分类导航的 data-nav-toggle 区分开，
+                 否则在工具页点分类会连带把整个站点菜单一起展开。 --}}
             <button type="button"
-                    data-nav-toggle
+                    data-site-nav-toggle
                     aria-expanded="false"
                     aria-controls="site-nav-menu"
                     class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 lg:hidden">
