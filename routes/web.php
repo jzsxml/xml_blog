@@ -26,6 +26,10 @@ use App\Http\Controllers\Blog\TagController;
 use App\Http\Controllers\MusicAudioController;
 use App\Http\Controllers\MusicCoverController;
 use App\Http\Controllers\SiteMediaController;
+use App\Services\IpLookupService;
+use App\Services\QWeatherService;
+use App\Services\WeatherGuard;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -97,6 +101,28 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('ip', 'tools.ip')->name('ip');
     Route::view('id-card', 'tools.id-card')->name('id-card');
     Route::view('phone', 'tools.phone')->name('phone');
+
+    // 天气查询：页面要展示「配置状态 + 剩余查询次数 + 首屏查询的城市」，所以用闭包把这几项一并传进视图。
+    // 首屏默认查询只对国内 IP 生效：按归属地定位（本地离线库，不请求第三方）后自动查询；
+    // 境外 IP 不做定位也不自动查询（输入框留空等访客自己填），
+    // 本机 / 内网 / 查不到归属地时退回后台配置的默认城市。
+    Route::get('weather', function (QWeatherService $weather, WeatherGuard $guard, IpLookupService $ipLookup, Request $request) {
+        $ip = (string) $request->ip();
+        $status = $weather->status();
+        $origin = $ipLookup->origin($ip);
+        $start = $origin['foreign']
+            ? null
+            : ($origin['place'] ?? $status['default_location']);
+
+        return view('tools.weather', [
+            'weatherStatus' => $status,
+            'weatherQuota' => $guard->quota($ip),
+            'weatherStartLocation' => $start,
+            'weatherLocated' => $origin['place'],
+            'weatherForeign' => $origin['foreign'],
+        ]);
+    })->name('weather');
+
     Route::view('video', 'tools.video')->name('video');
     Route::view('short-video', 'tools.short-video')->name('short-video');
     Route::view('vip-video', 'tools.vip-video')->name('vip-video');

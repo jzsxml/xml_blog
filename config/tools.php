@@ -296,6 +296,14 @@ return [
             'icon' => '📱',
             'color' => 'from-lime-500 to-emerald-600',
         ],
+        'tools.weather' => [
+            'name' => '天气查询',
+            'nav' => '天气查询',
+            'desc' => '查全国任意城市的实时天气、未来三天预报、24 小时逐小时走势、生活指数、空气质量与天气预警；数据来自和风天气（QWeather），由服务端请求并缓存，浏览器不直接访问第三方。',
+            'tags' => ['实时 / 预报', '生活指数', '和风天气'],
+            'icon' => '☀',
+            'color' => 'from-sky-500 to-indigo-600',
+        ],
         'tools.device' => [
             'name' => '设备测试与生活计算',
             'nav' => '设备测试与生活计算',
@@ -369,6 +377,7 @@ return [
             'tools.device',
             'tools.id-card',
             'tools.phone',
+            'tools.weather',
             'tools.globe',
         ],
         '游戏' => [

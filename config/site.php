@@ -281,6 +281,46 @@ return [
             ],
         ],
 
+        'weather' => [
+            'label' => '天气服务',
+            'description' => '前台「天气查询」工具使用和风天气（QWeather）的数据，需要先在和风天气控制台创建项目与 API Key。'
+                .'这两项留空时会回落到 .env 里的 QWEATHER_KEY / QWEATHER_HOST，方便随部署一次配好。',
+            'fields' => [
+                'weather_enabled' => [
+                    'label' => '启用天气查询',
+                    'type' => 'switch',
+                    'default' => true,
+                    'help' => '关闭后天气工具页会提示「暂不可用」，接口也直接拒绝，可用于临时下线。',
+                ],
+                'weather_key' => [
+                    'label' => 'API Key',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 200,
+                    'placeholder' => '在和风天气控制台「项目管理」中创建的 Key',
+                    'help' => '本项目使用 API Key 认证（请求头 X-QW-Api-Key），不需要 JWT 私钥；留空时使用 .env 的 QWEATHER_KEY。',
+                ],
+                'weather_host' => [
+                    'label' => 'API Host',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 200,
+                    'placeholder' => '例如 abcdefg.xy.qweatherapi.com',
+                    'help' => '必填。到和风控制台「设置 → API Host」复制你自己的专属域名填这里（形如 abcdefg.xy.qweatherapi.com，'
+                        .'不要带 https:// 或路径）。公共地址 devapi.qweather.com / api.qweather.com 对新账号会返回 403 Invalid Host，'
+                        .'只有早期账号还能用；留空则回落到 .env 的 QWEATHER_HOST。',
+                ],
+                'weather_default_location' => [
+                    'label' => '默认城市',
+                    'type' => 'text',
+                    'default' => '临沂',
+                    'max' => 60,
+                    'help' => '定位不到城市时，天气工具页自动查询的城市，可填城市名（如「临沂」「深圳」）或 LocationID（如 101010100）。'
+                        .'国内访客会优先按其 IP 归属地定位城市，境外 IP 不做自动查询；本机 / 内网 / 查不到归属地时才用这里。',
+                ],
+            ],
+        ],
+
         'vip' => [
             'label' => 'VIP 视频解析',
             'description' => '前台「VIP 视频解析」工具可选的解析接口与页面提示语；解析时把播放地址拼接到所选接口的地址前缀后面。',

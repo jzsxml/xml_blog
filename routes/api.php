@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\Tools\VideoController;
 use App\Http\Controllers\Api\Tools\VideoToolController;
 use App\Http\Controllers\Api\Tools\VideoUploadController;
 use App\Http\Controllers\Api\Tools\VipVideoController;
+use App\Http\Controllers\Api\Tools\WeatherController;
 use App\Http\Controllers\Api\Tools\WebFetchController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,8 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('id-card', IdCardController::class)->name('api.tools.id-card');
     // 手机号归属地：离线号段库查询，按前 7 位号段匹配
     Route::post('phone', PhoneController::class)->name('api.tools.phone');
+    // 天气查询：走和风天气，需要有 API Key（后台「天气服务」或 .env）
+    Route::post('weather', WeatherController::class)->name('api.tools.weather');
 
     // 工具使用记录：按访问者 IP 返回 / 清空，供前台「最近解析 / 最近查询」使用
     Route::get('records', [RecordController::class, 'index'])->name('api.tools.records');

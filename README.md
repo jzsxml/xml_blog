@@ -144,11 +144,11 @@ php artisan optimize        # 缓存配置与路由，可选
 | 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
 | 访客记录 | 自动记录前台页面访问（IP、国家 / 省 / 市、运营商、访问页面、来源域名、设备与浏览器、是否爬虫），支持关键词 / 国家 / 时间范围 / 只看真人筛选，并可一键清空 |
 | 热榜管理 | 维护热榜平台（名称、标识、图标 / 配色、来源地址、启用、排序、同步时间）与榜单条目（排名、标题、链接、热度值、热度标签、摘要），条目可按平台筛选与搜索；支持定时自动采集（见「热榜自动采集」一节） |
-| 工具记录 | IP 查询 / 身份证解析 / 手机号归属地 / B 站解析 / 短视频去水印的每次调用记录（输入内容、发起 IP、状态、完整返回结果 JSON），支持按工具 / 状态 / 关键词筛选、展开查看返回结果、删除单条或一键清空（身份证解析只记录脱敏号码，前 6 位 + 后 4 位） |
+| 工具记录 | IP 查询 / 身份证解析 / 手机号归属地 / 天气查询 / B 站解析 / 短视频去水印的每次调用记录（输入内容、发起 IP、状态、完整返回结果 JSON），支持按工具 / 状态 / 关键词筛选、展开查看返回结果、删除单条或一键清空（身份证解析只记录脱敏号码，前 6 位 + 后 4 位） |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
-### 在线工具（36 个，下表为早期清单，完整工具见 `/tools`）
+### 在线工具（37 个，下表为早期清单，完整工具见 `/tools`）
 
 | 分组 | 工具 | 地址 | 运行位置 |
 | --- | --- | --- | --- |
@@ -167,6 +167,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | 实用工具 | IP 地址查询（离线库归属地、私网判断、网段计算） | `/tools/ip` | 服务端接口 |
 | 实用工具 | 身份证归属地解析（省市区、性别、生日、校验位，记录只存脱敏号码） | `/tools/id-card` | 服务端接口 |
 | 实用工具 | 手机号码归属地查询（省 / 市、邮编、区号、运营商，含广电与虚拟运营商号段） | `/tools/phone` | 服务端接口 |
+| 实用工具 | 天气查询（实时、未来三天、24 小时走势、生活指数、空气质量与预警，数据来自和风天气） | `/tools/weather` | 服务端接口 |
 | 实用工具 | B 站视频解析（BV / av 号，清晰度与格式选择、在线预览） | `/tools/video` | 服务端接口 |
 | 实用工具 | 短视频去水印（抖音、快手、小红书、微博、今日头条、皮皮虾） | `/tools/short-video` | 服务端接口 |
 | 音视频 | 网易云 NCM 转 MP3（还原缓存为 MP3 / FLAC，本地解密、批量、自动命名） | `/tools/ncm` | 浏览器本地 |
@@ -174,7 +175,7 @@ php artisan optimize        # 缓存配置与路由，可选
 
 新增工具的做法：在 `resources/js/tools/` 添加入口脚本，注册到 `vite.config.js` 的 `input`，再新增对应的 Blade 页面与路由（`routes/web.php` 的 `tools` 分组）。
 
-> IP 地址查询、身份证解析、手机号归属地、B 站视频解析、短视频去水印的每次调用都会写入「工具记录」（含完整返回结果，每个 IP 每工具保留最近 20 条）：前台对应页面提供「最近查询 / 最近解析」，点击即可回放当时的结果，无需重新请求平台；后台可在「工具记录」中查看与清理。
+> IP 地址查询、身份证解析、手机号归属地、天气查询、B 站视频解析、短视频去水印的每次调用都会写入「工具记录」（含完整返回结果，每个 IP 每工具保留最近 20 条）：前台对应页面提供「最近查询 / 最近解析」，点击即可回放当时的结果，无需重新请求平台；后台可在「工具记录」中查看与清理。
 
 ### 开放接口（`/api/tools/*`）
 
@@ -188,6 +189,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | POST | `/api/tools/ip` | `ip`（留空则查询访问者自身 IP） | IP 归属地与格式信息 |
 | POST | `/api/tools/id-card` | `id`（15 / 18 位身份证号，可带空格与连字符） | 身份证归属地解析（省市区、性别、生日、周岁、校验位；返回与记录均为脱敏号码） |
 | POST | `/api/tools/phone` | `phone`（11 位手机号，可带 `+86` 前缀、空格与连字符） | 手机号归属地查询（省 / 市、邮编、区号、运营商；号段未收录时 `found=false`，不报错） |
+| POST | `/api/tools/weather` | `location`（城市名称或 LocationID，留空用后台默认城市） | 天气查询（实时、逐天、逐小时、生活指数、空气质量、预警；城市不存在 422，未配置或上游异常 502） |
 | GET | `/api/tools/video/captcha` | — | 获取人机验证挑战（含配额状态） |
 | POST | `/api/tools/video` | `url`、`quality`、`format`、`captcha_challenge`、`captcha_code` | B 站视频解析 |
 | POST | `/api/tools/short-video` | `url`、`platform`、`captcha_challenge`、`captcha_code` | 短视频去水印解析 |
@@ -195,7 +197,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | POST | `/api/tools/music/search` | `keyword`、`sites[]`（`kugou` / `tencent` / `netease`）、`page` | 跨平台搜歌：一次并行查多个平台，单平台失败不影响整体，原因在 `errors` 里返回 |
 | POST | `/api/tools/music/play` | `site`、`id` | 解析试听地址，返回站内签名代理链接（不暴露平台直链） |
 | GET | `/api/tools/music/stream` | 签名参数 | 试听代理（透传 Range，供浏览器拖动进度条） |
-| GET | `/api/tools/records` | `tool`（`ip` / `id-card` / `phone` / `video` / `short-video` 等，见 `ToolRecord::TOOLS`）、`limit` | 工具使用记录：只返回请求方 IP 自己的记录，含完整返回结果，供「最近查询 / 最近解析」回放 |
+| GET | `/api/tools/records` | `tool`（`ip` / `id-card` / `phone` / `weather` / `video` / `short-video` 等，见 `ToolRecord::TOOLS`）、`limit` | 工具使用记录：只返回请求方 IP 自己的记录，含完整返回结果，供「最近查询 / 最近解析」回放 |
 | DELETE | `/api/tools/records` | `tool` | 清空请求方 IP 在该工具下的记录 |
 
 示例：
@@ -244,8 +246,15 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `SHORT_VIDEO_TIMEOUT` / `SHORT_VIDEO_CACHE_TTL` / `SHORT_VIDEO_STREAM_TTL` | 请求超时、结果缓存、预览代理签名有效期 |
 | `TOOL_MUSIC_ENABLED` / `TOOL_MUSIC_ENDPOINT` / `TOOL_MUSIC_TOKEN` | 音乐搜索：是否启用、边车服务地址（默认 `http://127.0.0.1:18765`）与访问令牌；令牌需与 `music-service/.env` 的 `METING_TOKEN` 一致，留空则音乐搜索不可用 |
 | `TOOL_MUSIC_TIMEOUT` / `TOOL_MUSIC_CACHE_TTL` / `TOOL_MUSIC_LIMIT` / `TOOL_MUSIC_BITRATE` / `TOOL_MUSIC_STREAM_TTL` | 音乐搜索：请求超时、搜索结果缓存、单平台返回条数、期望码率、试听代理签名有效期 |
+| `QWEATHER_KEY` / `QWEATHER_HOST` | 天气查询：和风天气 API Key 与 API Host；**后台「网站配置 → 天气服务」优先**。`QWEATHER_HOST` **必填**，填控制台「设置 → API Host」分配的专属域名（形如 `abcdefg.xy.qweatherapi.com`）；公共地址 `devapi.qweather.com` / `api.qweather.com` 对新账号会返回 403 Invalid Host，只有早期账号还能用 |
+| `QWEATHER_DEFAULT_LOCATION` / `QWEATHER_ENABLED` / `QWEATHER_TIMEOUT` / `QWEATHER_CACHE_TTL` | 天气查询：默认城市（名称或 LocationID；国内访客优先按其 IP 归属地定位，境外 IP 不自动查询，定位不到时才用它）、是否启用、超时秒数、同城结果缓存秒数（默认 600，和风数据约 10 分钟一更） |
+| `QWEATHER_PER_DAY` / `QWEATHER_PER_MINUTE` / `QWEATHER_COOLDOWN` | 天气查询限流（按 IP）：每天真正请求和风的次数（默认 20）、每分钟次数（默认 12）、两次查询最小间隔秒数（默认 1）；命中缓存（`QWEATHER_CACHE_TTL` 内查同一城市）的重复查询不占每日次数，配置见 `config/qweather.php` 的 `limits` |
 
 > 抖音必须使用带登录态的 Cookie（如 `sessionid`、`ttwid` 等），只填设备标识会按游客处理并解析失败。
+
+> 和风天气需要先到[控制台](https://console.qweather.com/)创建项目与 API Key，并把接口权限勾上（实时天气、3 天预报、24 小时预报、生活指数、空气质量、预警）。
+> 还要到控制台**「设置 → API Host」**复制你自己账号的专属域名填进 `QWEATHER_HOST`——现在公共地址对新账号一律返回 `403 Invalid Host`，这一步不能省。
+> 只支持 **API Key** 认证，不需要 JWT 私钥；天气数据由服务端请求后缓存，浏览器不会拿到 Key。工具页在缺 Key 或 Host 写错时会直接给出对应提示，不会只抛一句「连接失败」。
 
 ## 常用命令
 

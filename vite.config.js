@@ -37,6 +37,7 @@ export default defineConfig({
                 'resources/js/tools/ip.js',
                 'resources/js/tools/id-card.js',
                 'resources/js/tools/phone.js',
+                'resources/js/tools/weather.js',
                 'resources/js/tools/number.js',
                 'resources/js/tools/random.js',
                 'resources/js/tools/text-extra.js',

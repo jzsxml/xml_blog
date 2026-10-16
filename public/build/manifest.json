@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-DGUZ2iRx.css",
+    "file": "assets/app-BfM4iFGu.css",
     "name": "app",
     "names": [
       "app.css"
@@ -1096,6 +1096,15 @@
     "file": "assets/vip-video-DlXv2_qP.js",
     "name": "vip-video",
     "src": "resources/js/tools/vip-video.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/weather.js": {
+    "file": "assets/weather-CtCRIbpQ.js",
+    "name": "weather",
+    "src": "resources/js/tools/weather.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"

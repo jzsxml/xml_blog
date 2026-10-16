@@ -123,6 +123,30 @@ class IpLookupService
     }
 
     /**
+     * 归属地概要，供「按属地自动查询」这类场景使用（例如天气工具首屏定位）：
+     *  - country：离线库给出的国家 / 地区，查不到为 null（本机、内网、保留地址等）；
+     *  - domestic：是否为中国（离线库里港澳台的国家字段同样是「中国」）；
+     *  - foreign：是否明确判定为境外（有国家且不是中国）；
+     *  - place：国内地址的市级名称，只有省级字段时（直辖市、港澳台）退一级用省级名称；
+     *    境外地址与查不到归属地时为 null。
+     *
+     * @return array{country: string|null, domestic: bool, foreign: bool, place: string|null}
+     */
+    public function origin(string $ip): array
+    {
+        $location = $this->locate($ip);
+        $country = $location['is_public'] ? $location['country'] : null;
+        $domestic = $country === '中国';
+
+        return [
+            'country' => $country,
+            'domestic' => $domestic,
+            'foreign' => $country !== null && ! $domestic,
+            'place' => $domestic ? ($location['city'] ?? $location['province']) : null,
+        ];
+    }
+
+    /**
      * 归属地查询（仅 IPv4）。
      *
      * @return array<string, string|null>|null
