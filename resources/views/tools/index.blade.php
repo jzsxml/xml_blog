@@ -28,7 +28,7 @@
             <h1 class="mt-3 text-3xl font-bold sm:text-4xl">在线工具集合</h1>
             <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
                 共 {{ $toolCount }} 个工具，按用途分为 {{ count($groups) }} 类，可搜索关键词或按分类浏览。大部分在浏览器本地完成，
-                汉字拼音、简繁转换、金额大写、IP 查询、视频解析、图片处理、PDF 处理与视频处理由服务端接口计算，数据不会长期保存。
+                汉字拼音、简繁转换、金额大写、IP 查询、身份证解析、手机号归属地、视频解析、图片处理、PDF 处理与视频处理由服务端接口计算，数据不会长期保存。
             </p>
         </div>
     </header>

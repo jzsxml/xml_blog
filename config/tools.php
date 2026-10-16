@@ -280,6 +280,22 @@ return [
             'icon' => '🎮',
             'color' => 'from-fuchsia-500 to-indigo-600',
         ],
+        'tools.id-card' => [
+            'name' => '身份证归属地解析',
+            'nav' => '身份证解析',
+            'desc' => '输入 18 位（或 15 位）身份证号，离线解析出省 / 市 / 区县归属地、性别、出生日期与周岁，并校验号码是否有效；基于 hejunjie/china-division 全国行政区划数据，已撤销与变更的区划也能追溯到历史名称。',
+            'tags' => ['归属地', '性别 / 生日', '校验位'],
+            'icon' => '证',
+            'color' => 'from-blue-500 to-cyan-600',
+        ],
+        'tools.phone' => [
+            'name' => '手机号码归属地查询',
+            'nav' => '手机号归属地',
+            'desc' => '输入 11 位手机号码，离线查出省 / 市归属地、邮政编码、电话区号与运营商，支持中国广电与虚拟运营商号段，可带 +86 前缀、空格或连字符；数据来自开源号段库 shitoudev/phone-location。',
+            'tags' => ['归属地', '运营商', '邮编 / 区号'],
+            'icon' => '📱',
+            'color' => 'from-lime-500 to-emerald-600',
+        ],
         'tools.device' => [
             'name' => '设备测试与生活计算',
             'nav' => '设备测试与生活计算',
@@ -351,6 +367,8 @@ return [
         ],
         '设备与生活' => [
             'tools.device',
+            'tools.id-card',
+            'tools.phone',
             'tools.globe',
         ],
         '游戏' => [

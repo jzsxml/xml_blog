@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1b3e28e300036580afe5071c4b352cb1",
+    "content-hash": "c1ab20ee5c1945c17d9aa9e195daf928",
     "packages": [
         {
             "name": "brick/math",
@@ -885,6 +885,40 @@
                 "source": "https://github.com/guzzle/uri-template/tree/v2.0.1"
             },
             "time": "2026-08-24T17:13:02+00:00"
+        },
+        {
+            "name": "hejunjie/china-division",
+            "version": "v2.0.1",
+            "dist": {
+                "type": "zip",
+                "url": "https://mirrors.cloud.tencent.com/repository/composer/hejunjie/china-division/v2.0.1/hejunjie-china-division-v2.0.1.zip",
+                "reference": "5946b15fa0dc4b7aaaeef53ce768fe8c5a4d850d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4 || ^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hejunjie\\ChinaDivision\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "何俊杰",
+                    "email": "junjie.he.925@gmail.com"
+                }
+            ],
+            "description": "定期更新，全国最新省市区划分数据，身份证号码解析地址，支持 Composer 安装与版本控制，适用于表单选项、数据校验、地址解析等场景 | Regularly updated dataset of China's administrative divisions with ID-card address parsing. Distributed via Composer and versioned for use in forms, validation, and address-related features",
+            "support": {
+                "issues": "https://github.com/zxc7563598/php-china-division/issues",
+                "source": "https://github.com/zxc7563598/php-china-division/tree/v2.0.1"
+            },
+            "time": "2026-07-14T06:02:59+00:00"
         },
         {
             "name": "intervention/gif",
@@ -3300,6 +3334,49 @@
                 "source": "https://github.com/Setasign/FPDI/tree/v2.6.8"
             },
             "time": "2026-06-11T10:37:24+00:00"
+        },
+        {
+            "name": "shitoudev/phone-location",
+            "version": "v0.1.13",
+            "dist": {
+                "type": "zip",
+                "url": "https://mirrors.cloud.tencent.com/repository/composer/shitoudev/phone-location/v0.1.13/shitoudev-phone-location-v0.1.13.zip",
+                "reference": "7ac8147ddf674df8db37b01dc4c43f4f7977cd98",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=5.6.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^5.7"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Shitoudev\\Phone\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "zhenwen liu",
+                    "email": "shitoudev@gmail.com",
+                    "homepage": "https://shitoudev.github.io"
+                }
+            ],
+            "description": "location of phone number",
+            "homepage": "https://github.com/shitoudev/phone-location",
+            "keywords": [
+                "location",
+                "phone"
+            ],
+            "support": {
+                "issues": "https://github.com/shitoudev/phone-location/issues",
+                "source": "https://github.com/shitoudev/phone-location/tree/v0.1.13"
+            },
+            "time": "2023-03-03T03:32:29+00:00"
         },
         {
             "name": "spatie/image-optimizer",

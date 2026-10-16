@@ -95,6 +95,8 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('case', 'tools.case')->name('case');
     Route::view('markup', 'tools.markup')->name('markup');
     Route::view('ip', 'tools.ip')->name('ip');
+    Route::view('id-card', 'tools.id-card')->name('id-card');
+    Route::view('phone', 'tools.phone')->name('phone');
     Route::view('video', 'tools.video')->name('video');
     Route::view('short-video', 'tools.short-video')->name('short-video');
     Route::view('vip-video', 'tools.vip-video')->name('vip-video');

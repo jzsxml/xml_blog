@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
+use App\Http\Controllers\Api\Tools\IdCardController;
 use App\Http\Controllers\Api\Tools\ImageController;
 use App\Http\Controllers\Api\Tools\IpController;
 use App\Http\Controllers\Api\Tools\MusicPlayController;
 use App\Http\Controllers\Api\Tools\MusicSearchController;
 use App\Http\Controllers\Api\Tools\MusicStreamController;
 use App\Http\Controllers\Api\Tools\PdfController;
+use App\Http\Controllers\Api\Tools\PhoneController;
 use App\Http\Controllers\Api\Tools\PinyinController;
 use App\Http\Controllers\Api\Tools\RecordController;
 use App\Http\Controllers\Api\Tools\RmbController;
@@ -35,6 +37,10 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('chinese-convert', ChineseConverterController::class)->name('api.tools.chinese');
     Route::post('rmb', RmbController::class)->name('api.tools.rmb');
     Route::post('ip', IpController::class)->name('api.tools.ip');
+    // 身份证解析：离线区划表计算，返回结果与记录都只保留脱敏号码
+    Route::post('id-card', IdCardController::class)->name('api.tools.id-card');
+    // 手机号归属地：离线号段库查询，按前 7 位号段匹配
+    Route::post('phone', PhoneController::class)->name('api.tools.phone');
 
     // 工具使用记录：按访问者 IP 返回 / 清空，供前台「最近解析 / 最近查询」使用
     Route::get('records', [RecordController::class, 'index'])->name('api.tools.records');

@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-DXwWSr3a.css",
+    "file": "assets/app-DGUZ2iRx.css",
     "name": "app",
     "names": [
       "app.css"
@@ -890,6 +890,15 @@
     "src": "resources/js/tools/globe.js",
     "isEntry": true
   },
+  "resources/js/tools/id-card.js": {
+    "file": "assets/id-card-vIWn5EGc.js",
+    "name": "id-card",
+    "src": "resources/js/tools/id-card.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
   "resources/js/tools/image-webp.js": {
     "file": "assets/image-webp-CTDKTiyU.js",
     "name": "image-webp",
@@ -976,6 +985,15 @@
     "file": "assets/pdf-5T1w6Es1.js",
     "name": "pdf",
     "src": "resources/js/tools/pdf.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/phone.js": {
+    "file": "assets/phone-D7-hgOsW.js",
+    "name": "phone",
+    "src": "resources/js/tools/phone.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"

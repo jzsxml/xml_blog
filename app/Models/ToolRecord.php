@@ -21,6 +21,8 @@ class ToolRecord extends Model
      */
     public const TOOLS = [
         'ip' => 'IP 地址查询',
+        'id-card' => '身份证解析',
+        'phone' => '手机号归属地',
         'video' => 'B 站视频解析',
         'short-video' => '短视频去水印',
         'vip-video' => 'VIP 视频解析',
@@ -182,6 +184,16 @@ class ToolRecord extends Model
             'ip' => [
                 $result['location']['text'] ?? $result['scope'] ?? null,
                 $result['version'] ?? null,
+            ],
+            'id-card' => [
+                $result['region_text'] ?? null,
+                $result['gender'] ?? null,
+                filled($result['birthday'] ?? null) ? '生日 '.$result['birthday'] : null,
+            ],
+            'phone' => [
+                $result['region_text'] ?? null,
+                $result['carrier'] ?? null,
+                filled($result['prefix'] ?? null) ? '号段 '.$result['prefix'] : null,
             ],
             'video' => [
                 $result['title'] ?? null,

@@ -15,7 +15,7 @@
 | 数据库 | 默认 SQLite，可切换 MySQL |
 | 前端 | Blade 模板 + Tailwind CSS 4 + Vite 8 |
 | 富文本 | Quill（后台文章 / 单页编辑） |
-| 服务端工具包 | `overtrue/pinyin`（拼音）、`overtrue/php-opencc`（简繁）、`zoujingli/ip2region`（离线 IP 库） |
+| 服务端工具包 | `overtrue/pinyin`（拼音）、`overtrue/php-opencc`（简繁）、`zoujingli/ip2region`（离线 IP 库）、`hejunjie/china-division`（全国行政区划数据，身份证归属地解析）、`shitoudev/phone-location`（手机号段库，号段归属地查询） |
 | 前端工具库 | `qrcode`、`jsqr`、`crypto-js`、`sql-formatter`、`csso`、`terser` |
 
 ## 环境要求
@@ -144,11 +144,11 @@ php artisan optimize        # 缓存配置与路由，可选
 | 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
 | 访客记录 | 自动记录前台页面访问（IP、国家 / 省 / 市、运营商、访问页面、来源域名、设备与浏览器、是否爬虫），支持关键词 / 国家 / 时间范围 / 只看真人筛选，并可一键清空 |
 | 热榜管理 | 维护热榜平台（名称、标识、图标 / 配色、来源地址、启用、排序、同步时间）与榜单条目（排名、标题、链接、热度值、热度标签、摘要），条目可按平台筛选与搜索；支持定时自动采集（见「热榜自动采集」一节） |
-| 工具记录 | IP 查询 / B 站解析 / 短视频去水印的每次调用记录（输入内容、发起 IP、状态、完整返回结果 JSON），支持按工具 / 状态 / 关键词筛选、展开查看返回结果、删除单条或一键清空 |
+| 工具记录 | IP 查询 / 身份证解析 / 手机号归属地 / B 站解析 / 短视频去水印的每次调用记录（输入内容、发起 IP、状态、完整返回结果 JSON），支持按工具 / 状态 / 关键词筛选、展开查看返回结果、删除单条或一键清空（身份证解析只记录脱敏号码，前 6 位 + 后 4 位） |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
-### 在线工具（34 个，下表为早期清单，完整工具见 `/tools`）
+### 在线工具（36 个，下表为早期清单，完整工具见 `/tools`）
 
 | 分组 | 工具 | 地址 | 运行位置 |
 | --- | --- | --- | --- |
@@ -165,6 +165,8 @@ php artisan optimize        # 缓存配置与路由，可选
 | 实用工具 | 二维码生成 / 解析（可调尺寸、容错、配色，下载 PNG） | `/tools/qrcode` | 浏览器本地 |
 | 实用工具 | 生成 / 转换（UUID、随机密码、时间戳、颜色、进制） | `/tools/generate` | 浏览器本地 |
 | 实用工具 | IP 地址查询（离线库归属地、私网判断、网段计算） | `/tools/ip` | 服务端接口 |
+| 实用工具 | 身份证归属地解析（省市区、性别、生日、校验位，记录只存脱敏号码） | `/tools/id-card` | 服务端接口 |
+| 实用工具 | 手机号码归属地查询（省 / 市、邮编、区号、运营商，含广电与虚拟运营商号段） | `/tools/phone` | 服务端接口 |
 | 实用工具 | B 站视频解析（BV / av 号，清晰度与格式选择、在线预览） | `/tools/video` | 服务端接口 |
 | 实用工具 | 短视频去水印（抖音、快手、小红书、微博、今日头条、皮皮虾） | `/tools/short-video` | 服务端接口 |
 | 音视频 | 网易云 NCM 转 MP3（还原缓存为 MP3 / FLAC，本地解密、批量、自动命名） | `/tools/ncm` | 浏览器本地 |
@@ -172,7 +174,7 @@ php artisan optimize        # 缓存配置与路由，可选
 
 新增工具的做法：在 `resources/js/tools/` 添加入口脚本，注册到 `vite.config.js` 的 `input`，再新增对应的 Blade 页面与路由（`routes/web.php` 的 `tools` 分组）。
 
-> IP 地址查询、B 站视频解析、短视频去水印的每次调用都会写入「工具记录」（含完整返回结果，每个 IP 每工具保留最近 20 条）：前台对应页面提供「最近查询 / 最近解析」，点击即可回放当时的结果，无需重新请求平台；后台可在「工具记录」中查看与清理。
+> IP 地址查询、身份证解析、手机号归属地、B 站视频解析、短视频去水印的每次调用都会写入「工具记录」（含完整返回结果，每个 IP 每工具保留最近 20 条）：前台对应页面提供「最近查询 / 最近解析」，点击即可回放当时的结果，无需重新请求平台；后台可在「工具记录」中查看与清理。
 
 ### 开放接口（`/api/tools/*`）
 
@@ -184,6 +186,8 @@ php artisan optimize        # 缓存配置与路由，可选
 | POST | `/api/tools/chinese-convert` | `text`、`strategy`（如 `S2T`） | 简繁转换 |
 | POST | `/api/tools/rmb` | `text`、`direction`（`to-upper` / `to-number`） | 金额大小写 |
 | POST | `/api/tools/ip` | `ip`（留空则查询访问者自身 IP） | IP 归属地与格式信息 |
+| POST | `/api/tools/id-card` | `id`（15 / 18 位身份证号，可带空格与连字符） | 身份证归属地解析（省市区、性别、生日、周岁、校验位；返回与记录均为脱敏号码） |
+| POST | `/api/tools/phone` | `phone`（11 位手机号，可带 `+86` 前缀、空格与连字符） | 手机号归属地查询（省 / 市、邮编、区号、运营商；号段未收录时 `found=false`，不报错） |
 | GET | `/api/tools/video/captcha` | — | 获取人机验证挑战（含配额状态） |
 | POST | `/api/tools/video` | `url`、`quality`、`format`、`captcha_challenge`、`captcha_code` | B 站视频解析 |
 | POST | `/api/tools/short-video` | `url`、`platform`、`captcha_challenge`、`captcha_code` | 短视频去水印解析 |
@@ -191,7 +195,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | POST | `/api/tools/music/search` | `keyword`、`sites[]`（`kugou` / `tencent` / `netease`）、`page` | 跨平台搜歌：一次并行查多个平台，单平台失败不影响整体，原因在 `errors` 里返回 |
 | POST | `/api/tools/music/play` | `site`、`id` | 解析试听地址，返回站内签名代理链接（不暴露平台直链） |
 | GET | `/api/tools/music/stream` | 签名参数 | 试听代理（透传 Range，供浏览器拖动进度条） |
-| GET | `/api/tools/records` | `tool`（`ip` / `video` / `short-video`）、`limit` | 工具使用记录：只返回请求方 IP 自己的记录，含完整返回结果，供「最近查询 / 最近解析」回放 |
+| GET | `/api/tools/records` | `tool`（`ip` / `id-card` / `phone` / `video` / `short-video` 等，见 `ToolRecord::TOOLS`）、`limit` | 工具使用记录：只返回请求方 IP 自己的记录，含完整返回结果，供「最近查询 / 最近解析」回放 |
 | DELETE | `/api/tools/records` | `tool` | 清空请求方 IP 在该工具下的记录 |
 
 示例：
