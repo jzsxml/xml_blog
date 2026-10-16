@@ -368,15 +368,9 @@ class SiteIndexService
         $hit = $this->matchCount($text, self::COUNT_PATTERNS[$key]);
 
         if ($hit !== null) {
-            // 可信度检查：结果页里几乎没出现这个域名，说明多半是降级 / 相关结果页，这个数字不能报给访客
+            // 可信度检查：结果页里几乎没出现这个域名，说明拿到的是降级 / 相关结果页，这个数字不能报给访客
             if (mb_substr_count(mb_strtolower($text), $domain) < self::DOMAIN_HITS_REQUIRED[$key]) {
-                return $this->engineResult(
-                    $key,
-                    $displayUrl,
-                    null,
-                    'mismatch',
-                    '结果页里几乎没有出现这个域名，多半是搜索引擎返回了降级页面，没能取到可信的收录数；点右侧可以自己确认一下。',
-                );
+                return $this->engineResult($key, $displayUrl, null, 'mismatch', $this->mismatchMessage($key));
             }
 
             return $this->engineResult($key, $displayUrl, $hit['count'], 'ok', null, $hit['raw']);
@@ -508,6 +502,22 @@ class SiteIndexService
             .'点右侧可以在自己的浏览器里打开同一句 site: 查询人工确认。';
     }
 
+    /**
+     * 拿到降级页时的说明。必应的降级最典型：它会把 site: 查询回退成其它关键词的结果
+     * （页面里几乎不出现目标域名），这时给出的数量与域名无关，绝不能当收录量报出去。
+     */
+    protected function mismatchMessage(string $key): string
+    {
+        if ($key === 'bing') {
+            return '必应这次返回的是降级结果——列出的全是别的域名的页面，不是 site: 查询的结果，'
+                .'它给出的数量与这个域名无关，所以不报。可以点右侧在自己的浏览器里查（必要时切到「国际版」），'
+                .'或者过一分钟再点一次查询（失败结果只缓存 60 秒，必应恢复后就能取到数字）。';
+        }
+
+        return self::ENGINES[$key].'这次返回的结果页里几乎没有出现这个域名，多半也是降级 / 相关结果页，'
+            .'没能取到可信的收录数；点右侧可以自己确认一下。';
+    }
+
     protected function readableError(string $message): string
     {
         return str_contains(mb_strtolower($message), 'timeout') || str_contains($message, 'timed out')
@@ -535,7 +545,10 @@ class SiteIndexService
             }
 
             if ($engine['status'] === 'mismatch') {
-                $notes[] = $engine['name'].' 返回的结果页里几乎没有这个域名（多半是被降级成相关结果了），这次给出的数字不可信，已按「未取到」处理。';
+                $notes[] = $engine['name'].' 返回的是降级结果（页面里几乎没有这个域名），它给出的数量与这个域名无关，已按「未取到」处理。'
+                    .($engine['key'] === 'bing'
+                        ? '必应这种降级是反爬触发的，等一会儿再点一次查询，或者在浏览器里切到「国际版」，通常就能看到数字。'
+                        : '');
             }
 
             if ($engine['status'] === 'error') {

@@ -40,7 +40,7 @@
                             <button type="button" class="tool-chip" data-sample="self" data-sample-target="#index-check-input">本站域名</button>
                         @endif
                         <button type="button" class="tool-chip" data-sample="qq" data-sample-target="#index-check-input">qq.com</button>
-                        <button type="button" class="tool-chip" data-sample="github" data-sample-target="#index-check-input">github.com</button>
+                        <button type="button" class="tool-chip" data-sample="cnblogs" data-sample-target="#index-check-input">cnblogs.com</button>
                         <button type="button" class="tool-chip" data-sample="baidu" data-sample-target="#index-check-input">baidu.com</button>
                         <button type="button" class="tool-chip" data-clear="#index-check-input">清空</button>
                     </div>
@@ -123,6 +123,11 @@
                 <p>
                     · 取不到就如实说明：百度对服务端 IP 常有安全验证，其它几家偶尔也会限流。这类结果会标成「需人工确认」或
                     「没给出数字」，并且每张卡片都带一个「去查看」链接，可以在自己的浏览器里打开同一句查询人工确认。
+                </p>
+                <p>
+                    · 必应还有第三种情况：它的国内版会把服务端的 site: 查询降级成其它关键词的结果（列出来的全是别的域名）。
+                    这时它给出的数量与你的域名完全无关，本站会标成「未取到（引擎降级）」，而不是把这个数字当成收录量报出来；
+                    等几分钟再查一次，或者在浏览器里切到「国际版」，通常就能看到真正的数字。
                 </p>
                 <p>
                     · 各家的统计口径不同（是否含子域名、是否去重、是否只统计已建索引的页面都不一样），所以数字只能横向参考，

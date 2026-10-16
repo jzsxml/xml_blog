@@ -5,7 +5,7 @@ const HISTORY_LIMIT = 6;
 
 const samples = {
     qq: 'qq.com',
-    github: 'github.com',
+    cnblogs: 'cnblogs.com',
     baidu: 'baidu.com',
 };
 
@@ -15,7 +15,7 @@ const STATUS = {
     empty: { label: '未被收录', tone: 'bg-slate-100 text-slate-500' },
     blocked: { label: '需人工确认', tone: 'bg-amber-50 text-amber-600' },
     no_count: { label: '未给出数字', tone: 'bg-amber-50 text-amber-600' },
-    mismatch: { label: '结果不可信', tone: 'bg-amber-50 text-amber-600' },
+    mismatch: { label: '未取到（引擎降级）', tone: 'bg-amber-50 text-amber-600' },
     error: { label: '请求失败', tone: 'bg-rose-50 text-rose-600' },
 };
 
