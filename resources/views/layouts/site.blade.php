@@ -293,17 +293,24 @@
 
                         <div class="site-nav-mobile-body">
                             @if (! empty($item['mega']))
-                                @foreach ($item['mega'] as $group)
-                                    <p class="site-nav-mobile-title">{{ $group['label'] }}</p>
-                                    <div class="site-nav-mobile-chips">
-                                        @foreach ($group['items'] as $child)
-                                            <a href="{{ $child['url'] }}"
-                                               class="site-nav-mobile-chip {{ $child['active'] ? 'is-active' : '' }}">
-                                                {{ $child['label'] }}
-                                            </a>
-                                        @endforeach
-                                    </div>
-                                @endforeach
+                                {{-- 窄屏不再把三十多个工具全铺开（「在线工具」默认还处于展开态，一屏根本放不下）：
+                                     分类压成一行小标签，点进去落到工具首页的对应分组锚点，
+                                     具体工具在那里还有搜索框与分类导航可用。 --}}
+                                <div class="site-nav-mobile-chips">
+                                    @foreach ($item['mega'] as $group)
+                                        @php
+                                            // 正停在这个分类下的某个工具上时，把对应标签标出来
+                                            $groupActive = collect($group['items'])
+                                                ->contains(fn (array $child) => $child['active']);
+                                        @endphp
+
+                                        <a href="{{ $group['url'] }}"
+                                           class="site-nav-mobile-chip {{ $groupActive ? 'is-active' : '' }}">
+                                            {{ $group['label'] }}
+                                            <span class="site-nav-chip-count">{{ count($group['items']) }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
                             @else
                                 @foreach ($item['children'] as $child)
                                     <a href="{{ $child['url'] }}"
