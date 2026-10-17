@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Models\Tag;
 use App\Providers\AppServiceProvider;
 use App\Services\SiteSettings;
+use App\Support\HomeVerses;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -75,10 +76,11 @@ class PostController extends Controller
             'hotPosts' => $hotPosts,
             'hotTags' => Tag::cloud(24),
             'stats' => $stats,
-            // 头部区块的站点名称 / 标语：$site 只注入到布局视图，子视图里取不到，
+            // 头部区块的站点名称：$site 只注入到布局视图，子视图里取不到，
             // 这里直接读配置（单请求内只解析一次，不会多查库）
             'siteName' => SiteSettings::siteName(),
-            'siteSlogan' => SiteSettings::slogan(),
+            // 头部的打字机开场白：每次请求随机取几句（公有领域诗句 + 自撰短句），前端逐字打出
+            'heroVerses' => HomeVerses::pick(6),
             'profile' => SiteSettings::profile(),
         ]);
     }

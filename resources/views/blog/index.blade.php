@@ -21,21 +21,24 @@
         @endphp
 
         <div class="relative z-10 text-center">
-            <div class="mx-auto h-18 w-18 overflow-hidden rounded-2xl bg-white/15 shadow-inner ring-4 ring-white/25">
-                @if ($heroAvatar !== '')
-                    <img src="{{ $heroAvatar }}" alt="{{ $heroName }}" class="h-full w-full object-cover">
-                @else
-                    <span class="grid h-full w-full place-items-center text-2xl font-bold text-white">
-                        {{ mb_substr($heroName, 0, 1) }}
-                    </span>
-                @endif
-            </div>
 
             <h1 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{{ $heroName }}</h1>
             <span aria-hidden="true" class="mx-auto mt-2.5 block h-1 w-8 rounded-full bg-white/70"></span>
 
-            @if ($siteSlogan !== '')
-                <p class="mt-3.5 text-sm leading-relaxed text-indigo-50 sm:text-[15px]">{{ $siteSlogan }}</p>
+            {{-- 开场白：服务端给一组候选诗句，blog-home.js 随机取一句逐字打出、打完就定格；
+                 不擦除、不轮播、不定时换稿，换文案只靠刷新页面 --}}
+            @if (! empty($heroVerses))
+                <p class="mt-3.5 min-h-[1.6em] text-center text-sm leading-relaxed text-indigo-50 sm:text-[15px]"
+                   data-hero-typing
+                   data-hero-typing-lines="{{ json_encode($heroVerses, JSON_UNESCAPED_UNICODE) }}">
+                    <span class="hero-verse-text" data-hero-typing-text></span><span
+                        aria-hidden="true"
+                        class="hero-caret ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.15em] rounded-sm bg-indigo-50"></span>
+                </p>
+                {{-- 关掉脚本时至少还能看到一句（打字机由 JS 接管后这里不渲染） --}}
+                <noscript>
+                    <p class="mt-3.5 text-sm leading-relaxed text-indigo-50 sm:text-[15px]">{{ $heroVerses[0] }}</p>
+                </noscript>
             @endif
 
             <form action="{{ route('home') }}" method="GET" class="mx-auto mt-6 flex max-w-lg items-center gap-1.5 rounded-2xl bg-white/95 p-1.5 shadow-lg">

@@ -1285,4 +1285,54 @@ html.is-page-loading-slow .page-loading-veil {
     }
 }
 
+/* 首页 hero 的打字机光标：硬切闪烁（不是渐变），像终端里那样一闪一闪 */
+.hero-caret {
+    animation: hero-caret-blink 1.06s step-end infinite;
+}
+
+/* 开场白文字的多彩配色：暖黄 → 粉 → 青 → 紫，横向扫过整句。
+   只用 background-clip: text 上色，字仍是原来的字体与字号；不支持时退回浅色。 */
+.hero-verse-text {
+    background-image: linear-gradient(
+        92deg,
+        #fde68a 0%,
+        #fbcfe8 28%,
+        #a5f3fc 56%,
+        #ddd6fe 82%,
+        #fde68a 100%
+    );
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+/* 极端老浏览器拿不到 background-clip: text：别把文字弄成透明，退回原来的浅色 */
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+    .hero-verse-text {
+        color: currentColor;
+        -webkit-text-fill-color: currentColor;
+    }
+}
+
+@keyframes hero-caret-blink {
+    0%,
+    55% {
+        opacity: 1;
+    }
+
+    56%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-caret {
+        animation: none;
+        opacity: 0;
+    }
+}
+
 
