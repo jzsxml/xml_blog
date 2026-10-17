@@ -393,7 +393,6 @@
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 21s-7.5-4.35-9.5-8.5C1.1 9.4 3 6 6.4 6c2 0 3.3 1.1 4.1 2.3.3.5 1.1.5 1.4 0C12.7 7.1 14 6 16 6c3.4 0 5.3 3.4 3.9 6.5C17.9 16.65 12 21 12 21z"/>
             </svg>
-            {{ $site['donation']['title'] }}
         </button>
     @endif
 </div>

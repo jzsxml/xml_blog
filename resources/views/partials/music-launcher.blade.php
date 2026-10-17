@@ -8,5 +8,4 @@
     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M9 18V6.6l9-1.6v10.9a3 3 0 1 1-2-2.83V7.7l-5 .9V16a3 3 0 1 1-2-2.83z"/>
     </svg>
-    音乐盒
 </button>
