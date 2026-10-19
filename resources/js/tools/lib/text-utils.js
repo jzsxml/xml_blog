@@ -1,6 +1,11 @@
 /**
- * 文本处理纯逻辑：行操作、大小写转换与统计。
+ * 文本处理纯逻辑：行操作、大小写转换、命名风格、全角半角与统计。
+ *
+ * 「大小写 / 全角半角」原本是独立工具页，现并入本页，命名风格与全角半角的实现
+ * 直接复用 case-utils.js，避免两处各写一份。
  */
+
+import { CASE_OPERATIONS, applyCase } from './case-utils.js';
 
 const CJK = /[\u4e00-\u9fa5]/g;
 
@@ -99,8 +104,32 @@ export const OPERATIONS = {
     'reverse-text': { label: '反转字符顺序', fn: (text) => [...text].reverse().join('') },
 };
 
+/*
+ * 并入的命名风格 / 全角半角按钮：与原有用键名（upper、lower、collapse-spaces…）会冲突，
+ * 统一加 case- 前缀；标签仍取自 case-utils，两处文案不会漂移。
+ */
+const CASE_KEYS = ['sentence', 'camel', 'pascal', 'snake', 'kebab', 'constant', 'dot', 'half-width', 'full-width'];
+
+CASE_KEYS.forEach((key) => {
+    OPERATIONS[`case-${key}`] = {
+        label: CASE_OPERATIONS[key].label,
+        fn: (text) => applyCase(key, text),
+    };
+});
+
 export const OPERATION_GROUPS = [
-    { title: '大小写转换', items: ['upper', 'lower', 'capitalize', 'title-case', 'toggle-case'] },
+    {
+        title: '大小写转换',
+        items: ['upper', 'lower', 'capitalize', 'title-case', 'toggle-case', 'case-sentence'],
+    },
+    {
+        title: '命名风格',
+        items: ['case-camel', 'case-pascal', 'case-snake', 'case-kebab', 'case-constant', 'case-dot'],
+    },
+    {
+        title: '全角 / 半角',
+        items: ['case-half-width', 'case-full-width'],
+    },
     {
         title: '行处理',
         items: [

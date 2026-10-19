@@ -1,5 +1,8 @@
 /**
  * 大小写、命名风格与全角半角转换（纯逻辑）。
+ *
+ * 原先由独立的「大小写 / 全角半角」工具页使用，该页已并入「文本处理」，
+ * 这里只保留转换函数本身，按钮分组由 text-utils.js 统一排布。
  */
 
 const FULL_WIDTH_OFFSET = 0xfee0;
@@ -63,13 +66,6 @@ export const CASE_OPERATIONS = {
     trim: { label: '去首尾空白', fn: (text) => text.trim() },
 };
 
-export const CASE_GROUPS = [
-    { title: '大小写', items: ['upper', 'lower', 'title', 'sentence', 'toggle'] },
-    { title: '命名风格', items: ['camel', 'pascal', 'snake', 'kebab', 'constant', 'dot'] },
-    { title: '全角 / 半角', items: ['half-width', 'full-width'] },
-    { title: '空白处理', items: ['trim', 'collapse-space', 'remove-space'] },
-];
-
 export function applyCase(key, text) {
     const operation = CASE_OPERATIONS[key];
 
@@ -78,17 +74,4 @@ export function applyCase(key, text) {
     }
 
     return operation.fn(text);
-}
-
-/**
- * 统计转换前后的变化情况。
- */
-export function describeChange(before, after) {
-    const same = before === after;
-
-    return {
-        changed: !same,
-        beforeLength: [...before].length,
-        afterLength: [...after].length,
-    };
 }

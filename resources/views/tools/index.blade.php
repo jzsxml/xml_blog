@@ -48,6 +48,9 @@
         <input type="search" data-tool-search placeholder="搜索工具：名称、用途、标签…"
                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:max-w-md">
         <span data-tool-search-count class="text-sm text-slate-400"></span>
+        <kbd class="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-400 sm:inline">
+            按 / 或 Ctrl K 搜索
+        </kbd>
         <button type="button" data-tool-search-clear class="hidden text-sm text-slate-400 transition hover:text-slate-600">清空关键词</button>
     </div>
 

@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('title', '文本处理工具')
-@section('description', '在线批量处理文本：大小写转换、去重、排序、去空行、加行号、HTML 转义，并实时统计字符、词数、行数与字节数。')
+@section('description', '在线批量处理文本：大小写转换、camelCase / snake_case 等命名风格、全角半角互转、去重、排序、去空行、加行号、HTML 转义，并实时统计字符、词数、行数与字节数。')
 
 @push('vite')
     @vite('resources/js/tools/text.js')
@@ -19,7 +19,9 @@
             <span class="text-slate-500">文本处理</span>
         </nav>
         <h1 class="mt-3 text-2xl font-bold text-slate-900">文本处理工具</h1>
-        <p class="mt-1.5 text-sm text-slate-500">批量转换与清理文本，输入后即时统计字数、行数与字节数。</p>
+        <p class="mt-1.5 text-sm text-slate-500">
+            大小写、命名风格、全角半角与逐行整理都在这里：批量转换与清理文本，输入后即时统计字数、行数与字节数。
+        </p>
     </header>
 
     <div class="space-y-5">
@@ -66,7 +68,9 @@
             <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">说明</h2>
                 <p>· 行去重会忽略行首尾空白，排序按中文拼音顺序，适合整理名单、关键词等逐行数据。</p>
-                <p>· “词数”按英文单词与中文单字分别计数，中文以单字计，仅供参考。</p>
+                <p>· 命名风格转换会把 camelCase、snake_case、空格与短横线统一拆成单词再重排，适合整理变量名。</p>
+                <p>· 全角转半角会一并处理字母、数字、标点与全角空格（U+3000）；半角转全角则把空格也转为全角。</p>
+                <p>· "词数"按英文单词与中文单字分别计数，中文以单字计，仅供参考。</p>
                 <p>· 所有处理都是纯文本操作，不会执行或渲染其中的 HTML 代码。</p>
             </section>
         </div>

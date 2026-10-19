@@ -321,6 +321,23 @@ function initSearch() {
 
     input.addEventListener('input', () => apply());
 
+    // 快捷键：按 / 或 Ctrl（⌘）+ K 直接聚焦搜索框，省掉"先点输入框"这一步
+    document.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const typing = target instanceof HTMLElement
+            && (target.closest('input, textarea, select') !== null || target.isContentEditable);
+        const slash = event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey;
+        const combo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+
+        if (! slash && ! combo) {
+            return;
+        }
+
+        event.preventDefault();
+        input.focus();
+        input.select();
+    });
+
     if (clearButton) {
         clearButton.addEventListener('click', () => {
             input.value = '';

@@ -89,7 +89,6 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('/', 'tools.index')->name('index');
     Route::view('json', 'tools.json')->name('json');
     Route::view('qrcode', 'tools.qrcode')->name('qrcode');
-    Route::view('code', 'tools.code')->name('code');
     Route::view('crypto', 'tools.crypto')->name('crypto');
     Route::view('text', 'tools.text')->name('text');
     Route::view('generate', 'tools.generate')->name('generate');
@@ -97,7 +96,6 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('chinese', 'tools.chinese')->name('chinese');
     Route::view('punycode', 'tools.punycode')->name('punycode');
     Route::view('rmb', 'tools.rmb')->name('rmb');
-    Route::view('case', 'tools.case')->name('case');
     Route::view('markup', 'tools.markup')->name('markup');
     Route::view('ip', 'tools.ip')->name('ip');
     Route::view('id-card', 'tools.id-card')->name('id-card');
@@ -150,7 +148,6 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('crypto-extra', 'tools.crypto-extra')->name('crypto-extra');
     Route::view('format', 'tools.format')->name('format');
     Route::view('device', 'tools.device')->name('device');
-    Route::view('globe', 'tools.globe')->name('globe');
     Route::view('web-fetch', 'tools.web-fetch')->name('web-fetch');
     Route::view('games', 'tools.games')->name('games');
 });

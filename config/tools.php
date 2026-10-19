@@ -16,40 +16,32 @@
 return [
     'catalog' => [
         'tools.json' => [
-            'name' => 'JSON 解析 / 格式化',
-            'nav' => 'JSON 解析格式化',
+            'name' => 'JSON 解析与格式化',
+            'nav' => 'JSON 格式化',
             'desc' => '校验语法并定位错误行列，一键格式化、压缩、转义，转换为 JS 对象、TypeScript 接口与 PHP 数组。',
             'tags' => ['格式化', '压缩', '校验', 'TS / PHP'],
             'icon' => '{ }',
             'color' => 'from-amber-500 to-orange-500',
         ],
         'tools.format' => [
-            'name' => '代码格式化与 HTML 工具',
-            'nav' => '代码格式化与 HTML',
+            'name' => '格式化与 HTML',
+            'nav' => '格式化与 HTML',
             'desc' => 'HTML、XML、JavaScript、CSS、JSON、SQL、YAML 美化与压缩对比；HTML Meta 信息提取与结构统计、标签与属性过滤、文本转 HTML / Markdown 表格、实体转义，以及 Markdown 实时预览与导出。',
             'tags' => ['多语言格式化', 'Meta / 标签过滤', 'Markdown'],
             'icon' => '</>',
             'color' => 'from-emerald-500 to-teal-600',
         ],
-        'tools.code' => [
-            'name' => '代码压缩 / 格式化',
-            'nav' => '代码压缩格式化',
-            'desc' => '支持 JavaScript、CSS、HTML、JSON、SQL 的压缩与美化，实时显示体积与压缩比。',
-            'tags' => ['JS / CSS', 'HTML / SQL', '压缩比'],
-            'icon' => '</>',
-            'color' => 'from-sky-500 to-blue-500',
-        ],
         'tools.markup' => [
-            'name' => 'JS / HTML 转换',
-            'nav' => 'JS / HTML 转换',
+            'name' => 'HTML 转义转换',
+            'nav' => 'HTML 转义',
             'desc' => 'HTML 转义为 JS 字符串、模板字符串或 document.write，也可反向还原并处理 HTML 实体。',
             'tags' => ['转义', 'document.write', '实体'],
             'icon' => '⇄',
             'color' => 'from-slate-500 to-slate-700',
         ],
         'tools.web-codec' => [
-            'name' => 'URL 与编码查询',
-            'nav' => 'URL 参数与编码查询',
+            'name' => 'URL 与字符编码',
+            'nav' => 'URL 与编码',
             'desc' => '链接结构拆解、查询参数与 JSON 互转、按模板批量生成链接；查询字符的 ASCII、Unicode、UTF-8、UTF-16 与 GBK 编码，并提供 Emoji 表情与特殊符号大全。',
             'tags' => ['URL 参数', '编码表', 'Emoji 符号'],
             'icon' => '🔗',
@@ -59,28 +51,19 @@ return [
         'tools.text' => [
             'name' => '文本处理',
             'nav' => '文本处理',
-            'desc' => '批量去重、排序、去空行、加行号，并统计字符数、词数、行数与 UTF-8 字节数。',
-            'tags' => ['去重', '排序', '统计'],
+            'desc' => '大小写切换、camelCase / snake_case 等命名风格、全角半角互转，以及去重、排序、去空行、加行号，并统计字符数、词数、行数与 UTF-8 字节数。',
+            'tags' => ['大小写 / 命名风格', '全角半角', '去重 / 排序 / 统计'],
             'icon' => '¶',
             'color' => 'from-orange-500 to-amber-500',
         ],
         'tools.text-extra' => [
-            'name' => '文本进阶处理',
-            'nav' => '文本对比与行处理',
+            'name' => '文本对比与分割',
+            'nav' => '文本进阶',
             'desc' => '逐行与逐词对比差异、重复行统计排行、按长度过滤、按字符或分隔符分割、拼接为 SQL / JSON / Markdown、转义反转义、字数统计、中英标点转换、目录树生成、键值对转代码与正则测试。',
             'tags' => ['文本对比', '分割拼接', '正则测试'],
             'icon' => '¶',
             'color' => 'from-orange-500 to-rose-500',
         ],
-        'tools.case' => [
-            'name' => '大小写 / 全角半角',
-            'nav' => '大小写 / 全角半角',
-            'desc' => '大小写切换、camelCase、snake_case 等命名风格转换，以及全角半角互转与空白处理。',
-            'tags' => ['命名风格', '全角半角', '空白'],
-            'icon' => 'Aa',
-            'color' => 'from-indigo-500 to-blue-500',
-        ],
-
         'tools.pinyin' => [
             'name' => '汉字转拼音',
             'nav' => '汉字转拼音',
@@ -90,7 +73,7 @@ return [
             'color' => 'from-rose-500 to-pink-500',
         ],
         'tools.chinese' => [
-            'name' => '简体 / 繁体转换',
+            'name' => '简繁转换',
             'nav' => '简繁转换',
             'desc' => '基于 OpenCC 词典，支持台湾正体、香港繁体与日本新字体，可选择词汇级本地化用词转换。',
             'tags' => ['OpenCC', '台湾 / 香港', '词汇级'],
@@ -98,7 +81,7 @@ return [
             'color' => 'from-emerald-500 to-teal-500',
         ],
         'tools.rmb' => [
-            'name' => '人民币金额大写',
+            'name' => '金额大写',
             'nav' => '金额大写',
             'desc' => '数字与大写金额双向转换，自动处理零、万、亿进位与元角分规则，支持千分位与四舍五入。',
             'tags' => ['壹贰叁', '元角分', '双向'],
@@ -107,7 +90,7 @@ return [
         ],
 
         'tools.crypto' => [
-            'name' => '加密 / 编码',
+            'name' => '编码与哈希',
             'nav' => '编码与哈希',
             'desc' => 'Base64、URL、十六进制编解码，MD5 与 SHA 系列哈希，MD5(MD5)、加盐、MySQL、Shiro、NTLM 等常见格式速查，AES 对称加密解密。',
             'tags' => ['Base64', 'MD5 / SHA', '嵌套与加盐', 'AES'],
@@ -115,8 +98,8 @@ return [
             'color' => 'from-violet-500 to-purple-500',
         ],
         'tools.crypto-extra' => [
-            'name' => '摘要与加密增强',
-            'nav' => '摘要与加密增强',
+            'name' => '进阶加密',
+            'nav' => '进阶加密',
             'desc' => 'MD5、SHA 系列、SM3、RIPEMD160 摘要与 HMAC，CRC32 / BCC / LRC 校验与文件哈希；DES、3DES、RC4、Rabbit、SM4、异或对称加密；RSA 与 SM2 加解密与签名验签；摩斯、凯撒、栅栏、维吉尼亚古典密码。',
             'tags' => ['SM3 / SM4', 'RSA / SM2', '校验和'],
             'icon' => '🔐',
@@ -124,23 +107,23 @@ return [
         ],
 
         'tools.number' => [
-            'name' => '数字工具',
-            'nav' => '进制与数值计算',
+            'name' => '数值与进制',
+            'nav' => '数值与进制',
             'desc' => '进制转换（支持负数与超大整数）、IEEE 754 浮点位布局、原码反码补码、chmod 权限互转、屏幕 PPI 与点距、大小端与二进制逆序、模幂计算、数字排序去重统计。',
             'tags' => ['进制 / 补码', 'chmod / PPI', '大小端'],
             'icon' => '01',
             'color' => 'from-slate-600 to-slate-800',
         ],
         'tools.random' => [
-            'name' => '随机数与 ID 生成',
-            'nav' => '随机数与 ID 生成',
+            'name' => '随机数与 ID',
+            'nav' => '随机与 ID',
             'desc' => '基于加密安全随机源生成随机数（范围、数量、小数位、去重、排序）、随机字符串与密码（自定义字符集、排除易混淆），以及 UUID v4 / v7、ULID、NanoID、ObjectId、短 ID，另有抽签、洗牌与掷骰子。',
             'tags' => ['随机数 / 密码', 'UUID / ULID', '抽签洗牌'],
             'icon' => '🎲',
             'color' => 'from-fuchsia-500 to-purple-500',
         ],
         'tools.generate' => [
-            'name' => '生成 / 转换',
+            'name' => '生成与转换',
             'nav' => '生成与转换',
             'desc' => 'UUID、随机密码、随机字符串与占位文本生成，Unix 时间戳、颜色、进制之间相互转换。',
             'tags' => ['UUID', '时间戳', '颜色 / 进制'],
@@ -149,8 +132,8 @@ return [
         ],
 
         'tools.datetime' => [
-            'name' => 'Cron 与世界时间',
-            'nav' => 'Cron 与世界时间',
+            'name' => 'Cron 与时区',
+            'nav' => 'Cron 与时区',
             'desc' => 'Cron 表达式解析与下次执行时间预测、20 个城市的世界时间对照与时区换算、在线秒表计时计次、公历闰年判断与农历闰月查询。',
             'tags' => ['Cron 表达式', '世界时间', '秒表 / 闰月'],
             'icon' => '⏱',
@@ -175,15 +158,15 @@ return [
         ],
         'tools.image-webp' => [
             'name' => '图片转 WebP',
-            'nav' => '图片转 WebP',
+            'nav' => '转 WebP',
             'desc' => '批量把 JPG / PNG / GIF / BMP / AVIF 转成 WebP，逐张对比转换前后的体积，可单张下载或一次性全部下载。',
             'tags' => ['WebP', '批量转换', '体积对比'],
             'icon' => '◐',
             'color' => 'from-teal-500 to-sky-500',
         ],
         'tools.qrcode' => [
-            'name' => '二维码生成 / 解析',
-            'nav' => '二维码生成解析',
+            'name' => '二维码',
+            'nav' => '二维码',
             'desc' => '把文本或链接生成二维码，可调尺寸、容错级别与配色并下载 PNG；也可上传图片识别内容。',
             'tags' => ['生成', '下载 PNG', '识别'],
             'icon' => '▦',
@@ -223,8 +206,8 @@ return [
             'color' => 'from-emerald-500 to-teal-600',
         ],
         'tools.video' => [
-            'name' => 'B 站视频解析',
-            'nav' => 'B 站视频解析',
+            'name' => 'B 站解析',
+            'nav' => 'B 站解析',
             'desc' => '粘贴 B 站视频地址即可解析真实播放地址，支持清晰度与格式选择、在线预览、直链复制与下载。',
             'tags' => ['BV / av', '真实地址', '在线预览'],
             'icon' => '▶',
@@ -239,8 +222,8 @@ return [
             'color' => 'from-fuchsia-500 to-pink-500',
         ],
         'tools.vip-video' => [
-            'name' => 'VIP 视频解析',
-            'nav' => 'VIP 视频解析',
+            'name' => 'VIP 解析',
+            'nav' => 'VIP 解析',
             'desc' => '粘贴腾讯、爱奇艺、优酷、芒果等平台的播放地址，选择解析接口后即可在页面内直接播放；解析接口由站长在后台自定义。',
             'tags' => ['多平台', '在线播放', '接口自定义'],
             'icon' => 'VIP',
@@ -248,16 +231,16 @@ return [
         ],
 
         'tools.ip' => [
-            'name' => 'IP 地址查询',
-            'nav' => 'IP 地址查询',
+            'name' => 'IP 查询',
+            'nav' => 'IP 查询',
             'desc' => '离线库查询 IP 的国家、地区、城市与运营商，并判断地址类型、换算格式、计算 IPv4 网段。',
             'tags' => ['归属地', '私网判断', '网段计算'],
             'icon' => 'IP',
             'color' => 'from-blue-500 to-indigo-500',
         ],
         'tools.punycode' => [
-            'name' => '中文域名转码',
-            'nav' => '中文域名转码',
+            'name' => '中文域名',
+            'nav' => '中文域名',
             'desc' => '把中文域名（IDN）转换成 Punycode 标准编码（xn-- 前缀），支持粘贴整条链接、逐段对照与一键复制。',
             'tags' => ['Punycode', 'IDN', 'xn--'],
             'icon' => '域',
@@ -265,16 +248,16 @@ return [
         ],
 
         'tools.web-fetch' => [
-            'name' => '网页抓取 / 源码查看',
-            'nav' => '网页源码与爬虫模拟',
+            'name' => '网页源码',
+            'nav' => '网页源码',
             'desc' => '抓取任意网页查看 HTML 源码、标题与结构统计，也可切换百度蜘蛛、Googlebot、Bingbot 等 User-Agent 并自定义请求头，模拟搜索引擎爬虫的访问效果；同时查看状态码、重定向链、响应头与耗时，服务端代访并禁止内网地址。',
             'tags' => ['源码查看', '爬虫 UA', '响应头'],
             'icon' => '🕸',
             'color' => 'from-slate-600 to-indigo-700',
         ],
         'tools.index-check' => [
-            'name' => '网站收录查询',
-            'nav' => '网站收录查询',
+            'name' => '收录查询',
+            'nav' => '收录查询',
             'desc' => '输入域名，一次拿到百度、必应、搜狗、360 搜索四家给出的收录量：服务端实时抓取各家的「site:域名」结果页并解析数字，同时附上原文片段与自己做同样查询的入口；被反爬拦住或页面没给数字时如实说明原因，不编造数据。',
             'tags' => ['百度 / 必应', '搜狗 / 360', '实时抓取'],
             'icon' => '🔍',
@@ -289,7 +272,7 @@ return [
             'color' => 'from-fuchsia-500 to-indigo-600',
         ],
         'tools.id-card' => [
-            'name' => '身份证归属地解析',
+            'name' => '身份证解析',
             'nav' => '身份证解析',
             'desc' => '输入 18 位（或 15 位）身份证号，离线解析出省 / 市 / 区县归属地、性别、出生日期与周岁，并校验号码是否有效；基于 hejunjie/china-division 全国行政区划数据，已撤销与变更的区划也能追溯到历史名称。',
             'tags' => ['归属地', '性别 / 生日', '校验位'],
@@ -297,7 +280,7 @@ return [
             'color' => 'from-blue-500 to-cyan-600',
         ],
         'tools.phone' => [
-            'name' => '手机号码归属地查询',
+            'name' => '手机号归属地',
             'nav' => '手机号归属地',
             'desc' => '输入 11 位手机号码，离线查出省 / 市归属地、邮政编码、电话区号与运营商，支持中国广电与虚拟运营商号段，可带 +86 前缀、空格或连字符；数据来自开源号段库 shitoudev/phone-location。',
             'tags' => ['归属地', '运营商', '邮编 / 区号'],
@@ -313,62 +296,52 @@ return [
             'color' => 'from-sky-500 to-indigo-600',
         ],
         'tools.device' => [
-            'name' => '设备测试与生活计算',
-            'nav' => '设备测试与生活计算',
+            'name' => '设备与计算',
+            'nav' => '设备与计算',
             'desc' => '键盘按键与 KeyCode、鼠标按键与坐标、麦克风电平、摄像头预览、屏幕分辨率与刷新率检测；并提供单位换算（长度到压力共 9 类）、年龄计算、房贷计算与 BMI 评估。',
             'tags' => ['键鼠 / 麦克风', '摄像头 / 屏幕', '单位 / 房贷 / BMI'],
             'icon' => '⌨',
             'color' => 'from-amber-500 to-orange-600',
         ],
-        'tools.globe' => [
-            'name' => '3D 地球',
-            'nav' => '3D 地球',
-            'desc' => '基于开源库 cobe（WebGL）实时渲染的 3D 地球：标记北京、上海、纽约、伦敦等全球主要城市，自动旋转，也可拖动自由查看任意区域，全部在浏览器本地绘制。',
-            'tags' => ['WebGL', '城市标记', '可拖拽'],
-            'icon' => '🌏',
-            'color' => 'from-sky-600 to-blue-700',
-        ],
     ],
 
-    // 分类顺序即前台展示顺序；每个工具只归属一个分类
+    // 分类顺序即前台展示顺序；每个工具只归属一个分类。
+    // 分类名统一 2 字：导航条各分类等宽，不会因名称长短参差而错位，也少占横向空间；
+    // 名称长度一致时，顺序按「同类功能相邻、常用在前」排，新增分类请保持 2 字。
     'groups' => [
-        '开发工具' => [
+        '开发' => [
             'tools.json',
             'tools.format',
-            'tools.code',
             'tools.markup',
             'tools.web-codec',
         ],
-        '文本处理' => [
+        '文本' => [
             'tools.text',
             'tools.text-extra',
-            'tools.case',
-        ],
-        '中文工具' => [
             'tools.pinyin',
             'tools.chinese',
             'tools.rmb',
         ],
-        '编码与加密' => [
+        '编码' => [
             'tools.crypto',
             'tools.crypto-extra',
         ],
-        '数字与随机' => [
+        '数字' => [
             'tools.number',
             'tools.random',
             'tools.generate',
         ],
-        '日期时间' => [
+        '时间' => [
             'tools.datetime',
             'tools.calendar',
         ],
-        '图片与文档' => [
+        '图片' => [
             'tools.image',
             'tools.image-webp',
             'tools.qrcode',
             'tools.pdf',
         ],
-        '音视频工具' => [
+        '影音' => [
             'tools.video-process',
             'tools.ncm',
             'tools.music',
@@ -376,18 +349,17 @@ return [
             'tools.short-video',
             'tools.vip-video',
         ],
-        '网络工具' => [
+        '网络' => [
             'tools.ip',
             'tools.punycode',
             'tools.web-fetch',
             'tools.index-check',
         ],
-        '设备与生活' => [
+        '生活' => [
             'tools.device',
             'tools.id-card',
             'tools.phone',
             'tools.weather',
-            'tools.globe',
         ],
         '游戏' => [
             'tools.games',
