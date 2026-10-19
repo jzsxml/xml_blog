@@ -172,6 +172,14 @@ return [
             'icon' => '★',
             'color' => 'from-amber-500 to-orange-600',
         ],
+        'tools.copybook' => [
+            'name' => '字帖生成器',
+            'nav' => '字帖生成器',
+            'desc' => '输入汉字自动排成 A4 字帖：田字格 / 米字格 / 回宫格，可逐字标注拼音、选浅灰描红或空心描边，支持楷体宋体黑体，分页打印或导出 PNG。',
+            'tags' => ['田字格 / 米字格', '逐字拼音', 'A4 打印'],
+            'icon' => '帖',
+            'color' => 'from-rose-500 to-orange-500',
+        ],
         'tools.qrcode' => [
             'name' => '二维码',
             'nav' => '二维码',
@@ -355,6 +363,7 @@ return [
             'tools.image',
             'tools.image-webp',
             'tools.favicon',
+            'tools.copybook',
             'tools.qrcode',
             'tools.pdf',
         ],
