@@ -888,6 +888,247 @@
     color: var(--color-indigo-600);
 }
 
+/* 元素周期表：18 族经典布局，手机端横向滚动 */
+.pt-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+.pt-board {
+    display: grid;
+    grid-template-columns: repeat(18, minmax(38px, 1fr));
+    grid-template-rows: repeat(9, minmax(2.9rem, auto));
+    gap: 3px;
+    min-width: 700px;
+}
+
+.pt-cell {
+    --pt-color: #94a3b8;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.9rem;
+    padding: 0.15rem;
+    border: 1px solid color-mix(in oklab, var(--pt-color) 32%, var(--color-slate-200));
+    border-radius: 0.45rem;
+    background: color-mix(in oklab, var(--pt-color) 12%, var(--color-white));
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pt-cell:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px color-mix(in oklab, var(--pt-color) 22%, transparent);
+}
+
+.pt-cell.is-dim {
+    opacity: 0.16;
+    pointer-events: none;
+}
+
+.pt-cell.is-active {
+    box-shadow: inset 0 0 0 2px var(--color-indigo-500);
+}
+
+.pt-cell[data-cat='alkali'],
+.pt-detail-symbol[data-cat='alkali'] {
+    --pt-color: #f43f5e;
+}
+
+.pt-cell[data-cat='alkaline'],
+.pt-detail-symbol[data-cat='alkaline'] {
+    --pt-color: #f97316;
+}
+
+.pt-cell[data-cat='transition'],
+.pt-detail-symbol[data-cat='transition'] {
+    --pt-color: #0ea5e9;
+}
+
+.pt-cell[data-cat='post'],
+.pt-detail-symbol[data-cat='post'] {
+    --pt-color: #14b8a6;
+}
+
+.pt-cell[data-cat='metalloid'],
+.pt-detail-symbol[data-cat='metalloid'] {
+    --pt-color: #84cc16;
+}
+
+.pt-cell[data-cat='nonmetal'],
+.pt-detail-symbol[data-cat='nonmetal'] {
+    --pt-color: #10b981;
+}
+
+.pt-cell[data-cat='halogen'],
+.pt-detail-symbol[data-cat='halogen'] {
+    --pt-color: #f59e0b;
+}
+
+.pt-cell[data-cat='noble'],
+.pt-detail-symbol[data-cat='noble'] {
+    --pt-color: #8b5cf6;
+}
+
+.pt-cell[data-cat='lanthanide'],
+.pt-detail-symbol[data-cat='lanthanide'] {
+    --pt-color: #d946ef;
+}
+
+.pt-cell[data-cat='actinide'],
+.pt-detail-symbol[data-cat='actinide'] {
+    --pt-color: #ec4899;
+}
+
+.pt-number {
+    position: absolute;
+    top: 0.12rem;
+    left: 0.22rem;
+    font-size: 0.5rem;
+    line-height: 1;
+    color: var(--color-slate-400);
+}
+
+.pt-symbol {
+    font-size: clamp(0.8rem, 1.25vw, 1rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-slate-800);
+}
+
+.pt-name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.55rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-slate-500);
+}
+
+.pt-series-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--color-slate-200);
+    border-radius: 0.45rem;
+    font-size: 0.62rem;
+    color: var(--color-slate-400);
+}
+
+.pt-detail-symbol {
+    --pt-color: #94a3b8;
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    flex-shrink: 0;
+    border: 1px solid color-mix(in oklab, var(--pt-color) 36%, var(--color-slate-200));
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--pt-color) 14%, var(--color-white));
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: color-mix(in oklab, var(--pt-color) 68%, var(--color-slate-900));
+}
+
+/* 小学口算题 */
+.md-question {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.75rem;
+    background: var(--color-white);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.md-question.is-right {
+    border-color: var(--color-emerald-400);
+    background: var(--color-emerald-50);
+}
+
+.md-question.is-wrong {
+    border-color: var(--color-rose-300);
+    background: var(--color-rose-50);
+}
+
+.md-index {
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-slate-400);
+}
+
+.md-text {
+    flex: 1;
+    font-size: 1.05rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-slate-700);
+}
+
+.md-input {
+    width: 4.2rem;
+    min-height: 2.5rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.55rem;
+    background: var(--color-slate-50);
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-indigo-600);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.md-input:focus {
+    border-color: var(--color-indigo-400);
+    box-shadow: 0 0 0 2px var(--color-indigo-100);
+}
+
+/* 图片裁剪 / 证件照 / 九宫格 */
+.pc-preview {
+    display: grid;
+    place-items: center;
+    min-height: 16rem;
+    overflow: hidden;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.9rem;
+    background: var(--color-slate-50);
+    background-image:
+        linear-gradient(45deg, color-mix(in oklab, var(--color-slate-300) 34%, transparent) 25%, transparent 25%),
+        linear-gradient(-45deg, color-mix(in oklab, var(--color-slate-300) 34%, transparent) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, color-mix(in oklab, var(--color-slate-300) 34%, transparent) 75%),
+        linear-gradient(-45deg, transparent 75%, color-mix(in oklab, var(--color-slate-300) 34%, transparent) 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+}
+
+.pc-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 24rem;
+}
+
+.pc-preview img.hidden {
+    display: none;
+}
+
+/* EXIF 查看 */
+.ex-drop {
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ex-drop.is-over {
+    border-color: var(--color-indigo-400);
+    background: var(--color-indigo-50);
+}
+
 /* Markdown 预览排版：内容由脚本渲染，无法使用 Tailwind 类，这里用普通选择器写基础样式 */
 .md-preview > *:first-child {
     margin-top: 0;

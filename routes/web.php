@@ -154,6 +154,14 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('maze', 'tools.maze')->name('maze');
     Route::view('sudoku', 'tools.sudoku')->name('sudoku');
     Route::view('copybook', 'tools.copybook')->name('copybook');
+    Route::view('periodic-table', 'tools.periodic-table')->name('periodic-table');
+    Route::view('math-drill', 'tools.math-drill')->name('math-drill');
+    Route::view('color', 'tools.color')->name('color');
+    Route::view('image-extract', 'tools.image-extract')->name('image-extract');
+    Route::view('exif', 'tools.exif')->name('exif');
+    Route::view('photo', 'tools.photo')->name('photo');
+    Route::view('jwt', 'tools.jwt')->name('jwt');
+    Route::view('symbols', 'tools.symbols')->name('symbols');
 });
 
 /*

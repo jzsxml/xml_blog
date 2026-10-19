@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CckWwFpm.css",
+    "file": "assets/app-DLrSME-e.css",
     "name": "app",
     "names": [
       "app.css"
@@ -211,6 +211,15 @@
       "_shared-pVM0hZZn.js"
     ]
   },
+  "resources/js/tools/color.js": {
+    "file": "assets/color-D6eRyVhI.js",
+    "name": "color",
+    "src": "resources/js/tools/color.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
   "resources/js/tools/copybook.js": {
     "file": "assets/copybook-yxDx5ISD.js",
     "name": "copybook",
@@ -264,6 +273,17 @@
     "src": "resources/js/tools/device.js",
     "isEntry": true,
     "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/exif.js": {
+    "file": "assets/exif-BLGjp9RY.js",
+    "name": "exif",
+    "src": "resources/js/tools/exif.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Dd_uD5pT.js",
+      "_preload-helper-CwIXHf_L.js",
       "_shared-pVM0hZZn.js"
     ]
   },
@@ -838,6 +858,15 @@
       "_shared-pVM0hZZn.js"
     ]
   },
+  "resources/js/tools/image-extract.js": {
+    "file": "assets/image-extract-D4Y4kPL4.js",
+    "name": "image-extract",
+    "src": "resources/js/tools/image-extract.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
   "resources/js/tools/image-webp.js": {
     "file": "assets/image-webp-CTDKTiyU.js",
     "name": "image-webp",
@@ -890,6 +919,15 @@
       "_json-utils-D7LK_5Pv.js"
     ]
   },
+  "resources/js/tools/jwt.js": {
+    "file": "assets/jwt-g7rvPng4.js",
+    "name": "jwt",
+    "src": "resources/js/tools/jwt.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
   "resources/js/tools/markup.js": {
     "file": "assets/markup-DuHTfJjp.js",
     "name": "markup",
@@ -898,6 +936,15 @@
     "imports": [
       "_shared-pVM0hZZn.js",
       "_markup-utils-BbD3GTYp.js"
+    ]
+  },
+  "resources/js/tools/math-drill.js": {
+    "file": "assets/math-drill-C7XPA8ui.js",
+    "name": "math-drill",
+    "src": "resources/js/tools/math-drill.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
     ]
   },
   "resources/js/tools/maze.js": {
@@ -947,10 +994,28 @@
       "_shared-pVM0hZZn.js"
     ]
   },
+  "resources/js/tools/periodic-table.js": {
+    "file": "assets/periodic-table-2RI4mHsN.js",
+    "name": "periodic-table",
+    "src": "resources/js/tools/periodic-table.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
   "resources/js/tools/phone.js": {
     "file": "assets/phone-D7-hgOsW.js",
     "name": "phone",
     "src": "resources/js/tools/phone.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/photo.js": {
+    "file": "assets/photo-Ca_6qJTM.js",
+    "name": "photo",
+    "src": "resources/js/tools/photo.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"
@@ -975,7 +1040,7 @@
     ]
   },
   "resources/js/tools/qrcode.js": {
-    "file": "assets/qrcode-CKtKkO-O.js",
+    "file": "assets/qrcode-BSPhTVQt.js",
     "name": "qrcode",
     "src": "resources/js/tools/qrcode.js",
     "isEntry": true,
@@ -1016,6 +1081,15 @@
     "file": "assets/sudoku-C9b7GJ_5.js",
     "name": "sudoku",
     "src": "resources/js/tools/sudoku.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/symbols.js": {
+    "file": "assets/symbols-VEBap253.js",
+    "name": "symbols",
+    "src": "resources/js/tools/symbols.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"
