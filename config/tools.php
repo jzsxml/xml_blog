@@ -391,6 +391,22 @@ return [
             'icon' => '☀',
             'color' => 'from-sky-500 to-indigo-600',
         ],
+        'tools.scoreboard' => [
+            'name' => '在线记分板',
+            'nav' => '记分板',
+            'desc' => '两队比分加减、局数统计与倒计时一屏搞定，队名可直接修改；提供默认、红蓝对抗、明亮活力、LED 大屏四种模板，支持一键全屏投屏，比分与设置自动保存在本机。',
+            'tags' => ['两队比分', '倒计时', '全屏投影'],
+            'icon' => '分',
+            'color' => 'from-orange-500 to-red-600',
+        ],
+        'tools.cheer-text' => [
+            'name' => '应援文字',
+            'nav' => '应援文字',
+            'desc' => '把手机或电脑变成全屏应援灯牌：输入文字即可展示，支持静态、横向滚动、闪烁、呼吸四种效果，字号、颜色、背景、字体与描边可调，适合演唱会、球赛、生日和活动现场。',
+            'tags' => ['全屏灯牌', '滚动 / 闪烁', '本地保存'],
+            'icon' => '应',
+            'color' => 'from-fuchsia-500 to-rose-500',
+        ],
         'tools.device' => [
             'name' => '设备与计算',
             'nav' => '设备与计算',
@@ -464,6 +480,8 @@ return [
             'tools.id-card',
             'tools.phone',
             'tools.weather',
+            'tools.scoreboard',
+            'tools.cheer-text',
         ],
         '学习' => [
             'tools.math-drill',

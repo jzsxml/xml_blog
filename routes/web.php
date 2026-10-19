@@ -162,6 +162,8 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('photo', 'tools.photo')->name('photo');
     Route::view('jwt', 'tools.jwt')->name('jwt');
     Route::view('symbols', 'tools.symbols')->name('symbols');
+    Route::view('scoreboard', 'tools.scoreboard')->name('scoreboard');
+    Route::view('cheer-text', 'tools.cheer-text')->name('cheer-text');
 });
 
 /*

@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-DLrSME-e.css",
+    "file": "assets/app-DLCiApjC.css",
     "name": "app",
     "names": [
       "app.css"
@@ -200,6 +200,15 @@
     "imports": [
       "_shared-pVM0hZZn.js",
       "_calendar-utils-BikLYdDr.js"
+    ]
+  },
+  "resources/js/tools/cheer-text.js": {
+    "file": "assets/cheer-text-CxmR2o_t.js",
+    "name": "cheer-text",
+    "src": "resources/js/tools/cheer-text.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
     ]
   },
   "resources/js/tools/chinese.js": {
@@ -1062,6 +1071,15 @@
     "file": "assets/rmb-CeiR7Sbm.js",
     "name": "rmb",
     "src": "resources/js/tools/rmb.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/scoreboard.js": {
+    "file": "assets/scoreboard-e8iWvF2K.js",
+    "name": "scoreboard",
+    "src": "resources/js/tools/scoreboard.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"

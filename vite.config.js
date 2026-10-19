@@ -59,6 +59,8 @@ export default defineConfig({
                 'resources/js/tools/photo.js',
                 'resources/js/tools/jwt.js',
                 'resources/js/tools/symbols.js',
+                'resources/js/tools/scoreboard.js',
+                'resources/js/tools/cheer-text.js',
                 'resources/js/blog-hot.js',
                 'resources/js/blog-bookmarks.js',
                 'resources/js/blog-resources.js',
