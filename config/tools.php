@@ -109,8 +109,8 @@ return [
         'tools.crypto' => [
             'name' => '加密 / 编码',
             'nav' => '编码与哈希',
-            'desc' => 'Base64、URL、十六进制编解码，MD5 与 SHA 系列哈希计算，AES 对称加密解密。',
-            'tags' => ['Base64', 'MD5 / SHA', 'AES'],
+            'desc' => 'Base64、URL、十六进制编解码，MD5 与 SHA 系列哈希，MD5(MD5)、加盐、MySQL、Shiro、NTLM 等常见格式速查，AES 对称加密解密。',
+            'tags' => ['Base64', 'MD5 / SHA', '嵌套与加盐', 'AES'],
             'icon' => '🔒',
             'color' => 'from-violet-500 to-purple-500',
         ],

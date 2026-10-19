@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('title', '加密 / 编码工具')
-@section('description', 'Base64、URL、十六进制编解码，MD5 / SHA / HMAC 哈希计算，AES 对称加密解密，全部在浏览器本地完成。')
+@section('description', 'Base64、URL、十六进制编解码，MD5 / SHA / HMAC 哈希计算，MD5(MD5)、加盐、MySQL、Shiro、NTLM 等常见哈希格式速查，AES 对称加密解密，全部在浏览器本地完成。')
 
 @push('vite')
     @vite('resources/js/tools/crypto.js')
@@ -19,7 +19,7 @@
             <span class="text-slate-500">加密与编码</span>
         </nav>
         <h1 class="mt-3 text-2xl font-bold text-slate-900">加密 / 编码工具</h1>
-        <p class="mt-1.5 text-sm text-slate-500">编码格式互转、哈希摘要计算与 AES 加解密，敏感数据不会离开浏览器。</p>
+        <p class="mt-1.5 text-sm text-slate-500">编码格式互转、哈希摘要计算、MD5(MD5) 等常见加密格式速查与 AES 加解密，敏感数据不会离开浏览器。</p>
     </header>
 
     <div class="space-y-5">
@@ -93,6 +93,27 @@
                     </div>
                     <pre id="hash-output" data-output class="tool-output mt-2 break-all" style="min-height: 5rem"></pre>
                     <p class="tool-hint">哈希用于校验数据一致性，不可逆；填入密钥则计算 HMAC 摘要。</p>
+                </section>
+
+                <section class="tool-card">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold text-slate-900">常见格式速查</h2>
+                            <p class="tool-hint">与上方共用同一份输入，一次列出 MD5(MD5)、多层嵌套、加盐、MySQL、Shiro、NTLM 等常见写法。</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label for="hash-salt" class="tool-label mb-0">盐值（可选）</label>
+                            <input id="hash-salt" type="text" class="tool-input sm:w-44" placeholder="供 $salt 组合使用">
+                            <button type="button" id="hash-variants-copy" class="tool-chip">复制全部</button>
+                        </div>
+                    </div>
+
+                    <div id="hash-variants" class="mt-3"></div>
+                    <p id="hash-variants-empty" class="py-6 text-center text-xs text-slate-400">输入内容后自动列出常见加密格式</p>
+                    <p class="tool-hint">
+                        标记「需填写盐值」的写法要配合上面输入；16 位 MD5 取的是 32 位结果的第 9–24 个字符，
+                        与部分老系统「截断」的用法一致（并非另一种算法）。
+                    </p>
                 </section>
             </div>
 

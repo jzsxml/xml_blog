@@ -94,6 +94,162 @@ export function hash(text, algorithm, key = '') {
     return fn(text).toString(CryptoJS.enc.Hex);
 }
 
+/* ---------------- 常见哈希格式（类 cmd5 速查） ---------------- */
+
+const rotl = (value, shift) => ((value << shift) | (value >>> (32 - shift))) >>> 0;
+
+const md4F = (x, y, z) => (x & y) | (~x & z);
+const md4G = (x, y, z) => (x & y) | (x & z) | (y & z);
+const md4H = (x, y, z) => x ^ y ^ z;
+
+/**
+ * MD4（RFC 1320）。crypto-js 只带了 MD5，而 NTLM 摘要正是「UTF-16LE 字节的 MD4」，
+ * 为一个小算法再引一个依赖不划算，这里按规范实现一份。
+ *
+ * @param {Uint8Array} bytes
+ * @returns {string} 小写十六进制
+ */
+function md4(bytes) {
+    const length = bytes.length;
+    const blocks = (((length + 8) >>> 6) + 1) * 64;
+    const buffer = new Uint8Array(blocks);
+
+    buffer.set(bytes);
+    buffer[length] = 0x80;
+
+    const view = new DataView(buffer.buffer);
+    const bits = length * 8;
+
+    view.setUint32(blocks - 8, bits >>> 0, true);
+    view.setUint32(blocks - 4, Math.floor(bits / 0x100000000), true);
+
+    let a0 = 0x67452301;
+    let b0 = 0xefcdab89;
+    let c0 = 0x98badcfe;
+    let d0 = 0x10325476;
+
+    const words = new Uint32Array(16);
+
+    for (let offset = 0; offset < blocks; offset += 64) {
+        for (let i = 0; i < 16; i++) {
+            words[i] = view.getUint32(offset + i * 4, true);
+        }
+
+        let a = a0;
+        let b = b0;
+        let c = c0;
+        let d = d0;
+
+        // 第一轮：F，移位 3/7/11/19
+        for (let i = 0; i < 16; i++) {
+            const sum = (a + md4F(b, c, d) + words[i]) | 0;
+
+            a = d;
+            d = c;
+            c = b;
+            b = rotl(sum, [3, 7, 11, 19][i % 4]);
+        }
+
+        // 第二轮：G，加 0x5a827999，移位 3/5/9/13
+        for (let i = 0; i < 16; i++) {
+            const k = [0, 4, 8, 12, 1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15][i];
+            const sum = (a + md4G(b, c, d) + words[k] + 0x5a827999) | 0;
+
+            a = d;
+            d = c;
+            c = b;
+            b = rotl(sum, [3, 5, 9, 13][i % 4]);
+        }
+
+        // 第三轮：H，加 0x6ed9eba1，移位 3/9/11/15
+        for (let i = 0; i < 16; i++) {
+            const k = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15][i];
+            const sum = (a + md4H(b, c, d) + words[k] + 0x6ed9eba1) | 0;
+
+            a = d;
+            d = c;
+            c = b;
+            b = rotl(sum, [3, 9, 11, 15][i % 4]);
+        }
+
+        a0 = (a0 + a) | 0;
+        b0 = (b0 + b) | 0;
+        c0 = (c0 + c) | 0;
+        d0 = (d0 + d) | 0;
+    }
+
+    return [a0, b0, c0, d0]
+        .map((word) => {
+            let hex = '';
+
+            for (let i = 0; i < 4; i++) {
+                hex += ((word >>> (i * 8)) & 0xff).toString(16).padStart(2, '0');
+            }
+
+            return hex;
+        })
+        .join('');
+}
+
+/** UTF-16LE 字节：NTLM 的输入编码 */
+function utf16leBytes(text) {
+    const bytes = new Uint8Array(text.length * 2);
+
+    for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+
+        bytes[i * 2] = code & 0xff;
+        bytes[i * 2 + 1] = code >>> 8;
+    }
+
+    return bytes;
+}
+
+const md5Hex = (text) => CryptoJS.MD5(text).toString(CryptoJS.enc.Hex);
+const sha1Hex = (text) => CryptoJS.SHA1(text).toString(CryptoJS.enc.Hex);
+
+/**
+ * 常见哈希写法速查表（对齐 cmd5 的常见格式）。
+ *
+ * salt 为 true 的条目在没填盐值时返回空字符串，由界面提示「需填写盐值」。
+ */
+export const HASH_VARIANTS = [
+    { label: 'MD5（32 位）', value: (text) => md5Hex(text) },
+    { label: 'MD5（16 位）', value: (text) => md5Hex(text).slice(8, 24) },
+    { label: 'MD5（32 位大写）', value: (text) => md5Hex(text).toUpperCase() },
+    { label: 'MD5(MD5($pass))', value: (text) => md5Hex(md5Hex(text)) },
+    { label: 'MD5(MD5($pass)) 16 位', value: (text) => md5Hex(md5Hex(text)).slice(8, 24) },
+    { label: 'MD5(MD5(MD5($pass)))', value: (text) => md5Hex(md5Hex(md5Hex(text))) },
+    { label: 'MD5(strtoupper(MD5($pass)))', value: (text) => md5Hex(md5Hex(text).toUpperCase()) },
+    { label: 'MD5(substr(MD5($pass),0,8))', value: (text) => md5Hex(text).slice(0, 8) },
+    { label: 'MD5($pass.$salt)', salt: true, value: (text, salt) => md5Hex(text + salt) },
+    { label: 'MD5($salt.$pass)', salt: true, value: (text, salt) => md5Hex(salt + text) },
+    { label: 'MD5($salt.$pass.$salt)', salt: true, value: (text, salt) => md5Hex(salt + text + salt) },
+    { label: 'MD5(MD5($pass).$salt)', salt: true, value: (text, salt) => md5Hex(md5Hex(text) + salt) },
+    { label: 'SHA1', value: (text) => sha1Hex(text) },
+    { label: 'SHA1(SHA1($pass))', value: (text) => sha1Hex(sha1Hex(text)) },
+    { label: 'SHA256', value: (text) => CryptoJS.SHA256(text).toString(CryptoJS.enc.Hex) },
+    { label: 'SHA512', value: (text) => CryptoJS.SHA512(text).toString(CryptoJS.enc.Hex) },
+    { label: 'RIPEMD160', value: (text) => CryptoJS.RIPEMD160(text).toString(CryptoJS.enc.Hex) },
+    {
+        label: 'MySQL PASSWORD()',
+        value: (text) => `*${CryptoJS.SHA1(CryptoJS.SHA1(text)).toString(CryptoJS.enc.Hex).toUpperCase()}`,
+    },
+    { label: 'Shiro / Base64(MD5($pass))', value: (text) => CryptoJS.enc.Base64.stringify(CryptoJS.MD5(text)) },
+    { label: 'Base64(SHA1($pass))', value: (text) => CryptoJS.enc.Base64.stringify(CryptoJS.SHA1(text)) },
+    { label: 'NTLM（MD4 of UTF-16LE）', value: (text) => md4(utf16leBytes(text)) },
+];
+
+/**
+ * 一次算出上表所有格式；缺盐值的条目返回空字符串。
+ */
+export function hashVariants(text, salt = '') {
+    return HASH_VARIANTS.map((variant) => ({
+        label: variant.label,
+        value: variant.salt && !salt ? '' : variant.value(text, salt),
+    }));
+}
+
 export function aesEncrypt(text, passphrase) {
     if (!passphrase) {
         throw new Error('请输入加密密码');

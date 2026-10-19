@@ -135,7 +135,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BfFw5CJC.css",
+    "file": "assets/app-YwqlPx44.css",
     "name": "app",
     "names": [
       "app.css"
@@ -298,7 +298,7 @@
     ]
   },
   "resources/js/tools/crypto.js": {
-    "file": "assets/crypto-DUgTTThQ.js",
+    "file": "assets/crypto-Cd90Wn0z.js",
     "name": "crypto",
     "src": "resources/js/tools/crypto.js",
     "isEntry": true,
