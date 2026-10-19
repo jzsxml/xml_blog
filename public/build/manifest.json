@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-DAPvHEiQ.css",
+    "file": "assets/app-BmJ337yq.css",
     "name": "app",
     "names": [
       "app.css"
@@ -889,6 +889,15 @@
     "imports": [
       "_shared-pVM0hZZn.js",
       "_markup-utils-BbD3GTYp.js"
+    ]
+  },
+  "resources/js/tools/maze.js": {
+    "file": "assets/maze-DXni6_LL.js",
+    "name": "maze",
+    "src": "resources/js/tools/maze.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
     ]
   },
   "resources/js/tools/music.js": {

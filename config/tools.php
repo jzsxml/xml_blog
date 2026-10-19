@@ -279,6 +279,14 @@ return [
             'icon' => '🎮',
             'color' => 'from-fuchsia-500 to-indigo-600',
         ],
+        'tools.maze' => [
+            'name' => '迷宫生成器',
+            'nav' => '迷宫生成器',
+            'desc' => '三种算法随机生成无环迷宫：可调宽高、打通死胡同，一键显示最短路径答案，并导出 2 倍分辨率 PNG，全部在浏览器本地完成。',
+            'tags' => ['三种算法', '显示答案', '导出 PNG'],
+            'icon' => '迷',
+            'color' => 'from-indigo-500 to-violet-600',
+        ],
         'tools.id-card' => [
             'name' => '身份证解析',
             'nav' => '身份证解析',
@@ -372,6 +380,7 @@ return [
         ],
         '游戏' => [
             'tools.games',
+            'tools.maze',
         ],
     ],
 ];

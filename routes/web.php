@@ -151,6 +151,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('device', 'tools.device')->name('device');
     Route::view('web-fetch', 'tools.web-fetch')->name('web-fetch');
     Route::view('games', 'tools.games')->name('games');
+    Route::view('maze', 'tools.maze')->name('maze');
 });
 
 /*
