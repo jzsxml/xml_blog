@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-DEvdCP2k.css",
+    "file": "assets/app-DAPvHEiQ.css",
     "name": "app",
     "names": [
       "app.css"
@@ -253,6 +253,15 @@
     "file": "assets/device-DIfsR3Cf.js",
     "name": "device",
     "src": "resources/js/tools/device.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/favicon.js": {
+    "file": "assets/favicon-CnL6cVkq.js",
+    "name": "favicon",
+    "src": "resources/js/tools/favicon.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"

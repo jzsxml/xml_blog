@@ -164,6 +164,14 @@ return [
             'icon' => '◐',
             'color' => 'from-teal-500 to-sky-500',
         ],
+        'tools.favicon' => [
+            'name' => '图片转 ICO',
+            'nav' => '转 ICO',
+            'desc' => '把 JPG / PNG / GIF / WebP 转成 favicon.ico，可在一个文件里同时打包 16 / 32 / 48 / 64 / 128 / 256 多种尺寸，保留透明通道。',
+            'tags' => ['favicon', '多尺寸', '透明保留'],
+            'icon' => '★',
+            'color' => 'from-amber-500 to-orange-600',
+        ],
         'tools.qrcode' => [
             'name' => '二维码',
             'nav' => '二维码',
@@ -338,6 +346,7 @@ return [
         '图片' => [
             'tools.image',
             'tools.image-webp',
+            'tools.favicon',
             'tools.qrcode',
             'tools.pdf',
         ],
