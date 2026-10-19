@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BmJ337yq.css",
+    "file": "assets/app-CckWwFpm.css",
     "name": "app",
     "names": [
       "app.css"
@@ -212,7 +212,7 @@
     ]
   },
   "resources/js/tools/copybook.js": {
-    "file": "assets/copybook-DOZjSYSh.js",
+    "file": "assets/copybook-yxDx5ISD.js",
     "name": "copybook",
     "src": "resources/js/tools/copybook.js",
     "isEntry": true,
@@ -1010,6 +1010,15 @@
     "imports": [
       "_shared-pVM0hZZn.js",
       "_parse-guard-CKiaoF9u.js"
+    ]
+  },
+  "resources/js/tools/sudoku.js": {
+    "file": "assets/sudoku-C9b7GJ_5.js",
+    "name": "sudoku",
+    "src": "resources/js/tools/sudoku.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
     ]
   },
   "resources/js/tools/text-extra.js": {

@@ -295,6 +295,14 @@ return [
             'icon' => '迷',
             'color' => 'from-indigo-500 to-violet-600',
         ],
+        'tools.sudoku' => [
+            'name' => '数独生成器',
+            'nav' => '数独生成器',
+            'desc' => '一键生成标准 9×9 数独，简单 / 中等 / 困难 / 专家四档难度，题目保证唯一解；支持候选数笔记、提示、撤销、检查、计时与 A4 打印，全部在浏览器本地完成。',
+            'tags' => ['四档难度', '唯一解', '笔记 / 提示'],
+            'icon' => '数',
+            'color' => 'from-sky-500 to-indigo-600',
+        ],
         'tools.id-card' => [
             'name' => '身份证解析',
             'nav' => '身份证解析',
@@ -390,6 +398,7 @@ return [
         '游戏' => [
             'tools.games',
             'tools.maze',
+            'tools.sudoku',
         ],
     ],
 ];

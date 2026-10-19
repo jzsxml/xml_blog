@@ -718,6 +718,176 @@
     }
 }
 
+/* 数独生成器：棋盘、候选数与数字键盘（颜色走主题变量，黑夜模式自动适配） */
+.sd-board {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-rows: repeat(9, minmax(0, 1fr));
+    width: min(100%, 30rem);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 2px solid var(--color-slate-500);
+    border-radius: 0.6rem;
+    background: var(--color-white);
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.sd-board:focus-visible {
+    outline: 2px solid var(--color-indigo-400);
+    outline-offset: 3px;
+}
+
+.sd-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    border-right: 1px solid var(--color-slate-200);
+    border-bottom: 1px solid var(--color-slate-200);
+    background: var(--color-white);
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.sd-cell:nth-child(9n) {
+    border-right: 0;
+}
+
+.sd-cell:nth-child(n + 73) {
+    border-bottom: 0;
+}
+
+.sd-cell.is-box-r {
+    border-right: 2px solid var(--color-slate-500);
+}
+
+.sd-cell.is-box-b {
+    border-bottom: 2px solid var(--color-slate-500);
+}
+
+.sd-cell.is-peer {
+    background: var(--color-slate-50);
+}
+
+.sd-cell.is-same {
+    background: var(--color-indigo-50);
+}
+
+.sd-cell.is-conflict {
+    background: var(--color-rose-50);
+}
+
+.sd-cell.is-wrong {
+    background: var(--color-rose-100);
+}
+
+.sd-cell.is-selected {
+    background: var(--color-indigo-100);
+    box-shadow: inset 0 0 0 2px var(--color-indigo-500);
+}
+
+.sd-value {
+    font-size: clamp(1rem, 3.5vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-indigo-600);
+}
+
+.sd-cell.is-given .sd-value {
+    font-weight: 700;
+    color: var(--color-slate-800);
+}
+
+.sd-cell.is-hint .sd-value {
+    color: var(--color-emerald-600);
+}
+
+.sd-cell.is-conflict .sd-value,
+.sd-cell.is-wrong .sd-value {
+    color: var(--color-rose-600);
+}
+
+.sd-notes {
+    position: absolute;
+    inset: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    font-size: clamp(0.4rem, 1.5vw, 0.62rem);
+    line-height: 1;
+    color: var(--color-slate-400);
+    pointer-events: none;
+}
+
+.sd-notes span {
+    display: grid;
+    place-items: center;
+}
+
+.sd-cell.has-value .sd-notes {
+    display: none;
+}
+
+.sd-pad {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.45rem;
+    width: min(100%, 30rem);
+    margin: 1rem auto 0;
+}
+
+.sd-key {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 0;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.65rem;
+    background: var(--color-white);
+    color: var(--color-slate-600);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.sd-key:hover {
+    border-color: var(--color-indigo-300);
+    background: var(--color-indigo-50);
+    color: var(--color-indigo-600);
+}
+
+.sd-key:active {
+    transform: translateY(1px);
+}
+
+.sd-key-erase {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.sd-count {
+    position: absolute;
+    top: 0.18rem;
+    right: 0.4rem;
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: var(--color-slate-400);
+}
+
+.sd-count.is-done {
+    color: var(--color-rose-500);
+}
+
+.sd-notes-toggle.is-active {
+    border-color: var(--color-indigo-300);
+    background: var(--color-indigo-50);
+    color: var(--color-indigo-600);
+}
+
 /* Markdown 预览排版：内容由脚本渲染，无法使用 Tailwind 类，这里用普通选择器写基础样式 */
 .md-preview > *:first-child {
     margin-top: 0;

@@ -49,6 +49,7 @@ export default defineConfig({
         'resources/js/tools/index-check.js',
                 'resources/js/tools/games.js',
                 'resources/js/tools/maze.js',
+                'resources/js/tools/sudoku.js',
                 'resources/js/tools/copybook.js',
                 'resources/js/blog-hot.js',
                 'resources/js/blog-bookmarks.js',

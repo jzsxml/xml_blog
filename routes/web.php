@@ -152,6 +152,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('web-fetch', 'tools.web-fetch')->name('web-fetch');
     Route::view('games', 'tools.games')->name('games');
     Route::view('maze', 'tools.maze')->name('maze');
+    Route::view('sudoku', 'tools.sudoku')->name('sudoku');
     Route::view('copybook', 'tools.copybook')->name('copybook');
 });
 
