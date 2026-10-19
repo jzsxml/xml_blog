@@ -41,11 +41,16 @@
                         </div>
                         <div>
                             <label for="cb-repeat" class="tool-label">每字重复</label>
-                            <input id="cb-repeat" type="number" min="1" max="6" step="1" value="3" class="tool-input">
+                            <select id="cb-repeat" class="tool-input">
+                                @for ($times = 1; $times <= 6; $times++)
+                                    <option value="{{ $times }}" @selected($times === 3)>{{ $times }} 遍</option>
+                                @endfor
+                                <option value="row">整行（每行一个字）</option>
+                            </select>
                         </div>
                     </div>
 
-                    <p class="tool-hint">同一个字会连续排「重复次数」格，方便照着描红；格子超过一页会自动分页。</p>
+                    <p class="tool-hint">同一个字会连续排「重复次数」格，方便照着描红；选择「整行」时每字占满一整行。格子超过一页会自动分页。</p>
                 </section>
 
                 <section class="tool-card space-y-3">

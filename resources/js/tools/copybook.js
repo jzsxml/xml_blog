@@ -9,6 +9,8 @@ import {
     buildSequence,
     computeLayout,
     paginate,
+    resolveCellSize,
+    resolveRepeat,
     toCharacters,
 } from './lib/copybook-utils.js';
 import { download, initToolkit, postJson, showFeedback, toast } from './shared.js';
@@ -285,9 +287,11 @@ function init() {
         }
 
         const current = ++job;
-        const cell = Number(cellSelect.value);
+        const cell = resolveCellSize(cellSelect.value);
         const layout = { ...computeLayout({ cell }), cell, margin: MARGIN };
-        const sequence = buildSequence(characters, Number(repeatInput.value) || 3);
+        const repeat = repeatInput.value;
+        const times = resolveRepeat(repeat, layout.cols);
+        const sequence = buildSequence(characters, repeat, layout.cols);
         const pageData = paginate(sequence, layout.perPage);
         const options = {
             title: titleInput.value.trim(),
@@ -323,7 +327,8 @@ function init() {
 
         render(pageData, layout, options, pinyinMap);
 
-        meta.textContent = `${pageData.length} 页 · ${sequence.length} 格 · ${characters.length} 个字`;
+        const repeatLabel = repeat === 'row' ? `每字占满一行（${times} 遍）` : `每字 ${times} 遍`;
+        meta.textContent = `${pageData.length} 页 · ${sequence.length} 格 · ${characters.length} 个字 · ${repeatLabel}`;
         printButton.disabled = pages.length === 0;
         showFeedback(status, `已生成 ${pageData.length} 页字帖`, 'ok');
     };
@@ -335,8 +340,8 @@ function init() {
 
     generateButton.addEventListener('click', generate);
 
-    [textInput, titleInput, repeatInput].forEach((element) => element.addEventListener('input', schedule));
-    [cellSelect, gridSelect, fontSelect, traceSelect, colorSelect, pinyinInput].forEach((element) =>
+    [textInput, titleInput].forEach((element) => element.addEventListener('input', schedule));
+    [repeatInput, cellSelect, gridSelect, fontSelect, traceSelect, colorSelect, pinyinInput].forEach((element) =>
         element.addEventListener('change', schedule),
     );
 

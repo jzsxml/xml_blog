@@ -49,14 +49,47 @@ export function toCharacters(text) {
 }
 
 /**
+ * 把界面上的重复次数收敛到 1–6；非法值回落到默认 3。
+ *
+ * @param {string|number} value
+ * @returns {number}
+ */
+export function clampRepeat(value) {
+    const times = Math.trunc(Number(value));
+
+    return Number.isFinite(times) ? Math.min(6, Math.max(1, times)) : 3;
+}
+
+/**
+ * 把「每字重复」的界面值换算成实际重复次数。
+ *
+ * 传 'row' 表示「整行重复」：一个字占满一整行，也就是重复「每行格数」遍。
+ *
+ * @param {string|number} value 1–6 或 'row'
+ * @param {number} cols 每行格数
+ * @returns {number}
+ */
+export function resolveRepeat(value, cols = 12) {
+    if (value === 'row') {
+        return Math.max(1, Math.trunc(Number(cols)) || 1);
+    }
+
+    return clampRepeat(value);
+}
+
+/**
  * 每个字重复若干遍，排成练字序列。
  *
+ * 传 'row' 时每字重复「每行格数」遍，正好占满一行；
+ * 每页格数是「行数 × 每行格数」，所以分页边界也始终落在整行上。
+ *
  * @param {string[]} characters
- * @param {number} repeat 1–6
+ * @param {number|'row'} repeat 1–6 或整行
+ * @param {number} cols 每行格数（整行重复时需要）
  * @returns {string[]}
  */
-export function buildSequence(characters, repeat = 3) {
-    const times = Math.min(6, Math.max(1, Math.trunc(repeat) || 1));
+export function buildSequence(characters, repeat = 3, cols = 12) {
+    const times = resolveRepeat(repeat, cols);
     const sequence = [];
 
     characters.forEach((char) => {
@@ -66,6 +99,21 @@ export function buildSequence(characters, repeat = 3) {
     });
 
     return sequence;
+}
+
+/**
+ * 把「大/中/小」（或直接的像素值）解析成格子像素。
+ *
+ * 下拉框的 value 是 large/medium/small 这类字符串，直接 Number() 会得到 NaN，
+ * 所以统一在这里换算出数字，避免把 NaN 带进布局计算。
+ *
+ * @param {string|number} id
+ * @returns {number}
+ */
+export function resolveCellSize(id) {
+    const found = CELL_SIZES.find((item) => item.id === id || String(item.size) === String(id));
+
+    return found ? found.size : CELL_SIZES[1].size;
 }
 
 /**
