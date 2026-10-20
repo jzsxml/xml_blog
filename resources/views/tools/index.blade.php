@@ -13,6 +13,8 @@
         $catalog = config('tools.catalog');
         $groups = config('tools.groups');
         $toolCount = count($catalog);
+        // 统一线性图标；没有配置的工具回退到 catalog 里的 emoji / 文字
+        $toolIcons = config('tool-icons');
     @endphp
 
     <header class="relative isolate mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 px-6 py-10 text-white sm:px-10">
@@ -83,8 +85,15 @@
                        data-tool-name="{{ $tool['name'] }}"
                        data-tool-keywords="{{ $tool['name'] }} {{ $tool['desc'] }} {{ implode(' ', $tool['tags']) }}"
                        class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
-                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br {{ $tool['color'] }} text-sm font-bold text-white">
-                            {{ $tool['icon'] }}
+                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br {{ $tool['color'] }} text-white shadow-sm ring-1 ring-white/15">
+                            @if ($iconSvg = $toolIcons[$route] ?? null)
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    {!! $iconSvg !!}
+                                </svg>
+                            @else
+                                <span class="text-sm font-bold leading-none">{{ $tool['icon'] }}</span>
+                            @endif
                         </span>
 
                         <h3 class="mt-4 text-lg font-semibold text-slate-900 transition group-hover:text-indigo-600">
