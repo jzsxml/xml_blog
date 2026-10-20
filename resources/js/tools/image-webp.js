@@ -14,7 +14,8 @@ import { formatSize, initToolkit, showFeedback, toast } from './shared.js';
 const MAX_FILES = 20;
 
 function init() {
-    const root = document.querySelector('[data-tool]');
+    // 已并入「图片处理」页面，同页还有多个 [data-tool] 区块，用属性值精确定位
+    const root = document.querySelector('[data-tool="webp"]');
 
     if (! root || ! root.dataset.endpoint) {
         return;
@@ -401,6 +402,11 @@ function init() {
     });
 
     document.addEventListener('paste', (event) => {
+        // 同页并列多个图片工具：只有转到本分类时才接管粘贴
+        if (root.offsetParent === null) {
+            return;
+        }
+
         const files = Array.from(event.clipboardData?.files || []);
 
         if (files.some((file) => file.type.startsWith('image/'))) {

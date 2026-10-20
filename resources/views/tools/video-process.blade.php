@@ -1,10 +1,11 @@
 @extends('layouts.site')
 
-@section('title', '视频处理')
-@section('description', '在线视频转码、截图、合并、添加水印与提取音频，基于 ffmpeg 在服务端完成，处理结果直接下载。')
+@section('title', '视频处理 - 转码、截图、合并、水印、提取音频与 NCM 转 MP3')
+@section('description', '在线视频转码、截图、合并、添加水印与提取音频，基于 ffmpeg 在服务端完成；另可把网易云 NCM 缓存还原成 MP3 / FLAC，解密在浏览器本地完成。')
 
 @push('vite')
     @vite('resources/js/tools/video-process.js')
+    @vite('resources/js/tools/ncm.js')
 @endpush
 
 @section('content')
@@ -32,16 +33,17 @@
 
     <div class="space-y-5">
 
-        <div data-tool data-endpoint="{{ route('api.tools.video-process') }}" class="space-y-5">
+        <div data-tool="video" data-endpoint="{{ route('api.tools.video-process') }}" class="space-y-5">
             <div data-tabs class="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">
                 <button type="button" class="tool-tab tool-tab-active" data-tab="transcode">转码</button>
                 <button type="button" class="tool-tab" data-tab="screenshot">截图</button>
                 <button type="button" class="tool-tab" data-tab="merge">合并</button>
                 <button type="button" class="tool-tab" data-tab="watermark">水印</button>
                 <button type="button" class="tool-tab" data-tab="audio">提取音频</button>
+                <button type="button" class="tool-tab" data-tab="ncm">NCM 转 MP3</button>
             </div>
 
-            <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <div data-video-area class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
                 <div class="space-y-5">
                     {{-- 转码 --}}
                     <div data-panel="transcode" class="space-y-5">
@@ -408,12 +410,62 @@
                 </div>
             </div>
 
-            <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
+            <section data-video-area class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
                 <h2 class="text-base font-semibold text-slate-900">说明</h2>
                 <p>· 上传的视频与处理结果仅用于本次操作，结果下载完成后立即从服务器删除，不做长期保存。</p>
                 <p>· 单个视频上限 {{ $maxMb }} MB：选择文件后会按 {{ $chunkMb }} MB 分片上传，上传进度实时显示，不再受 php.ini 上传限制影响。</p>
                 <p>· 单个视频时长上限约 {{ $maxDuration }} 分钟，超出请先用「转码」里的时间段截取；大文件转码耗时较长，请耐心等待。</p>
             </section>
+
+            {{-- NCM 转 MP3：原「网易云 NCM 转 MP3」工具整体合并进来，解密全程在浏览器本地完成 --}}
+            <div data-tool="ncm" data-panel="ncm" class="hidden space-y-5">
+                {{-- 选择文件 --}}
+                <section class="tool-card">
+                    <label for="ncm-file" id="ncm-drop"
+                           class="flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-slate-300 px-6 py-12 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40">
+                        <svg class="h-8 w-8 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span class="text-sm font-medium text-slate-700">点击选择 .ncm 文件，或拖拽到这里</span>
+                        <span class="text-xs text-slate-400">支持一次选择多个文件</span>
+                        <input type="file" id="ncm-file" accept=".ncm" multiple class="hidden">
+                    </label>
+                </section>
+
+                {{-- 转换结果 --}}
+                <section class="tool-card">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="tool-label mb-0">转换结果</h2>
+                        <div id="ncm-actions" class="hidden flex-wrap items-center gap-2">
+                            <button type="button" id="ncm-download-all" class="tool-btn tool-btn-sm">全部下载</button>
+                            <button type="button" id="ncm-clear" class="tool-chip">清空</button>
+                        </div>
+                    </div>
+
+                    <p id="ncm-empty"
+                       class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-400">
+                        还没有转换记录，先选择几个 .ncm 文件吧
+                    </p>
+
+                    <ul id="ncm-list" class="mt-4 space-y-2"></ul>
+                    <p id="ncm-summary" class="mt-3 text-xs text-slate-400"></p>
+                </section>
+
+                {{-- 说明 --}}
+                <section class="tool-card">
+                    <h2 class="tool-label">使用说明</h2>
+                    <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-slate-500">
+                        <li>· 解密在浏览器本地完成，音频不会上传到服务器，断网也能用。</li>
+                        <li>· 缓存文件位置：手机端在网易云音乐设置里可查看缓存目录，电脑端同理；文件名以 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">.ncm</code> 结尾。</li>
+                        <li>· 原文件若是无损音质，还原出来的是 FLAC，会按实际格式自动识别并标注。</li>
+                        <li>· 转换后的文件名按「歌手 - 歌名」自动命名，可直接保存。</li>
+                        <li>· 请仅用于转换自己已购买或已开通会员下载的歌曲，不要用于传播分享。</li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
 @endsection

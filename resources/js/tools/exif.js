@@ -108,7 +108,8 @@ const formatValue = (key, value) => {
 };
 
 function init() {
-    const root = document.querySelector('[data-tool]');
+    // 已并入「图片处理」页面，同页还有多个 [data-tool] 区块，用属性值精确定位
+    const root = document.querySelector('[data-tool="exif"]');
 
     if (! root) {
         return;
@@ -339,6 +340,11 @@ function init() {
     });
 
     document.addEventListener('paste', (event) => {
+        // 同页并列多个图片工具：只有 EXIF 分类可见时才接管粘贴
+        if (root.offsetParent === null) {
+            return;
+        }
+
         const item = Array.from(event.clipboardData?.items ?? []).find((entry) => entry.type.startsWith('image/'));
 
         if (item) {

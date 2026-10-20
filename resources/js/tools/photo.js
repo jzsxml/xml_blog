@@ -34,7 +34,8 @@ const extensionOf = (type) => (type === 'image/png' ? 'png' : 'jpg');
 const baseName = (name) => name.replace(/\.[^.]+$/, '') || 'image';
 
 function init() {
-    const root = document.querySelector('[data-tool]');
+    // 已并入「图片处理」页面，页面上还有一个服务端处理区块，用属性值精确定位
+    const root = document.querySelector('[data-tool="photo"]');
 
     if (! root) {
         return;
@@ -42,6 +43,17 @@ function init() {
 
     initToolkit();
     initTabs();
+
+    // 页面顶部的分类切换：选到裁剪类分类才显示本区块，切回压缩与水印时收起
+    const cropTabs = ['crop', 'id', 'grid'];
+
+    document.addEventListener('click', (event) => {
+        const tab = event.target.closest('[data-tab]');
+
+        if (tab) {
+            root.classList.toggle('hidden', ! cropTabs.includes(tab.dataset.tab));
+        }
+    });
 
     const fileInput = root.querySelector('#pc-file');
     const preview = root.querySelector('#pc-original');

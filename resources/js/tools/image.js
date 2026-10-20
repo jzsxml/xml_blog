@@ -1,4 +1,4 @@
-import { formatSize, initToolkit, showFeedback, toast } from './shared.js';
+import { formatSize, initTabs, initToolkit, showFeedback, toast } from './shared.js';
 
 /**
  * 图片处理：压缩优化 / 裁剪 / 水印。
@@ -7,13 +7,16 @@ import { formatSize, initToolkit, showFeedback, toast } from './shared.js';
  * 前端拿到 blob 后既用于预览也用于下载，不再向服务器索取第二次。
  */
 function init() {
-    const root = document.querySelector('[data-tool]');
+    // 与合并进来的裁剪区块同页，用属性值区分，避免各自取错根节点
+    const root = document.querySelector('[data-tool="image"]');
+
+    // 分类切换与通用交互先绑定：即使接口地址缺失，标签页也应能正常切换
+    initToolkit();
+    initTabs();
 
     if (! root || ! root.dataset.endpoint) {
         return;
     }
-
-    initToolkit();
 
     const endpoint = root.dataset.endpoint;
 
@@ -374,6 +377,13 @@ function init() {
     });
 
     document.addEventListener('paste', (event) => {
+        // 同页并列多个图片工具：只有当前分类是压缩与水印时才接管粘贴
+        const panel = root.querySelector('[data-panel="compress"]');
+
+        if (panel && panel.classList.contains('hidden')) {
+            return;
+        }
+
         const item = Array.from(event.clipboardData?.items ?? []).find((entry) => entry.type.startsWith('image/'));
 
         if (item) {

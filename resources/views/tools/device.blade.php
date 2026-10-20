@@ -105,7 +105,7 @@
             </div>
 
             {{-- 单位换算 --}}
-            <div data-panel="unit" class="space-y-5">
+            <div data-panel="unit" class="hidden space-y-5">
                 <section class="tool-card">
                     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <div>

@@ -182,7 +182,8 @@ async function convertFile(file) {
 }
 
 function init() {
-    const root = document.querySelector('[data-tool]');
+    // 已并入「视频处理」页面，同页还有视频区块，用属性值精确定位
+    const root = document.querySelector('[data-tool="ncm"]');
 
     if (! root) {
         return;

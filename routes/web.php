@@ -131,11 +131,13 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('short-video', 'tools.short-video')->name('short-video');
     Route::view('vip-video', 'tools.vip-video')->name('vip-video');
     Route::view('image', 'tools.image')->name('image');
-    Route::view('image-webp', 'tools.image-webp')->name('image-webp');
-    Route::view('favicon', 'tools.favicon')->name('favicon');
+    // 转 WebP / 转 ICO 已并入「图片处理」，旧地址保留 301 跳转
+    Route::redirect('image-webp', '/tools/image', 301)->name('image-webp');
+    Route::redirect('favicon', '/tools/image', 301)->name('favicon');
     Route::view('pdf', 'tools.pdf')->name('pdf');
     Route::view('video-process', 'tools.video-process')->name('video-process');
-    Route::view('ncm', 'tools.ncm')->name('ncm');
+    // NCM 转 MP3 已并入「视频处理」，旧地址保留 301 跳转
+    Route::redirect('ncm', '/tools/video-process', 301)->name('ncm');
     // 音乐搜索：跨平台搜歌与试听，搜索与试听地址由本机 Node 边车提供（见 config/tool_music.php）
     Route::view('music', 'tools.music')->name('music');
     Route::view('calendar', 'tools.calendar')->name('calendar');
@@ -158,10 +160,11 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('math-drill', 'tools.math-drill')->name('math-drill');
     Route::view('color', 'tools.color')->name('color');
     Route::view('image-extract', 'tools.image-extract')->name('image-extract');
-    Route::view('exif', 'tools.exif')->name('exif');
-    Route::view('photo', 'tools.photo')->name('photo');
+    // EXIF 查看已并入「图片处理」，旧地址保留 301 跳转
+    Route::redirect('exif', '/tools/image', 301)->name('exif');
+    // 裁剪 / 证件照 / 九宫格已并入「图片处理」，旧地址保留 301 跳转，避免外链与收藏失效
+    Route::redirect('photo', '/tools/image', 301)->name('photo');
     Route::view('jwt', 'tools.jwt')->name('jwt');
-    Route::view('symbols', 'tools.symbols')->name('symbols');
     Route::view('scoreboard', 'tools.scoreboard')->name('scoreboard');
     Route::view('cheer-text', 'tools.cheer-text')->name('cheer-text');
 });

@@ -31,7 +31,8 @@ function humanSize(bytes) {
 }
 
 function init() {
-    const root = document.querySelector('[data-tool]');
+    // 与合并进来的 NCM 区块同页，用属性值区分，避免各自取错根节点
+    const root = document.querySelector('[data-tool="video"]');
 
     if (! root || ! root.dataset.endpoint) {
         return;
@@ -39,6 +40,21 @@ function init() {
 
     initToolkit();
     initTabs();
+
+    // 顶部分类切到 NCM 转 MP3 时，视频区（含说明）整体收起
+    document.addEventListener('click', (event) => {
+        const tab = event.target.closest('[data-tab]');
+
+        if (! tab) {
+            return;
+        }
+
+        const isNcm = tab.dataset.tab === 'ncm';
+
+        root.querySelectorAll('[data-video-area]').forEach((area) => {
+            area.classList.toggle('hidden', isNcm);
+        });
+    });
 
     const endpoint = root.dataset.endpoint;
     const uploadEndpoint = `${endpoint}/upload`;
