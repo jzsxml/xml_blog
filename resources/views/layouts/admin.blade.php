@@ -115,6 +115,30 @@
             'icon' => '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
         ],
     ];
+
+    // 侧边栏分组：只维护「组名 → 路由名」的对应关系，图标与 match 仍留在上面的定义里
+    $adminMenuGroups = [
+        '概览' => ['admin.dashboard'],
+        '内容' => ['admin.posts.index', 'admin.categories.index', 'admin.tags.index'],
+        '资源' => ['admin.pages.index', 'admin.resources.index', 'admin.bookmarks.index', 'admin.blocks.index'],
+        '运营' => ['admin.hot-platforms.index', 'admin.music.index', 'admin.visits.index', 'admin.tool-records.index'],
+        '系统' => ['admin.settings.edit'],
+    ];
+
+    $adminMenusByRoute = collect($adminMenus)->keyBy('route');
+
+    // 拍平成「组标题 / 菜单」两类行，模板里只跑一层循环，折叠态也能整条收起
+    $adminMenuRows = [];
+
+    foreach ($adminMenuGroups as $groupLabel => $groupRoutes) {
+        $adminMenuRows[] = ['type' => 'group', 'label' => $groupLabel];
+
+        foreach ($groupRoutes as $groupRoute) {
+            if ($menu = $adminMenusByRoute->get($groupRoute)) {
+                $adminMenuRows[] = ['type' => 'menu', 'menu' => $menu];
+            }
+        }
+    }
 @endphp
 <div class="lg:flex">
     <aside class="admin-sidebar">
@@ -130,8 +154,15 @@
         </div>
 
         <nav class="space-y-1 px-3 py-2 text-sm">
-            @foreach ($adminMenus as $menu)
+            @foreach ($adminMenuRows as $row)
+                @if ($row['type'] === 'group')
+                    <p class="admin-sidebar-group">{{ $row['label'] }}</p>
+
+                    @continue
+                @endif
+
                 @php
+                    $menu = $row['menu'];
                     $active = request()->routeIs(...explode(',', $menu['match'] ?? $menu['route']));
                     // 服务端算好拼音与首字母缩写（「文章管理」→ wenzhangguanli / wzgl），
                     // 前端只做字符串匹配，不必为此引入拼音库
@@ -150,6 +181,8 @@
                     <span class="admin-sidebar-label truncate">{{ $menu['label'] }}</span>
                 </a>
             @endforeach
+
+            <p class="admin-sidebar-group">站点</p>
 
             @php
                 $han = preg_replace('~[^\p{Han}]~u', '', '查看前台');

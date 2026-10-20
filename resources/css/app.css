@@ -509,6 +509,11 @@
         @apply bg-indigo-600 font-medium text-white;
     }
 
+    /* 侧边栏分组标题：折叠后收成一条细分隔线，不留下空白 */
+    .admin-sidebar-group {
+        @apply px-3 pb-1.5 pt-4 text-[11px] font-semibold tracking-widest text-slate-500;
+    }
+
     /* 菜单图标：展开时在文字左侧，折叠后只剩它居中显示 */
     .admin-sidebar-icon {
         @apply h-4 w-4 shrink-0;
@@ -528,6 +533,10 @@
 
     [data-admin-collapsed='true'] .admin-sidebar-label {
         @apply lg:hidden;
+    }
+
+    [data-admin-collapsed='true'] .admin-sidebar-group {
+        @apply lg:mt-2 lg:h-0 lg:overflow-hidden lg:border-t lg:border-slate-800 lg:p-0;
     }
 
     /* 菜单搜索浮层：Ctrl / Cmd + K 或点顶栏按钮唤起 */
