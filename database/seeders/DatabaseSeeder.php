@@ -157,27 +157,6 @@ class DatabaseSeeder extends Seeder
 
         $pages = [
             [
-                'slug' => 'about',
-                'title' => '关于我们',
-                'description' => '了解本站包含的功能、联系方式与留言渠道。',
-                'sort_order' => 1,
-                'show_in_nav' => true,
-                'content' => '<p>这是一个使用 Laravel 框架搭建的简单博客示例，包含前台展示与后台管理两部分。<br>本站所有正文内容都可以在后台维护，包括现在看到的这个页面。</p>'
-                    .'<h2>包含哪些功能</h2>'
-                    .'<ul>'
-                    .'<li>前台：文章列表、关键词搜索、分类筛选、文章详情与相关推荐、单页展示、资源下载、收藏夹、热榜与在线工具；</li>'
-                    .'<li>后台：登录鉴权、数据概览、文章 / 分类 / 标签 / 单页 / 区块 / 资源 / 收藏夹 / 热榜管理与访客记录；</li>'
-                    .'<li>在线工具：<a href="/tools">共 14 个</a>，含 JSON 转换、二维码、代码压缩格式化、加密编码、汉字拼音、简繁转换、金额大写等。</li>'
-                    .'</ul>'
-                    .'<h2>联系方式</h2>'
-                    .'<ul>'
-                    .'<li>邮箱：<strong>hello@example.com</strong></li>'
-                    .'<li>GitHub：github.com/example</li>'
-                    .'<li>留言：可在后台管理中查看读者反馈（示例站点暂未开启评论）</li>'
-                    .'</ul>'
-                    .'<p>对内容有任何建议，或者想交流技术，欢迎通过上面的任一方式联系。</p>',
-            ],
-            [
                 'slug' => 'privacy',
                 'title' => '隐私说明',
                 'description' => '本站如何收集与处理数据。',
@@ -206,6 +185,9 @@ class DatabaseSeeder extends Seeder
                 ],
             );
         }
+
+        // 「关于本站」的正文依赖在线工具配置，单独放在 AboutPageSeeder 里维护
+        $this->call(AboutPageSeeder::class);
 
         // 「联系我们」的内容已合并进「关于我们」，这里清理历史数据，避免导航里残留入口
         Page::where('slug', 'contact')->delete();

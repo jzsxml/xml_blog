@@ -125,6 +125,14 @@ class AppServiceProvider extends ServiceProvider
                     'pages' => Page::query()->inNav()->get()
                         ->map(fn (Page $page) => ['title' => $page->title, 'slug' => $page->slug])
                         ->all(),
+                    // 导航「文章」下拉用的顶级分类；数量含子分类，与分类页展示范围一致
+                    'categories' => Category::rootsWithCounts()
+                        ->map(fn (array $node) => [
+                            'name' => $node['category']->name,
+                            'slug' => $node['category']->slug,
+                            'posts' => (int) $node['posts_total'],
+                        ])
+                        ->all(),
                     'hot_platforms' => HotPlatform::query()->enabled()->ordered()->withCount('items')->get()
                         ->map(fn (HotPlatform $platform) => [
                             'name' => $platform->name,

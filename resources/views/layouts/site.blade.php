@@ -81,6 +81,19 @@
                 ];
             }
 
+            // 「文章」二级：后台「分类管理」维护的顶级分类，数量含子分类，点击进入分类文章列表
+            $currentCategorySlug = request()->routeIs('categories.show')
+                ? request()->route('category')?->slug
+                : null;
+            $articleLinks = collect($navData['categories'] ?? [])
+                ->map(fn (array $category) => [
+                    'url' => route('categories.show', $category['slug']),
+                    'label' => $category['name'],
+                    'active' => $currentCategorySlug === $category['slug'],
+                    'meta' => $category['posts'] > 0 ? $category['posts'] : null,
+                ])
+                ->all();
+
             // 「热榜」二级：已启用平台，取自 AppServiceProvider 里缓存好的导航数据
             // （缓存随后台增删平台自动失效，这里不再重复查库）
             $currentHotSlug = request()->routeIs('hot.show') ? request()->route('hotPlatform')?->slug : null;
@@ -116,7 +129,14 @@
             // 导航项集中定义：桌面端与移动端菜单共用，避免两处维护。
             // 带 mega / children 的项会渲染出二级（mega 为三级）：桌面端浮层、窄屏折成手风琴。
             $navItems = [
-                ['url' => route('home'), 'label' => '首页', 'active' => request()->routeIs('home', 'posts.*', 'categories.*', 'tags.*')],
+                ['url' => route('home'), 'label' => '首页', 'active' => request()->routeIs('home', 'posts.*')],
+                [
+                    'url' => route('home'),
+                    'label' => '文章',
+                    'active' => request()->routeIs('categories.*', 'tags.*'),
+                    'children' => $articleLinks ?: null,
+                    'more_label' => '查看全部文章',
+                ],
                 [
                     'url' => route('tools.index'),
                     'label' => '在线工具',
