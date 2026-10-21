@@ -11,6 +11,8 @@ use App\Services\SiteSettings;
 use App\Support\HomeVerses;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class PostController extends Controller
 {
@@ -96,7 +98,15 @@ class PostController extends Controller
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $post->increment('views');
+        // 阅读量：同一 IP 每小时只加一次，避免刷新 / 压测把 views 写爆。
+        // 计数失败（SQLite 锁等待等）不影响页面，阅读量少一次比 500 页面划算。
+        try {
+            if (Cache::add('post-view:'.$post->getKey().':'.sha1((string) request()->ip()), 1, 3600)) {
+                $post->increment('views');
+            }
+        } catch (Throwable) {
+            // 统计失败忽略
+        }
 
         // 布局 head 里的结构化数据需要文章信息，共享给布局视图使用
         view()->share('seoPost', $post);

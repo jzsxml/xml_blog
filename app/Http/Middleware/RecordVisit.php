@@ -54,6 +54,11 @@ class RecordVisit
      */
     protected function record(Request $request, Response $response): void
     {
+        // 压测 / 活动期间可以在 .env 里整站关掉，页面完全不受影响
+        if (! config('app.visit_recording')) {
+            return;
+        }
+
         if (! $request->isMethod('GET') || $response->getStatusCode() >= 400) {
             return;
         }
@@ -62,34 +67,67 @@ class RecordVisit
             return;
         }
 
+        // 先过速率闸门：超过每分钟上限的访问直接不记，宁可少统计也不能把写库排到卡死
+        if (! $this->withinRateLimit()) {
+            return;
+        }
+
         $path = '/'.ltrim($request->path(), '/');
         $ip = (string) $request->ip();
         $cacheKey = 'visit-log:'.md5($ip.'|'.$path);
 
-        if (Cache::has($cacheKey)) {
+        // add 是原子的「不存在才写入」：并发下同一个 IP + 路径只有一个请求能拿到 true，
+        // 避免原来的 has + put 之间被多个请求同时穿过，写出成倍重复记录。
+        if (! Cache::add($cacheKey, true, self::DEDUPE_SECONDS)) {
             return;
         }
 
-        $location = app(IpLookupService::class)->locate($ip);
-        $agent = $request->userAgent();
+        try {
+            $location = app(IpLookupService::class)->locate($ip);
+            $agent = $request->userAgent();
 
-        Visit::create([
-            'ip' => $ip,
-            'scope' => $location['scope'],
-            'country' => $location['country'],
-            'province' => $location['province'],
-            'city' => $location['city'],
-            'isp' => $location['isp'],
-            'path' => mb_substr($path, 0, 255),
-            'referer' => $this->truncate($request->headers->get('referer'), 500),
-            'user_agent' => $this->truncate($agent, 500),
-            'is_bot' => Visit::isBotAgent($agent),
-            // 只有在会话可用时才尝试取登录用户，避免命令行等上下文报错
-            'user_id' => $request->hasSession() ? $request->user()?->id : null,
-            'visited_at' => now(),
-        ]);
+            Visit::create([
+                'ip' => $ip,
+                'scope' => $location['scope'],
+                'country' => $location['country'],
+                'province' => $location['province'],
+                'city' => $location['city'],
+                'isp' => $location['isp'],
+                'path' => mb_substr($path, 0, 255),
+                'referer' => $this->truncate($request->headers->get('referer'), 500),
+                'user_agent' => $this->truncate($agent, 500),
+                'is_bot' => Visit::isBotAgent($agent),
+                // 只有在会话可用时才尝试取登录用户，避免命令行等上下文报错
+                'user_id' => $request->hasSession() ? $request->user()?->id : null,
+                'visited_at' => now(),
+            ]);
+        } catch (Throwable) {
+            // 写库失败（锁等待超时等）就丢掉这一条，不重试、不影响已经发出的响应
+            Cache::forget($cacheKey);
+        }
+    }
 
-        Cache::put($cacheKey, true, self::DEDUPE_SECONDS);
+    /**
+     * 每分钟写库条数上限（0 表示不限）。
+     *
+     * 用缓存计数器而不是数据库计数，代价只有一次缓存读写，不会反过来加压数据库。
+     */
+    protected function withinRateLimit(): bool
+    {
+        $limit = (int) config('app.visit_max_per_minute');
+
+        if ($limit <= 0) {
+            return true;
+        }
+
+        $bucket = 'visit-rate:'.now()->format('YmdHi');
+
+        // 本分钟的第一笔：add 成功即通过，同时把计数器立起来（90 秒后自动过期）
+        if (Cache::add($bucket, 1, 90)) {
+            return true;
+        }
+
+        return (int) Cache::increment($bucket) <= $limit;
     }
 
     /**

@@ -303,6 +303,31 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 9. 目录权限：`storage/`、`bootstrap/cache/` 与 `database/`（SQLite 时含数据库文件）对 PHP 进程可写
 10. （可选）音乐搜索需要额外常驻一个 Node 边车服务，见下节；不部署它不影响站点其它功能
 
+### 负载与并发（MySQL 部署）
+
+测速工具从多个节点同时抓首页就 502/卡死，通常是三件事叠加：PHP-FPM worker 太少、MySQL 连接数不够、每个请求还在写库。按下面顺序调，先看日志再改参数：
+
+```bash
+dmesg -T | grep -i -E "out of memory|killed process"          # 内存被打爆
+tail -50 /www/server/php/82/var/log/php-fpm.log               # pool exhausted
+grep -i -E "502|504|upstream timed out" /www/wwwlogs/*.error.log
+mysql -e "show variables like 'max_connections'; show status like 'Threads_connected';"
+```
+
+| 配置 | 1 核 1G | 2 核 2G | 4 核 4G |
+|---|---|---|---|
+| `pm.max_children`（每 worker 约 40–60MB） | 10 | 20 | 40 |
+| MySQL `max_connections`（≥ worker 数 + 20） | 50 | 80 | 150 |
+| MySQL `innodb_buffer_pool_size` | 256M | 512M | 1G |
+| `innodb_flush_log_at_trx_commit` | 2 | 2 | 2 |
+
+其他要点：
+
+- **会话 / 缓存不要用 `database` 驱动**：实测首页 23 条 SQL 里有 9 条是缓存读取、3 条是会话读写；换 `file` 或 `redis` 后首页降到约 12 条，也不再在 `sessions` 表上互相等锁。
+- **开启慢查询**：`SET GLOBAL slow_query_log=ON; SET GLOBAL long_query_time=1;`，再用 `SHOW FULL PROCESSLIST` 看是否有长时间 `Sending data` 的语句。
+- **Nginx 加 60 秒微缓存**（前台无 POST 表单，匿名访客内容一致）：`fastcgi_cache` + `fastcgi_cache_valid 200 60s`，`/admin`、POST、带查询参数的请求设 `skip_cache`。命中后请求不进 PHP。
+- **访客统计可一键关闭**：`VISIT_RECORDING=false` + `php artisan optimize`，页面功能不受影响。
+
 ### 线上没有文章？
 
 数据库文件（`database/database.sqlite`）不进仓库，`migrate --force` 只建表不写内容，所以新服务器打开首页会是空的。两种处理方式：
