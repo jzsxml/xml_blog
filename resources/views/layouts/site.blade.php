@@ -173,6 +173,17 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('vite')
     @stack('head')
+
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+    var hm = document.createElement("script");
+    hm.src = "https://hm.baidu.com/hm.js?a398c455bb3748be780f069d55ff7015";
+    var s = document.getElementsByTagName("script")[0]; 
+    s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-700 antialiased">
 <a href="#main-content"
