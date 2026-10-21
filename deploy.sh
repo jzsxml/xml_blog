@@ -46,6 +46,11 @@ fi
 echo "==> 执行数据库迁移"
 $PHP_BIN artisan migrate --force
 
+# 线上库不在仓库里：新服务器 migrate 后是空站，这里只在「文章表为空」时补 20 篇文章。
+# 已有内容会自动跳过，不会覆盖后台改过的文章。
+echo "==> 首次部署补文章内容"
+$PHP_BIN artisan blog:seed || echo "!! 内容初始化失败，可稍后手动执行：$PHP_BIN artisan blog:seed"
+
 echo "==> 重建缓存"
 $PHP_BIN artisan config:cache
 $PHP_BIN artisan route:cache

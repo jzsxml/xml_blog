@@ -269,6 +269,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `npm run dev` / `npm run build` | 前端热更新 / 生产构建（`build` 会先跑 `check:vite` 校验 Blade 的 `@vite` 引用是否都登记进 `vite.config.js` 的 input 清单，漏登记直接中止构建） |
 | `php artisan migrate --seed` | 迁移并写入演示数据 |
 | `php artisan db:seed` | 仅写入演示数据（可重复执行） |
+| `php artisan blog:seed` | 首次部署补 20 篇技术文章（只在文章表为空时写入，`--force` 才覆盖已有文章） |
 | `php artisan hot:fetch` | 采集各平台热榜（可加平台 slug 只采一个，`--dry-run` 只试运行不写库） |
 | `php artisan migrate:fresh --seed` | 重建数据库并填充数据（会清空现有数据） |
 | `composer run test` | 运行测试（`php artisan test`） |
@@ -301,6 +302,24 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
    - 定时任务：cron 增加 `* * * * * php /path/to/artisan schedule:run`（热榜采集已注册在 `routes/console.php`，每 20 分钟自动跑一次 `hot:fetch`）
 9. 目录权限：`storage/`、`bootstrap/cache/` 与 `database/`（SQLite 时含数据库文件）对 PHP 进程可写
 10. （可选）音乐搜索需要额外常驻一个 Node 边车服务，见下节；不部署它不影响站点其它功能
+
+### 线上没有文章？
+
+数据库文件（`database/database.sqlite`）不进仓库，`migrate --force` 只建表不写内容，所以新服务器打开首页会是空的。两种处理方式：
+
+```bash
+# 方式一：跑初始化命令（文章表为空才写入，已有内容会跳过）
+php artisan blog:seed
+
+# 方式二：只重建内容，明确覆盖
+php artisan blog:seed --force
+```
+
+`blog:seed` 会一并创建分类、标签，并把封面 / 正文图指向 `public/images/posts/{slug}-cover.webp`、`{slug}-body.webp`。**这个目录必须跟着代码一起发布**，否则文章能打开但图片 404（命令结束时也会提示）。
+
+空库首次执行时还会：创建管理员 `admin@example.com`（随机初始密码直接打印在终端，登录后请立即修改）、补上「关于本站」单页（`/about` 在 sitemap 里，缺页会变 404）。第二次执行会检测到已有文章并跳过。
+
+`deploy.sh` 与 `deploy-remote.sh` 已在 `migrate --force` 之后自动执行这一步，首次部署无需手工干预。
 
 ### 音乐搜索（可选组件）
 
