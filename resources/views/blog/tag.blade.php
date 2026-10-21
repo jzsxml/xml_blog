@@ -4,13 +4,13 @@
 @section('description', '与「' . $tag->name . '」相关的全部文章。')
 
 @section('content')
-    <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-        <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
-        <span>/</span>
-        <span>标签</span>
-        <span>/</span>
-        <span class="text-slate-500">{{ $tag->name }}</span>
-    </nav>
+    @include('blog.partials.pagination-links', ['paginator' => $posts])
+
+    <x-seo.breadcrumbs :items="[
+        ['name' => '首页', 'url' => route('home')],
+        ['name' => '标签'],
+        ['name' => $tag->name],
+    ]" />
 
     <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6">
         <h1 class="text-2xl font-bold text-slate-900">

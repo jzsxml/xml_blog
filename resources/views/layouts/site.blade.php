@@ -7,22 +7,157 @@
 @endphp
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
     <title>{{ $documentTitle }}</title>
     <meta name="description" content="{{ $documentDescription }}">
     @if ($site['keywords'] !== '')
         <meta name="keywords" content="{{ $site['keywords'] }}">
     @endif
-    <meta name="robots" content="{{ $site['robots_index'] ? 'index,follow' : 'noindex,nofollow' }}">
+    @php
+        // 筛选与搜索（?q= / ?type= / ?tag= / ?sort=）是同一批内容的不同切片：
+        // 统一 noindex,follow，并把 canonical 指回不带参数的地址，避免重复收录。
+        $hasFilter = collect(['q', 'type', 'tag', 'sort', 'keyword'])
+            ->contains(fn (string $key): bool => filled(request()->query($key)));
+
+        // 分页保留页码（各页内容不同），其余查询参数一律不进 canonical
+        $canonicalBase = url()->current();
+        $canonicalPage = (int) request()->query('page');
+        $canonicalUrl = $canonicalBase;
+
+        if ($canonicalPage > 1) {
+            // 首页 url()->current() 不带路径，补一个斜杠再拼页码
+            $base = parse_url($canonicalBase, PHP_URL_PATH)
+                ? $canonicalBase
+                : rtrim($canonicalBase, '/').'/';
+
+            $canonicalUrl = $base.'?page='.$canonicalPage;
+        }
+
+        $robots = ! $site['robots_index']
+            ? 'noindex,nofollow'
+            : ($hasFilter ? 'noindex,follow' : 'index,follow');
+    @endphp
+    <meta name="robots" content="{{ $robots }}">
+    @foreach ([
+        'google-site-verification' => 'seo_verification_google',
+        'baidu-site-verification' => 'seo_verification_baidu',
+    ] as $metaName => $settingKey)
+        @php $verification = trim((string) \App\Services\SiteSettings::get($settingKey)); @endphp
+        @if ($verification !== '')
+            <meta name="{{ $metaName }}" content="{{ $verification }}">
+        @endif
+    @endforeach
+    <link rel="canonical" href="{{ $canonicalUrl }}">
     @include('partials.favicon')
+
+    @php
+        $schemaPost = $seoPost ?? null;
+        $isArticle = $schemaPost instanceof \App\Models\Post;
+
+        // 文章页优先用本地封面（public/images/posts），其他页面回落到站点默认分享图
+        $ogImage = $isArticle && $schemaPost->coverUrl()
+            ? $schemaPost->coverUrl()
+            : asset('images/og.jpg');
+
+        if (! \Illuminate\Support\Str::startsWith($ogImage, ['http://', 'https://'])) {
+            $ogImage = url($ogImage);
+        }
+
+        // 尺寸写进 og 标签，微信 / Twitter 抓取时能直接按比例裁切，不用等下载完
+        $ogImageWidth = $isArticle ? 1200 : 1200;
+        $ogImageHeight = $isArticle ? 675 : 630;
+    @endphp
+
     {{-- 社交分享（微信 / QQ / Twitter 等卡片） --}}
     <meta property="og:site_name" content="{{ $site['name'] }}">
-    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:type" content="{{ $isArticle ? 'article' : 'website' }}">
     <meta property="og:title" content="{{ $documentTitle }}">
     <meta property="og:description" content="{{ $documentDescription }}">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('images/og.png') }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:width" content="{{ $ogImageWidth }}">
+    <meta property="og:image:height" content="{{ $ogImageHeight }}">
+    <meta property="og:image:alt" content="{{ $documentTitle }}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $documentTitle }}">
+    <meta name="twitter:description" content="{{ $documentDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+
+    @if ($isArticle)
+        {{-- 文章页专属：让平台知道发布时间、所属栏目与标签 --}}
+        @if ($schemaPost->published_at)
+            <meta property="article:published_time" content="{{ $schemaPost->published_at->toIso8601String() }}">
+        @endif
+        <meta property="article:modified_time" content="{{ $schemaPost->updated_at?->toIso8601String() }}">
+        @if ($schemaPost->category)
+            <meta property="article:section" content="{{ $schemaPost->category->name }}">
+        @endif
+        @foreach ($schemaPost->tags as $tag)
+            <meta property="article:tag" content="{{ $tag->name }}">
+        @endforeach
+
+        {{-- 封面是文章页的 LCP 元素，提前拉起来，别等 CSS 解析完才发现 --}}
+        <link rel="preload" as="image" href="{{ $ogImage }}" fetchpriority="high">
+    @endif
+
+    @if ($isArticle)
+        {{-- 结构化数据：帮助搜索引擎识别文章标题、摘要、发布时间、作者与所属栏目 --}}
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'BlogPosting',
+                '@id' => $canonicalUrl.'#article',
+                'headline' => $schemaPost->title,
+                'description' => $schemaPost->excerpt ?: $documentDescription,
+                'url' => $canonicalUrl,
+                'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $canonicalUrl],
+                'datePublished' => $schemaPost->published_at?->toIso8601String(),
+                'dateModified' => $schemaPost->updated_at?->toIso8601String(),
+                'image' => [$ogImage],
+                'inLanguage' => 'zh-CN',
+                'keywords' => $schemaPost->tags->pluck('name')->implode(','),
+                'articleSection' => $schemaPost->category?->name,
+                'author' => [
+                    '@type' => 'Person',
+                    'name' => $schemaPost->author?->name ?: $site['name'],
+                    'url' => url('/about'),
+                ],
+                'publisher' => [
+                    '@type' => 'Organization',
+                    'name' => $site['name'],
+                    'url' => url('/'),
+                    'logo' => [
+                        '@type' => 'ImageObject',
+                        'url' => url('/icon-512.png'),
+                        'width' => 512,
+                        'height' => 512,
+                    ],
+                ],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+        </script>
+    @elseif (request()->routeIs('home'))
+        {{-- 首页输出 WebSite，告诉搜索引擎站名与站内搜索入口 --}}
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => $site['name'],
+                'alternateName' => $site['slogan'] ?: $site['name'],
+                'url' => url('/'),
+                'inLanguage' => 'zh-CN',
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => ['@type' => 'EntryPoint', 'urlTemplate' => url('/').'?q={search_term_string}'],
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+        </script>
+    @endif
+
     {{-- 皮肤（白天 / 黑夜）：先于样式应用，避免黑夜模式下闪一下白底 --}}
     <script>
         (function () {
@@ -37,15 +172,21 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('vite')
+    @stack('head')
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-700 antialiased">
+<a href="#main-content"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-indigo-600 focus:shadow-lg focus:ring-2 focus:ring-indigo-200">
+    跳到正文
+</a>
 {{-- 页面容器：站内切换只替换这一块；播放器在容器之外，因此音频不会中断 --}}
 <div id="page-shell" class="flex min-h-screen flex-col">
 <header class="sticky top-0 z-30 border-b border-slate-200 glass backdrop-blur">
     <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-lg font-semibold text-slate-900">
             @if ($site['logo'] !== '')
-                <img src="{{ $site['logo'] }}" alt="{{ $site['name'] }}" class="h-9 w-auto max-w-[9rem] object-contain">
+                <img src="{{ $site['logo'] }}" alt="{{ $site['name'] }}" width="36" height="36"
+                     decoding="async" class="h-9 w-auto max-w-[9rem] object-contain">
             @else
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
                     {{ mb_substr($site['name'], 0, 1) }}
@@ -355,7 +496,7 @@
     </div>
 </header>
 
-<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+<main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-10 outline-none">
     {{-- 区块插槽：内容由后台「区块管理」维护（广告代码、公告等） --}}
     <x-blocks position="site_top" class="mb-8 space-y-4" />
 
@@ -439,6 +580,7 @@
                     @foreach ($site['donation']['qrcodes'] as $qrcode)
                         <figure class="rounded-xl border border-slate-200 p-3 text-center">
                             <img src="{{ $qrcode['url'] }}" alt="{{ $qrcode['label'] }}收款码"
+                                 width="192" height="192" loading="lazy" decoding="async"
                                  class="mx-auto aspect-square w-full max-w-[12rem] rounded-lg bg-slate-50 object-contain">
                             <figcaption class="mt-2 text-xs font-medium text-slate-500">{{ $qrcode['label'] }}</figcaption>
                         </figure>

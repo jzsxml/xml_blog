@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('blog.partials.pagination-links', ['paginator' => $resources])
+
     @php
         $typeColors = [
             'pdf' => 'from-rose-500 to-orange-500',

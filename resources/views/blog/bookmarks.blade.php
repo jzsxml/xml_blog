@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('blog.partials.pagination-links', ['paginator' => $bookmarks])
+
     <header class="relative isolate mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 px-6 py-10 text-white sm:px-10">
         {{-- 漂浮萤光粒子：纯装饰动效，逻辑见 resources/js/blog-bookmarks.js --}}
         <canvas data-bookmarks-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>

@@ -28,13 +28,11 @@
 @endphp
 
 @section('content')
-    <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-        <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
-        <span>/</span>
-        <a href="{{ route('resources.index') }}" class="hover:text-indigo-600">资源下载</a>
-        <span>/</span>
-        <span class="text-slate-500">{{ $resource->title }}</span>
-    </nav>
+    <x-seo.breadcrumbs :items="[
+        ['name' => '首页', 'url' => route('home')],
+        ['name' => '资源下载', 'url' => route('resources.index')],
+        ['name' => $resource->title],
+    ]" />
 
     <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <article class="min-w-0">

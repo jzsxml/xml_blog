@@ -199,6 +199,22 @@ return [
                     'default' => true,
                     'help' => '关闭后全站输出 noindex,nofollow；站点未开放时建议关闭。',
                 ],
+                'seo_verification_google' => [
+                    'label' => 'Google 站长验证',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 200,
+                    'placeholder' => 'HTML 标记里的 content 值',
+                    'help' => '填 Search Console「HTML 标记」方式给出的 content 值，前台输出 google-site-verification。',
+                ],
+                'seo_verification_baidu' => [
+                    'label' => '百度站长验证',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 200,
+                    'placeholder' => '例如 codeva-xxxxxx',
+                    'help' => '填百度搜索资源平台的验证码，前台输出 baidu-site-verification。',
+                ],
             ],
         ],
 

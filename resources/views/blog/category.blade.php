@@ -4,15 +4,14 @@
 @section('description', $category->description ?: $category->name . ' 分类下的全部文章。')
 
 @section('content')
-    <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-        <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
-        @foreach ($ancestors as $ancestor)
-            <span>/</span>
-            <a href="{{ route('categories.show', $ancestor) }}" class="hover:text-indigo-600">{{ $ancestor->name }}</a>
-        @endforeach
-        <span>/</span>
-        <span class="text-slate-500">{{ $category->name }}</span>
-    </nav>
+    @include('blog.partials.pagination-links', ['paginator' => $posts])
+
+    <x-seo.breadcrumbs :items="collect([
+        ['name' => '首页', 'url' => route('home')],
+    ])->concat($ancestors->map(fn ($ancestor) => [
+        'name' => $ancestor->name,
+        'url' => route('categories.show', $ancestor),
+    ]))->push(['name' => $category->name])->all()" />
 
     <header class="mb-8 rounded-2xl border border-slate-200 bg-white p-6">
         <h1 class="text-2xl font-bold text-slate-900">{{ $category->name }}</h1>
@@ -51,6 +50,9 @@
             <a href="{{ route('home') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">去看看其他文章</a>
         </div>
     @else
+        {{-- 卡片标题是 h3，这里补一个语义层的 h2，避免 h1 → h3 跳级 --}}
+        <h2 class="sr-only">文章列表</h2>
+
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($posts as $post)
                 @include('blog.partials.post-card', ['post' => $post])

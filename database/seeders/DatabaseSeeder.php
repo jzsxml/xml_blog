@@ -42,6 +42,10 @@ class DatabaseSeeder extends Seeder
             ['name' => '前端开发', 'slug' => 'frontend', 'parent' => 'tech', 'description' => '浏览器、样式与交互实现。'],
             ['name' => 'Laravel', 'slug' => 'laravel', 'parent' => 'backend', 'description' => 'Laravel 框架使用与源码笔记。'],
             ['name' => '数据库', 'slug' => 'database', 'parent' => 'backend', 'description' => 'SQL、索引与数据建模。'],
+            ['name' => 'Redis', 'slug' => 'redis', 'parent' => 'backend', 'description' => '缓存结构、键设计与高可用实践。'],
+            ['name' => 'Git', 'slug' => 'git', 'parent' => 'tech', 'description' => '分支模型、合并策略与版本管理。'],
+            ['name' => 'Vue', 'slug' => 'vue', 'parent' => 'frontend', 'description' => 'Vue 3 组合式 API 与渲染性能。'],
+            ['name' => 'React', 'slug' => 'react', 'parent' => 'frontend', 'description' => 'Hooks、状态与重渲染优化。'],
             ['name' => '生活随笔', 'slug' => 'life', 'parent' => null, 'description' => '关于日常、阅读与思考的碎碎念。'],
             ['name' => '读书笔记', 'slug' => 'reading', 'parent' => 'life', 'description' => '读过的书与留下的想法。'],
             ['name' => '产品设计', 'slug' => 'design', 'parent' => null, 'description' => '交互与视觉设计相关的笔记。'],
@@ -188,6 +192,9 @@ class DatabaseSeeder extends Seeder
 
         // 「关于本站」的正文依赖在线工具配置，单独放在 AboutPageSeeder 里维护
         $this->call(AboutPageSeeder::class);
+
+        // 10 篇技术文章（Laravel / ThinkPHP / 前端），按 slug 幂等写入
+        $this->call(TechPostSeeder::class);
 
         // 「联系我们」的内容已合并进「关于我们」，这里清理历史数据，避免导航里残留入口
         Page::where('slug', 'contact')->delete();

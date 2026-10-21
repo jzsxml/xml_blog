@@ -283,8 +283,9 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | 资源 | 位置 |
 | --- | --- |
 | LOGO（矢量 SVG） | `storage/app/private/site/logo.svg`，经 `/site-media/site/logo.svg` 输出，后台「网站配置 → LOGO 与图标」可随时替换 |
-| 浏览器标签图标 | 同 LOGO（现代浏览器支持 SVG favicon），默认回落 `public/favicon.ico` |
-| 分享图 og:image | `public/images/og.png`（1536×1024），前台 head 已输出 OG / Twitter Card meta |
+| 浏览器标签图标 | 同 LOGO（现代浏览器支持 SVG favicon），未配置时回落 `public/favicon.ico` / `icon-192.png` / `apple-touch-icon.png` |
+| 分享图 og:image | `public/images/og.jpg`（1200×630，约 50KB），前台 head 已输出 OG / Twitter Card meta |
+| 收录入口 | `/sitemap.xml` 与 `/robots.txt` 由路由动态输出，域名变更无需改文件 |
 
 ### 部署步骤（Linux + Nginx 为例）
 

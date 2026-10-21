@@ -26,11 +26,13 @@ use App\Http\Controllers\Blog\TagController;
 use App\Http\Controllers\MusicAudioController;
 use App\Http\Controllers\MusicCoverController;
 use App\Http\Controllers\SiteMediaController;
+use App\Http\Controllers\SitemapController;
 use App\Services\IpLookupService;
 use App\Services\QWeatherService;
 use App\Services\SiteIndexService;
 use App\Services\WeatherGuard;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,6 +45,31 @@ Route::get('/', [PostController::class, 'index'])->name('home');
 Route::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
 Route::get('/tags/{tag:slug}', [TagController::class, 'show'])->name('tags.show');
+
+// 收录入口：sitemap 走路由而不是静态文件，域名换绑后不用手动改 XML。
+// robots.txt 也由这里输出，Sitemap 行跟着 APP_URL 自动变。
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::get('/robots.txt', function (): Response {
+    $lines = [
+        'User-agent: *',
+        'Allow: /',
+        // 走 config 而不是 env：config:cache 之后 env() 在运行时拿不到值
+        'Disallow: /'.trim((string) config('app.admin_path'), '/'),
+        'Disallow: /api/',
+        'Disallow: /bookmarks/*/go',
+        'Disallow: /resources/*/go',
+        'Disallow: /download/',
+        'Disallow: /music/player',
+        'Disallow: /site-media',
+        '',
+        'Sitemap: '.url('/sitemap.xml'),
+    ];
+
+    return response(implode("\n", $lines)."\n", 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('robots');
 
 // 单页：内容由后台「单页管理」维护
 Route::get('/p/{page:slug}', [PageController::class, 'show'])->name('pages.show');

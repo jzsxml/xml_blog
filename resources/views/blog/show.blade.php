@@ -6,15 +6,13 @@
 @section('content')
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <article class="min-w-0">
-            <nav class="mb-4 flex items-center gap-2 text-sm text-slate-400">
-                <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
-                <span>/</span>
-                @if ($post->category)
-                    <a href="{{ route('categories.show', $post->category) }}" class="hover:text-indigo-600">{{ $post->category->name }}</a>
-                @else
-                    <span>未分类</span>
-                @endif
-            </nav>
+            <x-seo.breadcrumbs :items="array_filter([
+                ['name' => '首页', 'url' => route('home')],
+                $post->category
+                    ? ['name' => $post->category->name, 'url' => route('categories.show', $post->category)]
+                    : ['name' => '未分类'],
+                ['name' => $post->title],
+            ])" />
 
             <h1 class="text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">{{ $post->title }}</h1>
 
@@ -37,7 +35,10 @@
 
             <div class="mt-8 h-52 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 sm:h-64">
                 @if ($post->coverUrl())
-                    <img src="{{ $post->coverUrl() }}" alt="{{ $post->title }}" class="h-full w-full object-cover">
+                    {{-- 首屏 LCP：宽高写死让浏览器提前占位，fetchpriority 让它优先于其它资源 --}}
+                    <img src="{{ $post->coverUrl() }}" alt="{{ $post->title }}"
+                         width="1200" height="675" decoding="async" fetchpriority="high"
+                         class="h-full w-full object-cover">
                 @endif
             </div>
 

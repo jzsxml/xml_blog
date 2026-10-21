@@ -1,7 +1,8 @@
 <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
     <div class="h-36 w-full bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400">
         @if ($post->coverUrl())
-            <img src="{{ $post->coverUrl() }}" alt="{{ $post->title }}" class="h-full w-full object-cover">
+            <img src="{{ $post->coverUrl() }}" alt="{{ $post->title }}" width="1200" height="675"
+                 loading="lazy" decoding="async" class="h-full w-full object-cover">
         @endif
     </div>
 

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureSiteIsOpen;
 use App\Http\Middleware\RecordVisit;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             RecordVisit::class,
             // 网站状态：维护中 / 已关闭时前台显示提示页（后台与接口放行）
             EnsureSiteIsOpen::class,
+            // 基础安全头（nosniff / Referrer-Policy / Permissions-Policy）
+            SecurityHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

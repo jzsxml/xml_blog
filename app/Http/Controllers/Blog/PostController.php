@@ -98,6 +98,9 @@ class PostController extends Controller
 
         $post->increment('views');
 
+        // 布局 head 里的结构化数据需要文章信息，共享给布局视图使用
+        view()->share('seoPost', $post);
+
         $related = Post::query()
             ->published()
             ->with('category')

@@ -6,11 +6,10 @@
 @section('content')
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <article class="min-w-0">
-            <nav class="mb-4 flex items-center gap-2 text-sm text-slate-400">
-                <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
-                <span>/</span>
-                <span class="text-slate-500">{{ $page->title }}</span>
-            </nav>
+            <x-seo.breadcrumbs :items="[
+                ['name' => '首页', 'url' => route('home')],
+                ['name' => $page->title],
+            ]" />
 
             <h1 class="text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">{{ $page->title }}</h1>
 

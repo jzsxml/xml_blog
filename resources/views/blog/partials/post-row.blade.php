@@ -38,7 +38,8 @@
     @if ($post->coverUrl())
         <a href="{{ route('posts.show', $post) }}" tabindex="-1" aria-hidden="true"
            class="hidden h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:block">
-            <img src="{{ $post->coverUrl() }}" alt="" loading="lazy"
+            <img src="{{ $post->coverUrl() }}" alt="" width="1200" height="675"
+                 loading="lazy" decoding="async"
                  class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
         </a>
     @endif

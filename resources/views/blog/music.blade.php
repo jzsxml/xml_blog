@@ -97,7 +97,8 @@
                                 class="group grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-100 transition hover:bg-indigo-600"
                                 aria-label="播放 {{ $track->title }}">
                             @if ($track->coverUrl() !== '')
-                                <img src="{{ $track->coverUrl() }}" alt="" class="h-full w-full object-cover">
+                                <img src="{{ $track->coverUrl() }}" alt="" width="48" height="48"
+                                     loading="lazy" decoding="async" class="h-full w-full object-cover">
                             @else
                                 <svg class="h-5 w-5 text-slate-400 transition group-hover:text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/>

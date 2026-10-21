@@ -7,6 +7,8 @@
 @endpush
 
 @section('content')
+    @include('blog.partials.pagination-links', ['paginator' => $posts])
+
     {{-- 站点标识：头像 + 昵称 + 标语 + 搜索，居中排布（星流动效见 resources/js/blog-home.js） --}}
     <section class="relative isolate mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-500 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-12">
         <canvas data-home-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>

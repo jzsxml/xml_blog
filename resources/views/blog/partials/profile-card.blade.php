@@ -26,8 +26,8 @@
     @unless ($compact)
         <div class="mx-auto h-20 w-20 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-sm ring-4 ring-indigo-50">
             @if ($profile['avatar'] !== '')
-                <img src="{{ $profile['avatar'] }}" alt="{{ $displayName }}" loading="lazy"
-                     class="h-full w-full object-cover">
+                <img src="{{ $profile['avatar'] }}" alt="{{ $displayName }}" width="80" height="80"
+                     loading="lazy" decoding="async" class="h-full w-full object-cover">
             @else
                 {{-- 未配置头像时用昵称首字占位，避免出现空洞 --}}
                 <span class="grid h-full w-full place-items-center text-2xl font-bold text-white">

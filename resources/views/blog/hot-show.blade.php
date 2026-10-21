@@ -4,13 +4,13 @@
 @section('description', $platform->description ?: ($platform->name . '榜单，共 ' . $items->total() . ' 条内容。'))
 
 @section('content')
-    <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-        <a href="{{ route('home') }}" class="hover:text-indigo-600">首页</a>
-        <span>/</span>
-        <a href="{{ route('hot.index') }}" class="hover:text-indigo-600">热榜</a>
-        <span>/</span>
-        <span class="text-slate-500">{{ $platform->name }}</span>
-    </nav>
+    @include('blog.partials.pagination-links', ['paginator' => $items])
+
+    <x-seo.breadcrumbs :items="[
+        ['name' => '首页', 'url' => route('home')],
+        ['name' => '热榜', 'url' => route('hot.index')],
+        ['name' => $platform->name],
+    ]" />
 
     <header class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:mb-6 sm:p-6">
         <div class="flex items-start gap-3 sm:gap-4">
