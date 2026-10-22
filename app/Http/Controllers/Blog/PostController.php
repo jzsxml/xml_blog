@@ -54,14 +54,15 @@ class PostController extends Controller
             ->paginate(8)
             ->withQueryString();
 
-        // 侧栏：热门文章按阅读量排序（阅读量相同则新的在前），只带分类，标签用不到
+        // 侧栏：热门文章按阅读量排序（阅读量相同则新的在前），只带分类，标签用不到；
+        // 只取列表展示用到的字段，不拉正文 content，省内存
         $hotPosts = Post::query()
             ->published()
             ->with('category')
             ->orderByDesc('views')
             ->latest('published_at')
             ->take(6)
-            ->get();
+            ->get(['id', 'title', 'category_id', 'views']);
 
         return view('blog.index', [
             'posts' => $posts,
@@ -111,14 +112,14 @@ class PostController extends Controller
         // 布局 head 里的结构化数据需要文章信息，共享给布局视图使用
         view()->share('seoPost', $post);
 
+        // 相关文章只展示标题与日期，不加载正文、也不联查分类，省内存
         $related = Post::query()
             ->published()
-            ->with('category')
             ->whereKeyNot($post->getKey())
             ->when($post->category_id, fn ($query) => $query->where('category_id', $post->category_id))
             ->latest('published_at')
             ->take(3)
-            ->get();
+            ->get(['id', 'title', 'published_at']);
 
         return view('blog.show', [
             'post' => $post,

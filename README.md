@@ -347,6 +347,42 @@ request_terminate_timeout = 300   ; 5 分钟，配合 Nginx fastcgi_read_timeout
 pm.max_requests = 300
 ```
 
+#### 2 核 1.6G 的内存预算
+
+按这张表分配，常态占用约 60%，不会再被 OOM：
+
+| 进程 | 目标 RSS | 设置 |
+|---|---|---|
+| 系统 + 宝塔面板 + cron | 220–280M | 停掉不用的面板插件 |
+| MySQL 8.4 | 280–330M | `buffer_pool=128M`、`performance_schema=OFF` |
+| PHP-FPM（6 worker） | 240–300M | `pm=static`、`max_children=6` |
+| Nginx（2 worker） | 20–30M | 默认即可 |
+| Node 音乐边车 | 0（不用就关） | `TOOL_MUSIC_ENABLED=false` |
+
+MySQL 里还有几项**按连接分配**的缓冲，默认值对 1.6G 偏高，可以一起降：
+
+```ini
+read_buffer_size = 128K
+read_rnd_buffer_size = 256K
+sort_buffer_size = 256K
+join_buffer_size = 256K
+tmp_table_size = 16M
+max_heap_table_size = 16M
+table_open_cache = 256
+innodb_redo_log_capacity = 48M
+```
+
+PHP 侧（php.ini，宝塔「配置修改」）：
+
+```ini
+memory_limit = 128M              ; 工具页会在运行时临时调高到 256M
+opcache.memory_consumption = 64  ; 够用，128 反而白占
+opcache.interned_strings_buffer = 8
+opcache.jit = off                ; JIT 额外占 30–100M，小机器关掉
+```
+
+另外：卸载不用的 PHP 扩展（xdebug 最占内存，imagick 用不上就删）、`worker_processes 2;`（Nginx）、加 2G swap 并设 `vm.swappiness=10`。
+
 其他要点：
 
 - **会话 / 缓存不要用 `database` 驱动**：实测首页 23 条 SQL 里有 9 条是缓存读取、3 条是会话读写；换 `file` 或 `redis` 后首页降到约 12 条，也不再在 `sessions` 表上互相等锁。

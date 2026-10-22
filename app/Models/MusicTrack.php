@@ -301,10 +301,11 @@ class MusicTrack extends Model
      */
     public static function playlist(): array
     {
+        // 播放器只需要这几个字段，不 select description/tags 等，缩小缓存与内存占用
         return static::query()
             ->published()
             ->ordered()
-            ->get()
+            ->get(['id', 'title', 'artist', 'cover', 'audio', 'duration'])
             ->map(fn (MusicTrack $track) => $track->toPlayerArray())
             ->all();
     }

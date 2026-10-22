@@ -122,7 +122,8 @@ class AppServiceProvider extends ServiceProvider
                 self::NAV_CACHE_KEY,
                 now()->addMinutes(10),
                 fn () => [
-                    'pages' => Page::query()->inNav()->get()
+                    // 导航只需 title / slug，不 select 正文等大字段，避免把 content 拉进内存
+                    'pages' => Page::query()->inNav()->get(['title', 'slug'])
                         ->map(fn (Page $page) => ['title' => $page->title, 'slug' => $page->slug])
                         ->all(),
                     // 导航「文章」下拉用的顶级分类；数量含子分类，与分类页展示范围一致
@@ -133,7 +134,7 @@ class AppServiceProvider extends ServiceProvider
                             'posts' => (int) $node['posts_total'],
                         ])
                         ->all(),
-                    'hot_platforms' => HotPlatform::query()->enabled()->ordered()->withCount('items')->get()
+                    'hot_platforms' => HotPlatform::query()->enabled()->ordered()->withCount('items')->get(['name', 'slug'])
                         ->map(fn (HotPlatform $platform) => [
                             'name' => $platform->name,
                             'slug' => $platform->slug,

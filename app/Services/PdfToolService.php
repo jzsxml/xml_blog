@@ -502,6 +502,7 @@ class PdfToolService
         $height = imagesy($image);
         $path = $this->scratchFile('png');
         imagepng($image, $path);
+        imagedestroy($image);
 
         return ['path' => $path, 'width' => $width, 'height' => $height];
     }
@@ -638,6 +639,7 @@ class PdfToolService
 
             $path = $this->scratchFile('png');
             imagepng($image, $path);
+            imagedestroy($image);
             $format = 'PNG';
         }
 
