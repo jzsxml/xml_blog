@@ -105,34 +105,54 @@ class HotFetcher
     /**
      * 写入条目：按 external_id 幂等更新排名与热度，并按需删除本轮未出现的旧条目。
      *
+     * 原来是一条条 updateOrCreate（每条一次 SELECT + 一次写事务）。50 条榜单就是 100+ 次
+     * 数据库往返，每次提交都要刷一次 redo/binlog；在小机器上会形成 fsync 风暴，把整个库拖到
+     * 秒级甚至分钟级。这里改成一条 INSERT ... ON DUPLICATE KEY UPDATE 批量写入。
+     *
      * @param  array<int, array<string, mixed>>  $items
      */
     protected function store(HotPlatform $platform, array $items): int
     {
         $now = now();
+        $rows = [];
         $keep = [];
 
         foreach ($items as $index => $item) {
-            HotItem::query()->updateOrCreate(
-                [
-                    'platform_id' => $platform->id,
-                    'external_id' => $item['external_id'],
-                ],
-                [
-                    'rank' => $index + 1,
-                    'title' => $item['title'],
-                    'url' => $item['url'] ?? null,
-                    'hot_value' => $item['hot_value'] ?? null,
-                    'label' => $item['label'] ?? null,
-                    'description' => $item['description'] ?? null,
-                    'fetched_at' => $now,
-                ],
-            );
+            $externalId = $item['external_id'] ?? null;
 
-            $keep[] = $item['external_id'];
+            // external_id 是唯一键的一部分，为空会让所有条目落到同一条记录上，直接跳过
+            if (blank($externalId)) {
+                continue;
+            }
+
+            $keep[] = (string) $externalId;
+
+            $rows[] = [
+                'platform_id' => $platform->id,
+                'external_id' => (string) $externalId,
+                'rank' => $index + 1,
+                'title' => (string) $item['title'],
+                'url' => $item['url'] ?? null,
+                'hot_value' => $item['hot_value'] ?? null,
+                'label' => $item['label'] ?? null,
+                'description' => $item['description'] ?? null,
+                'fetched_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
         }
 
-        if (config('hot.remove_missing', true)) {
+        if ($rows !== []) {
+            HotItem::query()->upsert(
+                $rows,
+                ['platform_id', 'external_id'],
+                ['rank', 'title', 'url', 'hot_value', 'label', 'description', 'fetched_at', 'updated_at'],
+            );
+        }
+
+        // 解析失败（本轮 0 条）时不动旧数据：宁可在页面上多留一轮旧榜单，
+        // 也不要把一次抓取异常变成「整榜被清空」。
+        if ($rows !== [] && config('hot.remove_missing', true)) {
             HotItem::query()
                 ->where('platform_id', $platform->id)
                 ->whereNotIn('external_id', $keep)
@@ -141,6 +161,6 @@ class HotFetcher
 
         $platform->forceFill(['synced_at' => $now])->save();
 
-        return count($items);
+        return count($rows);
     }
 }
