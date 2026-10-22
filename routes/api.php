@@ -57,14 +57,22 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     // VIP 视频解析：仅做接口拼接与记录，不代理解析，因此不需要验证码
     Route::post('vip-video', VipVideoController::class)->name('api.tools.vip-video');
 
-    // 图片处理：压缩优化 / 裁剪 / 水印，直接返回处理后的图片文件
-    Route::post('image', ImageController::class)->name('api.tools.image');
+    // 图片处理：压缩优化 / 裁剪 / 水印，直接返回处理后的图片文件。
+    // 单请求 memory_limit 可到 512M，小内存机器上两三个并发就能把 PHP 撑爆，
+    // 所以按 IP 把配额从默认 60 次/分收紧到 6 次/分。
+    Route::post('image', ImageController::class)
+        ->middleware('throttle:6,1')
+        ->name('api.tools.image');
 
-    // PDF 工具：合并 / 拆分 / 水印 / 加密 / 转 PDF，直接返回处理后的 PDF（或多文件时的 ZIP）
-    Route::post('pdf', PdfController::class)->name('api.tools.pdf');
+    // PDF 工具：合并 / 拆分 / 水印 / 加密 / 转 PDF（内存占用同图片工具，配额同样收紧）
+    Route::post('pdf', PdfController::class)
+        ->middleware('throttle:6,1')
+        ->name('api.tools.pdf');
 
-    // 视频处理：转码 / 截图 / 合并 / 水印 / 提取音频（与上面的 B 站解析接口区分开）
-    Route::post('video-process', VideoToolController::class)->name('api.tools.video-process');
+    // 视频处理：转码 / 截图 / 合并 / 水印 / 提取音频，CPU 与磁盘都不便宜，限 4 次/分
+    Route::post('video-process', VideoToolController::class)
+        ->middleware('throttle:4,1')
+        ->name('api.tools.video-process');
 
     // 视频分片上传：start / chunk / finish / abort，合并后拿到 upload_token 交给上面的处理接口
     Route::post('video-process/upload', VideoUploadController::class)->name('api.tools.video-process.upload');
