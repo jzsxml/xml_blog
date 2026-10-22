@@ -314,12 +314,38 @@ grep -i -E "502|504|upstream timed out" /www/wwwlogs/*.error.log
 mysql -e "show variables like 'max_connections'; show status like 'Threads_connected';"
 ```
 
-| 配置 | 1 核 1G | 2 核 2G | 4 核 4G |
+| 配置 | 1.6G 内存 | 2 核 2G | 4 核 4G |
 |---|---|---|---|
-| `pm.max_children`（每 worker 约 40–60MB） | 10 | 20 | 40 |
-| MySQL `max_connections`（≥ worker 数 + 20） | 50 | 80 | 150 |
-| MySQL `innodb_buffer_pool_size` | 256M | 512M | 1G |
+| `pm.max_children`（每 worker 约 40–60MB） | 6 | 20 | 40 |
+| MySQL `max_connections`（≥ worker 数 + 20） | 30 | 80 | 150 |
+| MySQL `innodb_buffer_pool_size` | 128M | 512M | 1G |
+| MySQL `performance_schema` | OFF | OFF | OFF |
 | `innodb_flush_log_at_trx_commit` | 2 | 2 | 2 |
+
+这几个 FPM 参数**不在 php.ini 里**，而在 PHP-FPM 的池配置文件：
+
+```bash
+# 路径随 PHP 版本变化，先确认站点用的是哪个版本
+ls /www/server/php/
+grep -E "^(pm|pm\.|request_terminate_timeout|;request_terminate_timeout)" \
+     /www/server/php/84/etc/php-fpm.d/www.conf
+```
+
+宝塔界面路径：软件商店 → PHP-8.x → 设置 → 「性能调整」（可视化改 `pm.max_children`），
+或「配置修改 → 切换到 www.conf」；直接改文件后必须重载：
+
+```bash
+systemctl restart php-fpm-84    # 服务名同样带版本号
+ps aux | grep -c "[p]hp-fpm: pool"   # 应约等于 max_children
+```
+
+`request_terminate_timeout` 在宝塔默认是注释掉的（`;request_terminate_timeout = 0`），所以搜不到。
+本站有视频转码 / PDF 处理（单个任务可能跑几分钟），**不要设成 30 秒**，否则长任务会被直接杀掉：
+
+```ini
+request_terminate_timeout = 300   ; 5 分钟，配合 Nginx fastcgi_read_timeout 300
+pm.max_requests = 300
+```
 
 其他要点：
 
