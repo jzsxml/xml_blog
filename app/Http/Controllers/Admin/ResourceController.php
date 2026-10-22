@@ -277,8 +277,24 @@ class ResourceController extends Controller
                         return;
                     }
 
+                    // 白名单：只允许 Resource::EXTENSION_TYPES 中声明过的后缀
+                    if (! array_key_exists($extension, Resource::EXTENSION_TYPES)) {
+                        $fail("基于安全策略，不允许上传 .{$extension} 文件。");
+
+                        return;
+                    }
+
+                    // 兜底：即使后缀伪装，也拒绝可执行脚本内容
                     if (in_array($extension, Resource::BLOCKED_EXTENSIONS, true)) {
                         $fail("基于安全策略，不允许上传 .{$extension} 文件。");
+
+                        return;
+                    }
+
+                    $mime = strtolower((string) $value->getMimeType());
+
+                    if (preg_match('/php|x-httpd|javascript|x-sh|x-shell|cgi|asp|jsp/i', $mime)) {
+                        $fail('文件内容类型不被允许，请更换文件后重试。');
                     }
                 },
             ],

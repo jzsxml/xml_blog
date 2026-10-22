@@ -19,6 +19,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
 
+        // 仅在显式配置 TRUSTED_PROXIES 时才信任反向代理，
+        // 避免默认信任 X-Forwarded-For 导致访客 IP / 限流被伪造。
+        $trustedProxies = trim((string) env('TRUSTED_PROXIES', ''));
+
+        if ($trustedProxies !== '') {
+            $middleware->trustProxies(at: array_values(array_filter(
+                array_map('trim', explode(',', $trustedProxies)),
+            )));
+        }
+
+
         // 前台访客记录（后台 / 接口 / 下载等路径会自动跳过）
         $middleware->web(append: [
             RecordVisit::class,

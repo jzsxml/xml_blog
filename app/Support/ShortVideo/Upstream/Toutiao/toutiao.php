@@ -128,7 +128,8 @@ function curl($url, $header = null, $data = null)
 {
     $con = curl_init((string) $url);
     curl_setopt($con, CURLOPT_HEADER, false);
-    curl_setopt($con, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($con, CURLOPT_SSL_VERIFYPEER, true);
+    curl_setopt($con, CURLOPT_SSL_VERIFYHOST, 2);
     curl_setopt($con, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($con, CURLOPT_FOLLOWLOCATION, 1);
     curl_setopt($con, CURLOPT_AUTOREFERER, 1);

@@ -204,7 +204,10 @@ Route::prefix('tools')->name('tools.')->group(function () {
 
 Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('login', [AuthController::class, 'login'])->name('login.attempt');
+    // 登录接口按 IP 限流，配合控制器内的「邮箱 + IP」失败计数，防止爆破与撞库
+    Route::post('login', [AuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('login.attempt');
 
     Route::middleware('auth')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');

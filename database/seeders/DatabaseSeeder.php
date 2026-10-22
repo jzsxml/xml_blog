@@ -16,6 +16,7 @@ use App\Models\Visit;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use ZipArchive;
 
 class DatabaseSeeder extends Seeder
@@ -27,13 +28,27 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // 不再使用 admin@example.com / password 这类默认弱口令：
+        // 优先读取 .env 的 ADMIN_INITIAL_PASSWORD，未配置时生成随机密码并打印到控制台。
+        $adminPassword = (string) env('ADMIN_INITIAL_PASSWORD', '');
+        $generatedPassword = $adminPassword === '';
+
+        if ($generatedPassword) {
+            $adminPassword = Str::password(16);
+        }
+
         $admin = User::updateOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => (string) env('ADMIN_EMAIL', 'admin@example.com')],
             [
                 'name' => '站长',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($adminPassword),
             ],
         );
+
+        if ($generatedPassword) {
+            $this->command?->warn('已生成随机管理员密码：'.$adminPassword);
+            $this->command?->warn('请登录后台后立即修改，或在 .env 设置 ADMIN_INITIAL_PASSWORD 后重新执行。');
+        }
 
         // 多级分类：父级需要排在其子级之前
         $categories = [

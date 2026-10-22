@@ -134,6 +134,10 @@ class ShortVideoService
             );
         }
 
+        // 关键防 SSRF：即使请求里显式指定了 platform，也必须校验 URL 的 host
+        // 属于该平台的域名白名单，避免把「platform=douyin + url=内网地址」直接交给 curl。
+        $this->assertPlatformHost($url, $key);
+
         $cacheKey = 'short-video:'.$key.':'.md5($url);
 
         return Cache::remember($cacheKey, max(60, (int) config('short_video.cache_ttl', 600)), function () use ($key, $url): array {
@@ -162,6 +166,32 @@ class ShortVideoService
 
             return $result;
         });
+    }
+
+    /**
+     * 校验链接的 host 是否属于指定平台的域名白名单。
+     *
+     * 这是防 SSRF 的核心：解析器会把链接原样交给 curl（且跟随跳转），
+     * 因此必须在进入解析器之前就把目标限制在平台域名内。
+     */
+    protected function assertPlatformHost(string $url, string $key): void
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $hosts = (array) (self::PLATFORMS[$key]['hosts'] ?? []);
+
+        if ($host === '' || $hosts === []) {
+            throw new InvalidArgumentException('链接格式不正确，请粘贴平台分享出来的原始链接。');
+        }
+
+        foreach ($hosts as $suffix) {
+            $suffix = strtolower((string) $suffix);
+
+            if ($suffix !== '' && ($host === $suffix || str_ends_with($host, '.'.$suffix))) {
+                return;
+            }
+        }
+
+        throw new InvalidArgumentException('链接地址与所选平台不匹配，请粘贴该平台的分享链接。');
     }
 
     /**

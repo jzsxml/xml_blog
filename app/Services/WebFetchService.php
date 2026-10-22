@@ -73,6 +73,9 @@ final class WebFetchService
     private const BLOCKED_HEADERS = [
         'host', 'content-length', 'connection', 'transfer-encoding',
         'upgrade', 'proxy-authorization', 'proxy-connection',
+        // 禁止伪造来源信息，避免被用来影响目标站的访问控制/日志
+        'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto',
+        'x-real-ip', 'forwarded', 'via',
     ];
 
     private const CONTENT_LANGUAGE = 'zh-CN,zh;q=0.9,en;q=0.8';
@@ -129,20 +132,30 @@ final class WebFetchService
         $elapsedMs = 0;
 
         for ($hop = 0; $hop <= $maxRedirects; $hop++) {
-            $this->assertFetchableUrl($current);
+            // 返回校验通过的 host/port/IP，用于把连接钉到已校验的公网 IP，
+            // 避免「校验时解析到公网、连接时重新解析到内网」的 DNS 重绑定攻击。
+            $guard = $this->assertFetchableUrl($current);
 
             $startedAt = microtime(true);
+
+            $options = [
+                'stream' => true,
+                'allow_redirects' => false,
+                'http_errors' => false,
+                'verify' => true,
+            ];
+
+            if ($guard['ip'] !== null && defined('CURLOPT_RESOLVE')) {
+                $options['curl'] = [
+                    CURLOPT_RESOLVE => [sprintf('%s:%d:%s', $guard['host'], $guard['port'], $guard['ip'])],
+                ];
+            }
 
             try {
                 $response = Http::withHeaders($requestHeaders)
                     ->timeout($timeout)
                     ->connectTimeout((int) config('tool_fetch.connect_timeout', 5))
-                    ->withOptions([
-                        'stream' => true,
-                        'allow_redirects' => false,
-                        'http_errors' => false,
-                        'verify' => true,
-                    ])
+                    ->withOptions($options)
                     ->send($method, $current);
             } catch (ConnectionException $exception) {
                 throw new InvalidArgumentException($this->describeConnectionError($exception, $current));
@@ -300,8 +313,10 @@ final class WebFetchService
 
     /**
      * 校验目标地址：协议、端口与解析出的 IP 是否可访问。
+     *
+     * @return array{host: string, port: int, ip: ?string} 已校验的 host / 端口 / 可钉住的公网 IPv4
      */
-    private function assertFetchableUrl(string $url): void
+    private function assertFetchableUrl(string $url): array
     {
         $parts = parse_url($url);
 
@@ -329,11 +344,29 @@ final class WebFetchService
             ));
         }
 
-        foreach ($this->resolveIps($host) as $ip) {
+        $ips = $this->resolveIps($host);
+
+        foreach ($ips as $ip) {
             if (! $this->isPublicIp($ip)) {
                 throw new InvalidArgumentException('出于安全考虑，不能抓取内网、回环或保留地址（'.$host.' → '.$ip.'）。');
             }
         }
+
+        // host 本身就是 IP 时无需再钉；域名则优先钉一个已校验的 IPv4，
+        // 让 curl 直接连接该 IP，避免第二次 DNS 解析被重绑定到内网。
+        $pin = null;
+
+        if (! filter_var($host, FILTER_VALIDATE_IP)) {
+            foreach ($ips as $ip) {
+                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                    $pin = $ip;
+
+                    break;
+                }
+            }
+        }
+
+        return ['host' => $host, 'port' => $port, 'ip' => $pin];
     }
 
     /**

@@ -292,8 +292,8 @@ class QWeatherService
                 ->acceptJson()
                 ->get($url, $query);
         } catch (ConnectionException $exception) {
-            // 原始 cURL 错误写日志给站长排查，前台只给能看懂的那部分
-            Log::warning('和风天气请求失败', ['url' => $url, 'error' => $exception->getMessage()]);
+            // 只记录目标主机与错误，不落完整 URL / 响应内容，避免日志泄露查询参数
+            Log::warning('和风天气请求失败', ['host' => $host, 'error' => $exception->getMessage()]);
 
             throw new RuntimeException($this->connectionMessage($host, $exception), 0, $exception);
         }
@@ -305,7 +305,11 @@ class QWeatherService
         $data = $response->json();
 
         if (! is_array($data)) {
-            Log::warning('和风天气返回了无法解析的响应', ['url' => $url, 'body' => mb_substr((string) $response->body(), 0, 500)]);
+            Log::warning('和风天气返回了无法解析的响应', [
+                'host' => $host,
+                'status' => $response->status(),
+                'length' => strlen((string) $response->body()),
+            ]);
 
             throw new RuntimeException('和风天气返回的数据无法解析。');
         }

@@ -16,6 +16,7 @@ return [
         'douyin' => env('SHORT_VIDEO_DOUYIN_COOKIE'),
         'kuaishou' => env('SHORT_VIDEO_KUAISHOU_COOKIE'),
         'xiaohongshu' => env('SHORT_VIDEO_XIAOHONGSHU_COOKIE'),
+        'weibo' => env('SHORT_VIDEO_WEIBO_COOKIE'),
     ],
 
     /*

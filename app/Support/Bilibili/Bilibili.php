@@ -520,16 +520,23 @@ class Bilibili
 
     private function curlset()
     {
-        return [
+        $headers = [
             'Referer' => 'https://www.bilibili.com/',
-            'Cookie' => '_uuid=ECD29A42-D6E2-2C85-D76D-53E293C8053659853infoc; bfe_id=61a513175dc1ae8854a560f6b82b37af; CURRENT_BLACKGAP=1; CURRENT_FNVAL=80; CURRENT_QUALITY=80',
             'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_5) AppleWebKit/605.1.15 (KHTML, like Gecko)',
-            'X-Real-IP' => long2ip(mt_rand(1884815360, 1884890111)),
             'Accept' => 'application/json, text/plain, */*',
             'Accept-Language' => 'zh-CN,zh;q=0.9,en;q=0.8,ja;q=0.7',
             'Connection' => 'keep-alive',
             'Content-Type' => 'application/x-www-form-urlencoded',
         ];
+
+        // Cookie 统一从配置读取，避免把第三方账号凭据硬编码在源码里
+        $cookie = (string) config('bilibili.cookie', '');
+
+        if ($cookie !== '') {
+            $headers['Cookie'] = $cookie;
+        }
+
+        return $headers;
     }
 
     private function exec($api)
@@ -566,7 +573,8 @@ class Bilibili
         curl_setopt($curl, CURLOPT_ENCODING, 'gzip');
         curl_setopt($curl, CURLOPT_IPRESOLVE, 1);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 1);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 10);
         curl_setopt($curl, CURLOPT_URL, $url);
         curl_setopt($curl, CURLOPT_HTTPHEADER, $header);

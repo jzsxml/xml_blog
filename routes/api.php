@@ -92,10 +92,12 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('music/play', MusicPlayController::class)->name('api.tools.music.play');
 });
 
-// 预览代理：播放视频时浏览器会连续发起多次 Range 请求，不共用上面的接口配额
+// 预览代理：播放视频时浏览器会连续发起多次 Range 请求，单独设置较宽但仍有限的上限
 Route::get('tools/short-video/stream', ShortVideoStreamController::class)
+    ->middleware('throttle:120,1')
     ->name('api.tools.short-video.stream');
 
-// 试听代理：平台直链多为 http，交给站内转发才能避开混合内容；同样不共用接口配额
+// 试听代理：平台直链多为 http，交给站内转发才能避开混合内容；同样单独限流
 Route::get('tools/music/stream', MusicStreamController::class)
+    ->middleware('throttle:120,1')
     ->name('api.tools.music.stream');

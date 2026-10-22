@@ -38,6 +38,6 @@
                 'name' => $crumb['name'],
                 'item' => $crumb['url'] ?? null,
             ], fn ($value): bool => $value !== null))->all(),
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
     </script>
 @endif

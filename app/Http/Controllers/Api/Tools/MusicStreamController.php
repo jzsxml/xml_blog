@@ -69,11 +69,12 @@ class MusicStreamController extends Controller
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_MAXREDIRS => 5,
                 CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT => 0,
-                // 与短视频预览代理保持一致：部分平台 CDN 的证书链在服务器上验不过，
-                // 这里传的是纯音频流、不带任何凭据，因此按项目既有做法跳过校验
-                CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_SSL_VERIFYHOST => false,
+                // 上游长时间不结束会一直占用 PHP-FPM worker，设置总超时与低速断流
+                CURLOPT_TIMEOUT => 120,
+                CURLOPT_LOW_SPEED_LIMIT => 1024,
+                CURLOPT_LOW_SPEED_TIME => 30,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
                 CURLOPT_WRITEFUNCTION => function ($ch, string $chunk): int {
                     echo $chunk;
 
@@ -113,8 +114,8 @@ class MusicStreamController extends Controller
             CURLOPT_MAXREDIRS => 5,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => 20,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_HEADERFUNCTION => function ($ch, string $line) use (&$current, &$captured): int {
                 $trim = trim($line);
 
