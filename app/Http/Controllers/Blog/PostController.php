@@ -62,7 +62,8 @@ class PostController extends Controller
             ->orderByDesc('views')
             ->latest('published_at')
             ->take(6)
-            ->get(['id', 'title', 'category_id', 'views']);
+            // 路由是 posts/{post:slug}，必须带 slug，否则 route() 生成链接会缺参数
+            ->get(['id', 'title', 'slug', 'category_id', 'views']);
 
         return view('blog.index', [
             'posts' => $posts,
@@ -119,7 +120,8 @@ class PostController extends Controller
             ->when($post->category_id, fn ($query) => $query->where('category_id', $post->category_id))
             ->latest('published_at')
             ->take(3)
-            ->get(['id', 'title', 'published_at']);
+            // 同样需要 slug 供 route('posts.show', $item) 使用
+            ->get(['id', 'title', 'slug', 'published_at']);
 
         return view('blog.show', [
             'post' => $post,
