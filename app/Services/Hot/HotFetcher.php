@@ -32,7 +32,20 @@ class HotFetcher
 
         $report = [];
 
+        // 整轮采集的时间预算：到点就不再开始新平台，避免一次卡顿把整轮拖到下一轮定时任务之后
+        $deadline = microtime(true) + max(30, (int) config('hot.time_budget', 240));
+
         foreach ($platforms as $platform) {
+            if (microtime(true) >= $deadline) {
+                $report[$platform->slug] = [
+                    'status' => 'skipped',
+                    'count' => 0,
+                    'message' => '本轮采集已超出时间预算，留到下一轮',
+                ];
+
+                continue;
+            }
+
             $driverClass = $drivers->get($platform->slug);
 
             if (! is_string($driverClass) || ! class_exists($driverClass)) {

@@ -19,11 +19,15 @@ Artisan::command('inspire', function () {
 
 // 热榜采集：每 20 分钟一次。Laravel 只提供 everyMinute / Two / Three / Four / Five / Ten /
 // Fifteen / ThirtyMinutes 这些预设，没有 everyTwentyMinutes，所以这里直接写 cron 表达式。
-// withoutOverlapping 防止上一次没结束又叠加启动；
-// 必须带上过期时间：默认锁 24 小时才失效，某次采集被 kill（重启 / OOM）后会一直跳过后续采集；
-// 锁的时长要小于采集间隔，否则会挡住下一轮采集。
+//
+// withoutOverlapping 防止上一次没结束又叠加启动。锁时长必须**大于**采集间隔：
+// 之前设 15 分钟（小于 20 分钟间隔），一旦某次采集卡在慢查询上，锁过期后新的进程会再起一轮，
+// 20 分钟内叠两三个进程，内存越用越多，最后整台机器被 OOM（表现为「每隔一小时左右挂一次」）。
+// 45 分钟 ≈ 两轮间隔 + 一次采集预算，保证同一时刻只有一个采集进程在跑。
+// 进程级还有兜底：config('hot.time_budget') 限制单轮总时长，config('hot.memory_limit') 限制内存。
+//
 // sendOutputTo 把采集结果写到日志（覆盖写入，只保留最近一次），方便排查。
 Schedule::command('hot:fetch')
     ->cron('*/20 * * * *')
-    ->withoutOverlapping(15)
+    ->withoutOverlapping(45)
     ->sendOutputTo(storage_path('logs/hot-fetch.log'));

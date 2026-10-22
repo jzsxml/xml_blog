@@ -18,6 +18,10 @@ class FetchHotLists extends Command
 
     public function handle(HotFetcher $fetcher): int
     {
+        // CLI 进程默认不限内存，解析异常时可能把整机内存吃光；
+        // 给个上限让它自己失败退出，而不是把 MySQL 和 web 进程一起拖垮。
+        @ini_set('memory_limit', (string) config('hot.memory_limit', '256M'));
+
         $slug = $this->argument('platform');
         $dryRun = (bool) $this->option('dry-run');
         $report = $fetcher->fetch(filled($slug) ? (string) $slug : null, $dryRun);
@@ -45,6 +49,10 @@ class FetchHotLists extends Command
         $this->info($dryRun
             ? "试运行完成：共解析 {$total} 条（未写库）"
             : "采集完成：共写入 {$total} 条");
+
+        // 峰值内存写进日志（schedule 会把输出落到 storage/logs/hot-fetch.log），
+        // 排查「定时任务把内存吃满」时直接看这一行就行。
+        $this->line('峰值内存：'.round(memory_get_peak_usage(true) / 1048576).'MB');
 
         return self::SUCCESS;
     }
