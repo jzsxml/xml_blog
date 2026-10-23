@@ -3,8 +3,10 @@
 namespace App\Services\Hot;
 
 use App\Services\Hot\Contracts\HotSource;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Throwable;
 
 /**
  * 采集驱动基类：统一请求头、超时、重试与条目组装，子类只关心「怎么解析」。
@@ -27,6 +29,24 @@ abstract class AbstractHotSource implements HotSource
     }
 
     /**
+     * 单次请求超时（秒），子类可覆盖。
+     */
+    protected function timeout(): int
+    {
+        return max(1, (int) config('hot.timeout', 15));
+    }
+
+    /**
+     * 请求尝试次数（含首次），子类可覆盖。
+     *
+     * 默认只打一次：失败交给下一轮定时任务，避免风控/断网时反复请求同一个站点。
+     */
+    protected function attempts(): int
+    {
+        return max(1, (int) config('hot.retry', 1));
+    }
+
+    /**
      * 带浏览器请求头发起 GET：不少平台对 UA / Referer 有校验。
      */
     protected function request(string $url, array $headers = []): Response
@@ -36,9 +56,9 @@ abstract class AbstractHotSource implements HotSource
             'Accept' => 'application/json, text/plain, */*',
             'Accept-Language' => 'zh-CN,zh;q=0.9',
         ], $headers))
-            ->timeout((int) config('hot.timeout', 15))
-            // 默认只打一次：失败交给下一轮定时任务，避免风控/断网时反复请求同一个站点
-            ->retry(max(1, (int) config('hot.retry', 1)), 300, throw: false)
+            ->timeout($this->timeout())
+            // 只对连接/超时类错误重试：4xx（风控、改版）重试也没用，纯属多发请求
+            ->retry($this->attempts(), 300, fn (Throwable $error): bool => $error instanceof ConnectionException, throw: false)
             ->get($url);
     }
 
@@ -56,8 +76,8 @@ abstract class AbstractHotSource implements HotSource
             'Accept-Language' => 'zh-CN,zh;q=0.9',
             'Content-Type' => 'application/json',
         ], $headers))
-            ->timeout((int) config('hot.timeout', 15))
-            ->retry(max(1, (int) config('hot.retry', 1)), 300, throw: false)
+            ->timeout($this->timeout())
+            ->retry($this->attempts(), 300, fn (Throwable $error): bool => $error instanceof ConnectionException, throw: false)
             ->post($url, $data);
     }
 

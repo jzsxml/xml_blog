@@ -34,6 +34,23 @@ class SegmentFaultHotSource extends AbstractHotSource
         return 'segmentfault';
     }
 
+    /**
+     * 思否返回的是整页 HTML（数据藏在 __NEXT_DATA__ 里），体积比接口大得多，
+     * 跨境线路抖动时 15 秒很容易误判超时，直接表现成「该平台暂无条目」。
+     */
+    protected function timeout(): int
+    {
+        return max(30, parent::timeout());
+    }
+
+    /**
+     * 允许超时后重试一次：失败一次就要再等 20 分钟，空窗太长。
+     */
+    protected function attempts(): int
+    {
+        return max(2, parent::attempts());
+    }
+
     public function fetch(): array
     {
         $url = trim((string) config('hot.segmentfault.api'));

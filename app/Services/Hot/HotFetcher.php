@@ -29,6 +29,11 @@ class HotFetcher
             // 后台停用的平台不再请求，避免无意义的抓取
             ->enabled()
             ->when(filled($slug), fn ($query) => $query->where('slug', $slug))
+            // 采集顺序按「上次采集时间」从旧到新（从未采集的排最前），sort_order 只做同刻兜底。
+            // 原来固定按 sort_order 抓，一旦时间预算在末尾平台之前耗尽，排在最后的那几个
+            // （思否、博客园）就会每轮都被跳过，页面上永远显示「该平台暂无条目」。
+            ->orderByRaw('synced_at is null desc')
+            ->orderBy('synced_at')
             ->ordered()
             ->get();
 
