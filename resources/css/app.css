@@ -344,6 +344,20 @@
     @apply my-8 border-slate-200;
 }
 
+/* 正文表格：安全通告类文章常用版本对照表，没有样式时表格会挤成一团 */
+.article-body table {
+    @apply my-6 w-full border-collapse text-sm;
+}
+
+.article-body th,
+.article-body td {
+    @apply border border-slate-200 px-3 py-2 text-left align-top;
+}
+
+.article-body th {
+    @apply bg-slate-50 font-semibold text-slate-700;
+}
+
 /* 在线工具公共组件 */
 @layer components {
     .tool-label {

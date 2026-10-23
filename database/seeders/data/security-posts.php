@@ -1,0 +1,219 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| 安全应急文章种子数据
+|--------------------------------------------------------------------------
+|
+| 供 SecurityPostSeeder 使用：按 slug 幂等写入，重复执行只更新标题、摘要与正文，
+| 不会覆盖后台手工改过的发布时间与浏览量。
+|
+| 正文只用 article-body 已有样式的标签（h2 / h3 / p / ul / ol / table / pre / code / blockquote），
+| 文本里的「<」必须写成 &lt;，否则会被浏览器当成标签吞掉。
+|
+*/
+
+return [
+    [
+        'title' => 'PHP2SHELL 应急复盘：两个 CVSS 9.2 内存漏洞，官方说「升级是唯一安全选择」',
+        'slug' => 'php2shell-php-rce-emergency-response',
+        'category' => 'tech',
+        'tags' => 'PHP, 安全, 运维, 漏洞修复',
+        'excerpt' => '2026 年 10 月 21 日 PHP 官方发布 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35，修复两个未认证远程代码执行漏洞（CVE-2026-109618、CVE-2026-109619，合称 PHP2SHELL，CVSS 9.2）。官方明确「没有完整的缓解方案」。这篇按运维视角拆成因、风险分级、升级的四个坑，以及不能立刻升级时的官方缓解细节。',
+        'content' => <<<'HTML'
+<p>2026 年 10 月 21 日 13:30 UTC（北京时间 21:30 左右），PHP 官方发布 <strong>8.5.12 / 8.4.27 / 8.3.36 / 8.2.35</strong>，修复两个未认证远程代码执行漏洞：<strong>CVE-2026-109618</strong>（GHSA-w8hw-w9fx-j79w）与 <strong>CVE-2026-109619</strong>（GHSA-6wmf-4rv5-p3rp），社区代号 <strong>PHP2SHELL</strong>，CVSS v4.0 均为 9.2。</p>
+
+<p>官方公告里有一句话值得先记住：<strong>「There are no complete mitigations, updating is the only safe choice.」</strong>——没有完整的缓解方案，升级是唯一安全选择。所以下面所有配置类手段，定位都是「降低暴露面」，不是「修好了」。</p>
+
+<h2>时间线：从细节泄露到补丁，不到 24 小时</h2>
+
+<table>
+    <thead>
+        <tr><th>时间</th><th>事件</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>10 月 20 日</td><td>PHP 项目预告将发布安全版本；漏洞细节在补丁前已在网上流传，部分报道称官方被迫提前发布</td></tr>
+        <tr><td>10 月 21 日 13:30 UTC</td><td>8.5.12 / 8.4.27 / 8.3.36 / 8.2.35 发布，同时公开两个 GHSA 技术公告</td></tr>
+        <tr><td>10 月 21 日当天下半夜</td><td>补丁发布数小时内出现 PoC 与大规模扫描；CERT-EU、ENISA 等机构陆续发布公告与联合声明</td></tr>
+        <tr><td>10 月 22 日</td><td>国内 CNVD 收录为 CNVD-2026-41674、CNVD-2026-41675，多家云厂商与高校信息化部门发布风险通告</td></tr>
+    </tbody>
+</table>
+
+<p>这个节奏意味着：<strong>不要用「等官方出利用分析再动手」的惯性处理这次事件</strong>。补丁与 PoC 几乎同日出现，暴露窗口以小时计。</p>
+
+<h2>两个漏洞，分别坏在哪一环</h2>
+
+<h3>CVE-2026-109618（GHSA-w8hw-w9fx-j79w）：OOM 中断留下的「半初始化状态」</h3>
+
+<p>PHP 在内存分配失败（OOM）时会用 <code>longjmp()</code> 提前跳出，放弃继续处理当前请求。问题在于：中断发生时，内部请求数据可能<strong>只初始化了一部分</strong>，而这段内存已经可以被引用。随后请求清理阶段会把这批无效数据当成正常数据处理，于是内存被破坏。</p>
+
+<p>触发方式很「便宜」：攻击者构造一个 multipart 请求，用大量头部、深层嵌套的字段名或空文件控件，在看起来没超过 <code>post_max_size</code> 的情况下把 <code>memory_limit</code> 耗光。</p>
+
+<h3>CVE-2026-109619（GHSA-6wmf-4rv5-p3rp）：跨请求残留的「过期状态」</h3>
+
+<p>PHP-FPM、mod_php 这类常驻进程会复用 worker。请求私有的内部状态（错误、会话、对象、扩展状态）在<strong>底层内存释放后仍然存活</strong>；同一个 worker 处理的下一个请求，可能在正常初始化重置之前就读到了这个过期状态，形成释放后使用（use-after-free）。</p>
+
+<p>利用方式是双请求协作：第一个请求当「生产者」，把堆布局摆成特定形状；第二个请求当「消费者」，去访问已经失效的内存。<strong>整个过程不需要登录，也不需要诱导任何人点击链接。</strong></p>
+
+<h3>谁能真的被打穿：mod_php 已被实证，FPM 还没有完整链</h3>
+
+<p>这一点常被二手文章写混，直接影响处置优先级：</p>
+
+<ul>
+    <li><strong>Apache + mod_php</strong>：已在 HTTP 场景下实证未认证 RCE，而且<strong>发生在应用代码执行之前</strong>——也就是说，框架、路由、中间件都还没有机会运行；</li>
+    <li><strong>PHP-FPM</strong>：源码分析表明同样存在易感性，但公开资料里还没有完整可用的利用链；</li>
+    <li>php-cgi、FrankenPHP、LiteSpeed 同属受影响范围，处置上按 FPM 一类对待。</li>
+</ul>
+
+<p>所以「FPM 还没被打穿」不等于安全：这只是当前公开研究的进度，不是架构上的免疫。</p>
+
+<h3>为什么业务层防不住</h3>
+
+<ul>
+    <li>触发点在解释器内部的错误处理路径，WAF 看到的只是一个格式合法的 multipart 上传；</li>
+    <li>不经过任何业务代码判断，<code>if (!isAdmin())</code> 之类的防护完全无效；</li>
+    <li>内存破坏发生在请求生命周期里，与应用是 Laravel、ThinkPHP 还是 WordPress 无关。</li>
+</ul>
+
+<h2>先判断你在哪一档</h2>
+
+<table>
+    <thead>
+        <tr><th>分支</th><th>受影响版本</th><th>修复版本</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>PHP 8.5</td><td>&lt; 8.5.12</td><td>8.5.12</td></tr>
+        <tr><td>PHP 8.4</td><td>&lt; 8.4.27</td><td>8.4.27</td></tr>
+        <tr><td>PHP 8.3</td><td>&lt; 8.3.36</td><td>8.3.36</td></tr>
+        <tr><td>PHP 8.2</td><td>&lt; 8.2.35</td><td>8.2.35（该分支 2026-12-31 EOL）</td></tr>
+        <tr><td>8.1 及更早</td><td>全部，官方不再维护</td><td>仅有发行版回溯包，或官方为 7.4 / 8.0 / 8.1 提供的最小源码补丁</td></tr>
+    </tbody>
+</table>
+
+<p>按风险从高到低排，资源有限时按这个顺序推：</p>
+
+<ol>
+    <li><strong>最高</strong>：Apache + mod_php 且对外暴露 80/443。能切 PHP-FPM 就先切，切之前优先升级；</li>
+    <li><strong>高</strong>：PHP-FPM 且存在匿名上传、评论、投稿、导入等入口的站点——攻击者本来就有合法途径发 multipart；</li>
+    <li><strong>中</strong>：FPM 部署、严格限制上传接口、前置有 CDN 或 WAF；</li>
+    <li><strong>低但仍需处理</strong>：纯内网或只跑 CLI 的 PHP。CLI 不经过 HTTP 请求生命周期，但不能以此无限期拖延。</li>
+</ol>
+
+<p>自查时注意多版本共存的面板环境，别只看 <code>php -v</code> 的输出了事：</p>
+
+<pre><code>php -v
+
+# 面板通常装了多个版本，确认 FPM / Apache 实际加载的是哪一个二进制
+ls -l /www/server/php/*/bin/php
+ps aux | grep -E 'php-fpm|httpd|apache2' | grep -v grep
+
+# 发行版包：核对包管理器里的实际版本
+dpkg -l | grep php | head -20
+rpm -qa | grep -E '^php' | head -20</code></pre>
+
+<p>别忘了两类容易漏的资产：<strong>容器镜像里的 PHP</strong>，以及<strong>后台依赖 PHP 的商业软件 / 开源产品</strong>。ENISA 的公告里点名了 NCSC-NL 维护的 <code>php2shell</code> 清单，专门用来比对哪些第三方产品内嵌了受影响版本的 PHP。</p>
+
+<h2>升级：唯一完整修复，但有四个坑</h2>
+
+<ol>
+    <li><strong>选对包源</strong>：优先用发行版或面板的安全更新；<code>rpms.remirepo.net</code> 这类志愿者仓库在发布当天不会有更新，官方直接建议改用发行版包或自行编译；</li>
+    <li><strong>重启所有 worker</strong>：升级后不重启 FPM / Apache，内存里跑的仍是旧代码。队列 worker、常驻的定时进程、swoole / roadrunner 这类常驻进程也要一并重启；</li>
+    <li><strong>验证运行时版本</strong>：看 <code>phpinfo()</code> 或 FPM 实际加载的二进制，而不是看安装包版本号；</li>
+    <li><strong>回归业务</strong>：上传、图片处理、数据库连接、缓存、队列消费逐项过一遍，尤其是上传路径——它正是这次漏洞的触发面。</li>
+</ol>
+
+<blockquote><p>如果还在 PHP 8.2，注意它 2026-12-31 就该 EOL 了。这次升级顺手挪到 8.3 或 8.4，比两个月后再来一轮要划算。</p></blockquote>
+
+<h2>不能立刻升级时的官方缓解</h2>
+
+<p>官方原文说得很清楚：以下措施只降低特定攻击路径的暴露面，不能使安装变安全。按漏洞分开看。</p>
+
+<h3>针对 CVE-2026-109618（OOM 路径）</h3>
+
+<ul>
+    <li><strong>取消可控的内存上限</strong>：设置 <code>memory_limit=-1</code>，并让它<strong>无法被应用覆盖</strong>——用 FPM pool 的 <code>php_admin_value</code> 或 Apache 配置下发，然后确认没有任何 pool、目录或应用级设置把有限值重新写回去。注意这只消除了「可控的 PHP 内存上限失败」，底层分配失败仍可能触达漏洞路径。</li>
+    <li><strong>收紧请求体</strong>：不需要上传的站点 <code>post_max_size = 8M</code>，需要上传的 <code>32M</code>，并保持 <code>upload_max_filesize</code> 小于 <code>post_max_size</code>。</li>
+    <li><strong>在 Web 服务器或代理层限制</strong>：解码后的请求体大小、输入字段数量、multipart part 数量、header 数量、嵌套深度。关键是这些限制要<strong>覆盖没有 Content-Length 的请求</strong>（chunked 传输），否则攻击者可以绕开。</li>
+    <li><strong>用 cgroup 做可用性边界</strong>：策略应尽量只终止受影响的 worker。<strong>不要用 <code>RLIMIT_AS</code> / <code>RLIMIT_DATA</code> 替代</strong>——它们本身就会制造漏洞所依赖的分配失败，等于帮攻击者触发条件。</li>
+</ul>
+
+<pre><code>; FPM pool 里下发，应用无法用 ini_set 覆盖
+php_admin_value[memory_limit] = -1
+
+; php.ini / pool / Apache 配置均可
+post_max_size = 8M
+upload_max_filesize = 4M</code></pre>
+
+<h3>针对 CVE-2026-109619（过期状态路径）</h3>
+
+<ul>
+    <li><strong>关掉上传进度</strong>：<code>session.upload_progress.enabled = 0</code>，改完<strong>重启所有 worker</strong>。必须在 php.ini、FPM pool 或服务器配置里于<strong>请求解析之前</strong>生效；<strong>不要依赖 <code>ini_set()</code> 或 FPM 的 <code>.user.ini</code></strong>。它只阻断已确认的 session 路径，不覆盖其他变体。</li>
+    <li><strong>PHP 8.5 额外一步</strong>：<code>fatal_error_backtraces = 0</code>，同样要重启 worker。</li>
+    <li><strong>清理初始化前会产生诊断的配置</strong>：移除无效或已弃用的按请求设置。用 <code>error_reporting</code>、<code>display_errors</code> 或 <code>@</code> 把报错藏起来<strong>是无效的</strong>——诊断信息本身已经在初始化前产生了。</li>
+    <li><strong>修复可被触达的致命错误与超时</strong>：回调、上传 / 导入处理、清理阶段的失败都要收敛。</li>
+</ul>
+
+<pre><code>session.upload_progress.enabled = 0
+fatal_error_backtraces = 0   ; 仅 PHP 8.5 需要</code></pre>
+
+<h3>兜底</h3>
+
+<ul>
+    <li>实在升不了的互联网暴露系统，<strong>先从公网隔离</strong>（下线、或收进访问控制之后），这是 ENISA 联合声明里给的保守做法；</li>
+    <li>WAF 规则能挡已知变种，挡不住绕过 CDN 直连源站的流量，也挡不住改写后的请求；</li>
+    <li><code>session.use_strict_mode = 1</code> 属于常规加固，顺手打开没有坏处，但别把它当成这次漏洞的解法。</li>
+</ul>
+
+<h2>升级之外：怎么判断有没有被打</h2>
+
+<p>细节在补丁前就泄露了，所以你看到的异常可能早于你打的补丁。升级不能替代排查：</p>
+
+<ol>
+    <li>PHP-FPM / Apache 的 worker 是否出现异常崩溃与频繁重启；</li>
+    <li>OOM 类致命错误、warning 与 deprecation 是否突然增多，尤其是伴随上传 / multipart 请求时；</li>
+    <li>PHP 进程树里是否冒出 <code>sh</code>、<code>bash</code>、<code>curl</code>、<code>wget</code>、<code>python</code> 等异常子进程；</li>
+    <li>Web 目录近期新增 / 修改的 <code>.php</code> 文件、非预期的文件写入；</li>
+    <li><code>crontab -l</code>、<code>/etc/cron.d/</code> 与 systemd 里是否有陌生任务；</li>
+    <li>访问日志里密集的 multipart POST：头部异常多、字段名超长、带空文件控件、缺失 Content-Length。</li>
+</ol>
+
+<p>确认被入侵的机器，优先重装系统并重建服务。只删文件几乎一定复发——webshell 通常是多点布置的。</p>
+
+<h2>几个常见误区</h2>
+
+<ul>
+    <li><strong>「框架新就没事」</strong>：漏洞在解释器层，Laravel、Symfony、WordPress、Drupal 一样中招。</li>
+    <li><strong>「升级了就等于修好了」</strong>：没重启 worker 等于没升级。</li>
+    <li><strong>「改了 php.ini 就生效」</strong>：<code>session.upload_progress</code> 不支持 <code>ini_set</code>，<code>.user.ini</code> 也不算数。</li>
+    <li><strong>「把报错关掉就看不见了」</strong>：诊断信息在初始化前已生成，隐藏不解决问题。</li>
+    <li><strong>「用 RLIMIT 限内存更安全」</strong>：正好相反，它会制造漏洞需要的分配失败。</li>
+    <li><strong>「FPM 还没被打穿，可以等等」</strong>：这是研究进度，不是架构免疫；公网暴露面优先处理。</li>
+    <li><strong>「EOL 版本没人打」</strong>：长期未升级的存量站点恰恰是自动化扫描的首选目标。</li>
+</ul>
+
+<h2>可以直接抄的落地清单</h2>
+
+<ol>
+    <li><strong>定优先级和时限</strong>：互联网暴露系统 24–48 小时内完成升级，内网 7 天内；确实修不了就先隔离（这个时限是我们的内部 SLA，官方只说了「立即」）；</li>
+    <li><strong>建 PHP 版本台账</strong>：主机、容器镜像、面板多版本、第三方产品一个都不能漏；</li>
+    <li><strong>把「升级 + 重启 + 验版本 + 回归」固化成一个原子流程</strong>，写成脚本或检查单；</li>
+    <li><strong>复核四组配置</strong>：<code>memory_limit</code>、<code>post_max_size</code> / <code>upload_max_filesize</code>、<code>session.upload_progress.enabled</code>、<code>fatal_error_backtraces</code>（8.5）；</li>
+    <li><strong>把 multipart 入口列成清单</strong>：匿名上传、评论带图、导入接口，逐个确认大小与字段数限制。</li>
+</ol>
+
+<h2>参考（官方优先）</h2>
+
+<ul>
+    <li>PHP 官方公告与下载：<a href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener">php.net/archive/2026.php</a></li>
+    <li>CVE-2026-109618：<a href="https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w" target="_blank" rel="noopener">GHSA-w8hw-w9fx-j79w</a></li>
+    <li>CVE-2026-109619：<a href="https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp" target="_blank" rel="noopener">GHSA-6wmf-4rv5-p3rp</a></li>
+    <li>CERT-EU Security Advisory 2026-018（缓解措施细节最全）</li>
+    <li>ENISA 等机构关于 PHP 严重漏洞的联合声明（2026-10-21）</li>
+    <li>NCSC-NL <code>php2shell</code> 清单：排查内嵌 PHP 的第三方产品</li>
+    <li>CNVD-2026-41674 / CNVD-2026-41675</li>
+</ul>
+
+<blockquote><p>本文的版本号、触发条件与缓解参数来自 php.net 公告、两个 GHSA 与 CERT-EU 公告整理。实际处置前请再对照一次官方原文与你所用发行版的安全通告——尤其是 EOL 分支，能拿到什么补丁取决于发行版而不是 PHP 项目。</p></blockquote>
+HTML,
+    ],
+];

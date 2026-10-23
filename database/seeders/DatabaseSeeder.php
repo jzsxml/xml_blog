@@ -211,6 +211,9 @@ class DatabaseSeeder extends Seeder
         // 10 篇技术文章（Laravel / ThinkPHP / 前端），按 slug 幂等写入
         $this->call(TechPostSeeder::class);
 
+        // 安全应急类文章（PHP2SHELL 等），同样按 slug 幂等写入
+        $this->call(SecurityPostSeeder::class);
+
         // 「联系我们」的内容已合并进「关于我们」，这里清理历史数据，避免导航里残留入口
         Page::where('slug', 'contact')->delete();
 
