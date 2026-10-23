@@ -12,7 +12,8 @@ class FetchHotLists extends Command
 {
     protected $signature = 'hot:fetch
         {platform? : 平台 slug（如 baidu、douyin），留空采集全部}
-        {--dry-run : 只抓取并报告条数，不写库}';
+        {--dry-run : 只抓取并报告条数，不写库}
+        {--force : 忽略刷新间隔，本轮全部重新抓取}';
 
     protected $description = '采集各平台热榜并写入数据库';
 
@@ -24,7 +25,8 @@ class FetchHotLists extends Command
 
         $slug = $this->argument('platform');
         $dryRun = (bool) $this->option('dry-run');
-        $report = $fetcher->fetch(filled($slug) ? (string) $slug : null, $dryRun);
+        $force = (bool) $this->option('force');
+        $report = $fetcher->fetch(filled($slug) ? (string) $slug : null, $dryRun, $force);
 
         if ($report === []) {
             $this->warn('没有匹配的平台：请先在后台「热榜管理」里添加平台，并确认 slug 与 config/hot.php 的驱动对应。');

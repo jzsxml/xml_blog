@@ -2,6 +2,7 @@
 
 use App\Services\Hot\Sources\BaiduHotSource;
 use App\Services\Hot\Sources\BilibiliHotSource;
+use App\Services\Hot\Sources\CnblogsHotSource;
 use App\Services\Hot\Sources\DoubanGroupHotSource;
 use App\Services\Hot\Sources\DouyinHotSource;
 use App\Services\Hot\Sources\HuxiuHotSource;
@@ -10,6 +11,7 @@ use App\Services\Hot\Sources\InfoQHotSource;
 use App\Services\Hot\Sources\JuejinHotSource;
 use App\Services\Hot\Sources\KuaishouHotSource;
 use App\Services\Hot\Sources\NeteaseNewsHotSource;
+use App\Services\Hot\Sources\SegmentFaultHotSource;
 use App\Services\Hot\Sources\SinaNewsHotSource;
 use App\Services\Hot\Sources\SspaiHotSource;
 use App\Services\Hot\Sources\TencentNewsHotSource;
@@ -41,6 +43,8 @@ return [
         'sspai' => SspaiHotSource::class,
         'huxiu' => HuxiuHotSource::class,
         'juejin' => JuejinHotSource::class,
+        'segmentfault' => SegmentFaultHotSource::class,
+        'cnblogs' => CnblogsHotSource::class,
 
         // 新闻类门户热榜
         'tencent' => TencentNewsHotSource::class,
@@ -65,8 +69,43 @@ return [
     // 单次请求超时（秒）
     'timeout' => (int) env('HOT_FETCH_TIMEOUT', 15),
 
-    // 失败重试次数（含首次）
-    'retry' => (int) env('HOT_FETCH_RETRY', 2),
+    // 请求尝试次数（含首次）：1 表示失败不重试。
+    // 采集是每 20 分钟一轮的常驻任务，失败一次等下一轮即可，
+    // 重试只会在风控/断网时成倍放大请求量。
+    'retry' => (int) env('HOT_FETCH_RETRY', 1),
+
+    // 平台默认刷新间隔（分钟）：距上次成功采集不足该时间的平台直接跳过。
+    // 定时任务仍是每 20 分钟触发，但只有「到点」的平台才真的发请求。
+    'interval' => (int) env('HOT_FETCH_INTERVAL', 20),
+
+    // 按平台覆盖刷新间隔（分钟），未列出的平台用上面的默认值。
+    // 热点变化快的保持 20 分钟；新闻门户跳一轮（40 分钟）；文章类半天到一天一次就够。
+    'intervals' => [
+        // 社交 / 热搜类：变化以分钟计
+        'baidu' => 20,
+        'weibo' => 20,
+        'douyin' => 20,
+        'kuaishou' => 20,
+        'tieba' => 20,
+        'zhihu' => 20,
+        'bilibili' => 20,
+
+        // 新闻门户热榜：更新比社交平台慢一档
+        'tencent' => 40,
+        'netease' => 40,
+        'sina' => 40,
+        'ifeng' => 40,
+        'thepaper' => 40,
+
+        // 技术 / 资讯文章类：一天更新几次，没必要每轮都抓
+        'juejin' => 60,
+        'sspai' => 60,
+        'huxiu' => 60,
+        'infoq' => 60,
+        'douban' => 120,
+        'segmentfault' => 180,
+        'cnblogs' => 180,
+    ],
 
     // 单次采集的总时间预算（秒）。超过后不再开始新的平台，剩下的留到下一轮。
     // 没有这个上限时，某个平台卡住会让整轮采集拖到下一次定时触发之后，
@@ -117,6 +156,16 @@ return [
     'juejin' => [
         'api' => env('HOT_JUEJIN_API', 'https://api.juejin.cn/recommend_api/v1/article/recommend_all_feed'),
         'sort_type' => (int) env('HOT_JUEJIN_SORT_TYPE', 3),
+    ],
+
+    // 思否最新文章列表（Next.js 页面，解析 __NEXT_DATA__）
+    'segmentfault' => [
+        'api' => env('HOT_SEGMENTFAULT_API', 'https://segmentfault.com/blogs/newest'),
+    ],
+
+    // 博客园最新文章订阅（Atom，固定 20 条）
+    'cnblogs' => [
+        'api' => env('HOT_CNBLOGS_API', 'https://feed.cnblogs.com/blog/sitehome/rss'),
     ],
 
     /*

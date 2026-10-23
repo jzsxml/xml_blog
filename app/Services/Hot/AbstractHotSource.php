@@ -37,7 +37,8 @@ abstract class AbstractHotSource implements HotSource
             'Accept-Language' => 'zh-CN,zh;q=0.9',
         ], $headers))
             ->timeout((int) config('hot.timeout', 15))
-            ->retry((int) config('hot.retry', 2), 300, throw: false)
+            // 默认只打一次：失败交给下一轮定时任务，避免风控/断网时反复请求同一个站点
+            ->retry(max(1, (int) config('hot.retry', 1)), 300, throw: false)
             ->get($url);
     }
 
@@ -56,7 +57,7 @@ abstract class AbstractHotSource implements HotSource
             'Content-Type' => 'application/json',
         ], $headers))
             ->timeout((int) config('hot.timeout', 15))
-            ->retry((int) config('hot.retry', 2), 300, throw: false)
+            ->retry(max(1, (int) config('hot.retry', 1)), 300, throw: false)
             ->post($url, $data);
     }
 

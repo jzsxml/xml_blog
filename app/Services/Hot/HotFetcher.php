@@ -22,10 +22,12 @@ class HotFetcher
      *
      * @return array<string, array{status: string, count: int, message?: string}>
      */
-    public function fetch(?string $slug = null, bool $dryRun = false): array
+    public function fetch(?string $slug = null, bool $dryRun = false, bool $force = false): array
     {
         $drivers = collect(config('hot.drivers', []));
         $platforms = HotPlatform::query()
+            // 后台停用的平台不再请求，避免无意义的抓取
+            ->enabled()
             ->when(filled($slug), fn ($query) => $query->where('slug', $slug))
             ->ordered()
             ->get();
@@ -44,6 +46,23 @@ class HotFetcher
                 ];
 
                 continue;
+            }
+
+            // 全量采集时按平台刷新间隔跳过刚采过的平台；
+            // 手动指定 slug 时始终采集，方便立即刷新单个榜单。
+            if (! $force && $slug === null) {
+                $interval = $this->intervalFor($platform->slug);
+                $lastSyncedAt = $platform->synced_at;
+
+                if ($lastSyncedAt !== null && $lastSyncedAt->gt(now()->subMinutes($interval))) {
+                    $report[$platform->slug] = [
+                        'status' => 'skipped',
+                        'count' => 0,
+                        'message' => '距上次采集不足 '.$interval.' 分钟，跳过',
+                    ];
+
+                    continue;
+                }
             }
 
             $driverClass = $drivers->get($platform->slug);
@@ -113,6 +132,20 @@ class HotFetcher
         }
 
         return $report;
+    }
+
+    /**
+     * 平台刷新间隔（分钟）。
+     *
+     * 热搜/资讯类保持较高频率，技术文章类降低频率，避免每轮都把全部站点抓一遍。
+     */
+    protected function intervalFor(string $slug): int
+    {
+        $default = max(1, (int) config('hot.interval', 20));
+        $intervals = (array) config('hot.intervals', []);
+        $value = (int) ($intervals[$slug] ?? $default);
+
+        return max(1, $value);
     }
 
     /**
