@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\QualityNotAvailableException;
 use App\Support\Bilibili\Bilibili;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -70,7 +71,7 @@ class BilibiliVideoService
         '获取信息失败' => '未能取回播放地址，可能是付费、限区或需要登录的内容。',
         '视频清晰度受限，可能需要会员' => '该清晰度需要大会员权限，请降低清晰度，或配置带会员的 SESSDATA。',
         '无访问权限' => '该内容暂无访问权限，可能需要登录或购买。',
-        'unknown cid' => '未能识别视频分 P 信息，请确认地址是否完整。',
+        'unknown cid' => '未能识别视频分 P 信息：地址不完整，或服务器 IP 被 B 站风控（可配置 BILIBILI_PROXY 换出口后重试）。',
     ];
 
     /**
@@ -94,7 +95,7 @@ class BilibiliVideoService
             );
         }
 
-        $play = $this->playUrls($target, $quality, $format);
+        $play = $this->playUrls($target, $quality, $format, (int) ($info['cid'] ?? 0));
 
         $actualQuality = (int) ($play['quality'] ?? $quality);
 
@@ -103,7 +104,7 @@ class BilibiliVideoService
 
         if ($actualQuality < $quality && $format !== 'dash') {
             try {
-                $dash = $this->playUrls($target, $quality, 'dash');
+                $dash = $this->playUrls($target, $quality, 'dash', (int) ($info['cid'] ?? 0));
 
                 if ((int) ($dash['quality'] ?? 0) > $actualQuality) {
                     $play = $dash;
@@ -344,11 +345,21 @@ class BilibiliVideoService
     protected function fetchInfo(array $target): array
     {
         return Cache::remember(
-            'bilibili:info:'.$this->targetKey($target),
+            // v2：基础上信息里多了 cid，旧缓存没有这个字段，换 key 让它自然过期
+            'bilibili:info:v2:'.$this->targetKey($target),
             self::INFO_TTL,
             function () use ($target): array {
                 if ($target['type'] === 'video') {
-                    return $this->fetchVideoInfo($target);
+                    try {
+                        return $this->fetchVideoInfo($target);
+                    } catch (RuntimeException $error) {
+                        // JSON 接口被风控时，视频页 HTML 里的 __INITIAL_STATE__ 通常还能拿到
+                        if (! str_contains($error->getMessage(), '412')) {
+                            throw $error;
+                        }
+
+                        return $this->fetchVideoInfoFromPage($target);
+                    }
                 }
 
                 return $this->fetchBangumiInfo($target);
@@ -385,7 +396,117 @@ class BilibiliVideoService
             'views' => (int) ($data['stat']['view'] ?? 0),
             'duration' => (int) ($part['duration'] ?? $data['duration'] ?? 0),
             'pages' => max(1, count($pages)),
+            // 透传给解析库，避免它再请求一次 view 接口
+            'cid' => (int) ($part['cid'] ?? 0),
         ];
+    }
+
+    /**
+     * 兜底：从视频页 HTML 的 __INITIAL_STATE__ 取基础信息。
+     *
+     * 接口被风控（412）时走这条路：页面由 www 域名返回，风控阈值通常比 api 宽松。
+     *
+     * @param  array<string, mixed>  $target
+     * @return array<string, mixed>
+     */
+    protected function fetchVideoInfoFromPage(array $target): array
+    {
+        $id = filled($target['bvid']) ? (string) $target['bvid'] : 'av'.$target['aid'];
+        $response = $this->send('https://www.bilibili.com/video/'.$id, []);
+
+        if (! $response->ok()) {
+            throw new RuntimeException($this->httpErrorMessage($response->status()));
+        }
+
+        $state = $this->extractStateObject($response->body());
+        $data = $state['videoData'] ?? null;
+
+        if (! is_array($data) || empty($data['title'])) {
+            throw new RuntimeException('B 站视频页结构已变更，未能解析出视频信息，请稍后重试或配置 BILIBILI_SESSDATA。');
+        }
+
+        $pages = $data['pages'] ?? [];
+        $index = max(0, min($target['page'] - 1, count($pages) - 1));
+        $part = $pages[$index] ?? [];
+
+        return [
+            'title' => (string) ($data['title'] ?? ''),
+            'part' => (string) ($part['part'] ?? ''),
+            'cover' => $this->httpsify((string) ($data['pic'] ?? '')),
+            'author' => (string) ($data['owner']['name'] ?? ''),
+            'views' => (int) ($data['stat']['view'] ?? 0),
+            'duration' => (int) ($part['duration'] ?? $data['duration'] ?? 0),
+            'pages' => max(1, count($pages)),
+            // 透传给解析库，避免它再请求一次 view 接口
+            'cid' => (int) ($part['cid'] ?? 0),
+        ];
+    }
+
+    /**
+     * 从 HTML 里截取 window.__INITIAL_STATE__ = {...} 并解码成数组。
+     *
+     * 用正则容易被字符串里的括号带偏，这里按大括号配对截取，并跳过字符串内部。
+     *
+     * @return array<string, mixed>
+     */
+    protected function extractStateObject(string $html): array
+    {
+        $start = strpos($html, '__INITIAL_STATE__');
+
+        if ($start === false) {
+            return [];
+        }
+
+        $start = strpos($html, '{', $start);
+
+        if ($start === false) {
+            return [];
+        }
+
+        $depth = 0;
+        $inString = false;
+        $escaped = false;
+        $length = strlen($html);
+
+        for ($i = $start; $i < $length; $i++) {
+            $char = $html[$i];
+
+            if ($inString) {
+                if ($escaped) {
+                    $escaped = false;
+                } elseif ($char === '\\') {
+                    $escaped = true;
+                } elseif ($char === '"') {
+                    $inString = false;
+                }
+
+                continue;
+            }
+
+            if ($char === '"') {
+                $inString = true;
+
+                continue;
+            }
+
+            if ($char === '{') {
+                $depth++;
+            } elseif ($char === '}') {
+                $depth--;
+
+                if ($depth === 0) {
+                    // B 站页面里的 JS 字面量会夹 undefined，JSON 不认
+                    $decoded = json_decode(
+                        str_replace('undefined', 'null', substr($html, $start, $i - $start + 1)),
+                        true,
+                    );
+
+                    return is_array($decoded) ? $decoded : [];
+                }
+            }
+        }
+
+        return [];
     }
 
     /**
@@ -426,6 +547,7 @@ class BilibiliVideoService
             // 番剧接口的时长单位为毫秒
             'duration' => (int) round(((int) ($episode['duration'] ?? 0)) / 1000),
             'pages' => max(1, count($episodes)),
+            'cid' => (int) ($episode['cid'] ?? 0),
         ];
     }
 
@@ -435,7 +557,7 @@ class BilibiliVideoService
      * @param  array<string, mixed>  $target
      * @return array<string, mixed>
      */
-    protected function playUrls(array $target, int $quality, string $format): array
+    protected function playUrls(array $target, int $quality, string $format, int $cid = 0): array
     {
         $key = implode(':', [
             'bilibili:play',
@@ -445,7 +567,7 @@ class BilibiliVideoService
             $this->hasCookie() ? 'cookie' : 'guest',
         ]);
 
-        return Cache::remember($key, self::CACHE_TTL, function () use ($target, $quality, $format): array {
+        return Cache::remember($key, self::CACHE_TTL, function () use ($target, $quality, $format, $cid): array {
             // 请求清晰度不可用时（例如未登录却要 1080P）自动降级重试
             $attempts = array_values(array_unique(array_filter(
                 [$quality, 80, 64, 32, 16],
@@ -456,7 +578,7 @@ class BilibiliVideoService
 
             foreach ($attempts as $candidate) {
                 try {
-                    return $this->requestPlay($target, $candidate, $format);
+                    return $this->requestPlay($target, $candidate, $format, $cid);
                 } catch (QualityNotAvailableException $exception) {
                     $lastError = $exception;
                 }
@@ -472,9 +594,14 @@ class BilibiliVideoService
      * @param  array<string, mixed>  $target
      * @return array<string, mixed>
      */
-    protected function requestPlay(array $target, int $quality, string $format): array
+    protected function requestPlay(array $target, int $quality, string $format, int $cid = 0): array
     {
         $parser = new Bilibili($target['type']);
+
+        // 已经拿到的 cid 直接透传，省掉解析库内部再请求一次 view 接口（那一步同样会被 412 挡住）
+        if ($cid > 0) {
+            $parser->cid($cid);
+        }
 
         if (filled($target['bvid'])) {
             $parser->bvid($target['bvid']);
@@ -490,8 +617,11 @@ class BilibiliVideoService
 
         $parser->page($target['page'])->quality($quality)->format($format);
 
-        if ($cookie = config('bilibili.cookie')) {
-            $parser->cookie($cookie);
+        // 设备指纹一并带上：缺 buvid3 时机房 IP 极容易直接拿到 412
+        $parser->cookie($this->cookieHeader());
+
+        if ($proxy = config('bilibili.proxy')) {
+            $parser->proxy($proxy);
         }
 
         $result = json_decode((string) $parser->result(), true);
@@ -544,20 +674,63 @@ class BilibiliVideoService
     {
         $query = array_filter($query, fn ($value) => $value !== null && $value !== '');
 
-        try {
-            $response = Http::withHeaders($this->headers())
-                ->timeout((int) config('bilibili.timeout', 15))
-                ->retry(2, 300, fn (Throwable $exception): bool => $exception instanceof ConnectionException, throw: false)
-                ->get($url, $query);
-        } catch (Throwable $exception) {
-            throw new RuntimeException('无法连接 B 站接口，请稍后重试。');
+        $response = $this->send($url, $query);
+
+        // 412 = request was banned，绝大多数是风控：换一个设备指纹再试一次
+        if ($response->status() === 412) {
+            $this->refreshDeviceCookie();
+            $response = $this->send($url, $query);
         }
 
         if (! $response->ok()) {
-            throw new RuntimeException('B 站接口返回异常（HTTP '.$response->status().'），请稍后重试。');
+            throw new RuntimeException($this->httpErrorMessage($response->status()));
         }
 
         return $response->json() ?? [];
+    }
+
+    /**
+     * 发一次请求（统一的请求头、超时、代理与重试策略）。
+     *
+     * @param  array<string, mixed>  $query
+     */
+    protected function send(string $url, array $query): Response
+    {
+        try {
+            return Http::withHeaders($this->headers())
+                ->withOptions($this->httpOptions())
+                ->timeout((int) config('bilibili.timeout', 15))
+                ->retry(2, 300, fn (Throwable $exception): bool => $exception instanceof ConnectionException, throw: false)
+                ->get($url, $query);
+        } catch (Throwable) {
+            throw new RuntimeException('无法连接 B 站接口，请稍后重试。');
+        }
+    }
+
+    /**
+     * Guzzle 选项：主要给机房 IP 留一个换出口的开关。
+     *
+     * @return array<string, mixed>
+     */
+    protected function httpOptions(): array
+    {
+        return array_filter([
+            'proxy' => config('bilibili.proxy') ?: null,
+        ]);
+    }
+
+    /**
+     * HTTP 状态码 → 可读提示。
+     */
+    protected function httpErrorMessage(int $status): string
+    {
+        return match ($status) {
+            412 => 'B 站接口返回 412（request was banned）：服务器出口 IP 被风控拦截。'
+                .'机房 / 云服务器 IP 常见，改请求头无效，请在 .env 配置 BILIBILI_SESSDATA 或 BILIBILI_PROXY（换出口 IP）后重试。',
+            403 => 'B 站拒绝了这次请求（HTTP 403），通常与地区或登录态有关，可配置 BILIBILI_SESSDATA 后重试。',
+            429 => 'B 站接口触发频率限制（HTTP 429），请稍后再试。',
+            default => 'B 站接口返回异常（HTTP '.$status.'），请稍后重试。',
+        };
     }
 
     /**
@@ -572,17 +745,57 @@ class BilibiliVideoService
      */
     protected function headers(): array
     {
-        $headers = [
+        return [
             'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
             'Accept' => 'application/json, text/plain, */*',
             'Accept-Language' => 'zh-CN,zh;q=0.9,en;q=0.8',
+            // 游客也必须带 buvid3：没有设备指纹的请求在机房 IP 上几乎必被判 412
+            'Cookie' => $this->cookieHeader(),
         ];
+    }
+
+    /**
+     * 请求携带的 Cookie：登录态（可选）+ 设备指纹（必备）。
+     */
+    protected function cookieHeader(): string
+    {
+        $parts = [];
 
         if ($cookie = config('bilibili.cookie')) {
-            $headers['Cookie'] = $cookie;
+            $parts[] = (string) $cookie;
         }
 
-        return $headers;
+        $parts[] = $this->deviceCookie();
+
+        return implode('; ', $parts);
+    }
+
+    /**
+     * 设备指纹（buvid3 + b_nut）。
+     *
+     * B 站风控会校验这个 Cookie，缺失时同样的请求更容易被直接 412。
+     * 值本地生成即可，不需要额外请求接口；同一台服务器尽量复用同一个指纹，
+     * 每轮都换新反而更像异常流量。
+     */
+    protected function deviceCookie(): string
+    {
+        return (string) Cache::remember('bilibili:device-cookie', 21600, function (): string {
+            $bytes = random_bytes(16);
+            $bytes[6] = chr((ord($bytes[6]) & 0x0F) | 0x40);
+            $bytes[8] = chr((ord($bytes[8]) & 0x3F) | 0x80);
+
+            $uuid = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+
+            return 'buvid3='.$uuid.'infoc; b_nut='.now()->timestamp;
+        });
+    }
+
+    /**
+     * 412 之后换一个指纹再试。
+     */
+    protected function refreshDeviceCookie(): void
+    {
+        Cache::forget('bilibili:device-cookie');
     }
 
     protected function hasCookie(): bool
