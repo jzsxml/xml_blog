@@ -43,6 +43,17 @@ class ZhihuHotSource extends AbstractHotSource
 
         $response = $this->request(self::API, $headers);
 
+        // 401/403 基本就是 Cookie 里的登录票据失效（知乎返回 ERR_TICKET_NOT_EXIST）。
+        // 此时页面回退也拿不到 hotList，直接抛出可读原因，避免定时日志只显示「empty」。
+        if (in_array($response->status(), [401, 403], true)) {
+            $message = (string) ($response->json('error.message') ?? $response->json('error.name') ?? '');
+
+            throw new RuntimeException(
+                '知乎 Cookie 已失效（HTTP '.$response->status().($message !== '' ? '，'.$message : '').'），'
+                .'请重新登录知乎后更新 HOT_COOKIE_ZHIHU。',
+            );
+        }
+
         if ($response->successful()) {
             $items = $this->parseApi($response->json());
 
@@ -131,6 +142,10 @@ class ZhihuHotSource extends AbstractHotSource
 
         if (! is_array($list)) {
             throw new RuntimeException('知乎热榜解析失败：页面初始数据里没有 hotList');
+        }
+
+        if ($list === []) {
+            throw new RuntimeException('知乎未登录或 Cookie 已失效：页面没有返回热榜数据，请更新 HOT_COOKIE_ZHIHU。');
         }
 
         $items = [];
