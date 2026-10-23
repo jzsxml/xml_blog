@@ -17,6 +17,9 @@
 @endpush
 
 @section('content')
+    {{-- 跨平台搜索：整屏学习测试水印，标明内容来源与使用边界 --}}
+    <x-tool-watermark />
+
     @include('tools.partials.nav')
 
     <header class="mb-6">
