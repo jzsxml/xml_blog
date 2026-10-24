@@ -161,16 +161,17 @@ class BilibiliVideoService
     }
 
     /**
-     * 当前解析身份：未登录 / 已登录（用户名、是否大会员）。
+     * 当前解析身份：只对外暴露「是否登录 / 是否大会员」。
      *
-     * @return array{logged_in: bool, name: ?string, vip: bool, label: string}
+     * 不返回账号昵称：前台页面与接口响应都不该出现站长自己的 B 站账号名。
+     *
+     * @return array{logged_in: bool, vip: bool, label: string}
      */
     public function account(): array
     {
         if (! $this->hasCookie()) {
             return [
                 'logged_in' => false,
-                'name' => null,
                 'vip' => false,
                 'label' => '未登录（游客身份，最高 720P）',
             ];
@@ -189,7 +190,6 @@ class BilibiliVideoService
         if (($data['isLogin'] ?? false) !== true) {
             return [
                 'logged_in' => false,
-                'name' => null,
                 'vip' => false,
                 'label' => '登录凭证无效或已过期，按游客身份解析',
             ];
@@ -199,9 +199,8 @@ class BilibiliVideoService
 
         return [
             'logged_in' => true,
-            'name' => (string) ($data['uname'] ?? ''),
             'vip' => $vip,
-            'label' => ((string) ($data['uname'] ?? '已登录')).($vip ? '（大会员）' : '（普通用户）'),
+            'label' => $vip ? '已登录（大会员）' : '已登录（普通用户）',
         ];
     }
 

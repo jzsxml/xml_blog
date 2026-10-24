@@ -174,10 +174,6 @@ function init() {
             badges.append(badge(`播放 ${data.views_text}`, 'amber'));
         }
 
-        if (data.account) {
-            badges.append(badge(`身份：${data.account.label}`, data.account.vip ? 'indigo' : (data.account.logged_in ? 'emerald' : 'amber')));
-        }
-
         find('video-meta').textContent = [
             data.author ? `UP 主：${data.author}` : null,
             data.bvid ?? (data.aid ? `av${data.aid}` : null),
@@ -328,7 +324,7 @@ function init() {
             await loadHistory();
             showFeedback(
                 status,
-                `解析成功 · ${data.title} · ${data.quality_label}（${data.format_label}）· 身份 ${data.account?.label ?? '未知'}`,
+                `解析成功 · ${data.title} · ${data.quality_label}（${data.format_label}）`,
                 'ok',
             );
 
