@@ -561,8 +561,14 @@
 
     @if ($site['donation']['visible'])
         {{-- 打赏入口：后台「网站配置 → 打赏二维码」维护，未配置收款码时不输出 --}}
-        <button type="button" id="site-donate-trigger"
-                class="flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600">
+        <button type="button" id="site-donate-trigger" aria-label="赞赏支持"
+                class="group relative flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300">
+            {{-- 纯图标按钮：悬停 / 键盘聚焦时在左侧浮出提示，与「反馈意见」保持一致 --}}
+            <span aria-hidden="true"
+                  class="pointer-events-none absolute right-full top-1/2 mr-2.5 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+                赞赏支持
+            </span>
+
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 21s-7.5-4.35-9.5-8.5C1.1 9.4 3 6 6.4 6c2 0 3.3 1.1 4.1 2.3.3.5 1.1.5 1.4 0C12.7 7.1 14 6 16 6c3.4 0 5.3 3.4 3.9 6.5C17.9 16.65 12 21 12 21z"/>
             </svg>
