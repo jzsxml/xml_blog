@@ -23,12 +23,17 @@
             返回顶部按钮靠 opacity 隐藏、始终占位，整组高度固定（约 118px），
             bottom-34（136px）留出约 18px 间距，滚动时不会和爱心按钮交错。
         --}}
-        <button type="button" data-feedback-open
-                class="fixed bottom-34 right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 px-4 py-2.5 text-xs font-medium text-white shadow-lg backdrop-blur transition hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+        {{-- 纯图标按钮：悬停 / 键盘聚焦时在左侧浮出提示，避免遮挡右侧的爱心与返回顶部 --}}
+        <button type="button" data-feedback-open aria-label="反馈意见"
+                class="group fixed bottom-34 right-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-slate-900/90 text-white shadow-lg backdrop-blur transition hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+            <span aria-hidden="true"
+                  class="pointer-events-none absolute right-full top-1/2 mr-2.5 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+                反馈意见
+            </span>
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true">
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>
             </svg>
-            反馈问题
         </button>
 
         <div data-feedback-modal class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
