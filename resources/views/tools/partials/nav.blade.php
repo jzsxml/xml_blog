@@ -94,3 +94,6 @@
         </div>
     </div>
 </nav>
+
+{{-- 问题反馈：跟随导航一起出现在每个工具页，工具名由当页路由自动识别 --}}
+@include('tools.partials.feedback')

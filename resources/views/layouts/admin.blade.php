@@ -114,6 +114,12 @@
             'match' => 'admin.tool-records.*',
             'icon' => '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
         ],
+        [
+            'route' => 'admin.tool-feedbacks.index',
+            'label' => '问题反馈',
+            'match' => 'admin.tool-feedbacks.*',
+            'icon' => '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>',
+        ],
     ];
 
     // 侧边栏分组：只维护「组名 → 路由名」的对应关系，图标与 match 仍留在上面的定义里
@@ -121,7 +127,7 @@
         '概览' => ['admin.dashboard'],
         '内容' => ['admin.posts.index', 'admin.categories.index', 'admin.tags.index'],
         '资源' => ['admin.pages.index', 'admin.resources.index', 'admin.bookmarks.index', 'admin.blocks.index'],
-        '运营' => ['admin.hot-platforms.index', 'admin.music.index', 'admin.visits.index', 'admin.tool-records.index'],
+        '运营' => ['admin.hot-platforms.index', 'admin.music.index', 'admin.visits.index', 'admin.tool-records.index', 'admin.tool-feedbacks.index'],
         '系统' => ['admin.settings.edit'],
     ];
 

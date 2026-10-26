@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
+use App\Http\Controllers\Admin\ToolFeedbackController as AdminToolFeedbackController;
 use App\Http\Controllers\Admin\ToolRecordController as AdminToolRecordController;
 use App\Http\Controllers\Admin\VisitController as AdminVisitController;
 use App\Http\Controllers\Blog\BookmarkController;
@@ -247,6 +248,11 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         Route::delete('tool-records', [AdminToolRecordController::class, 'clear'])->name('tool-records.clear');
         Route::get('tool-records', [AdminToolRecordController::class, 'index'])->name('tool-records.index');
         Route::delete('tool-records/{toolRecord}', [AdminToolRecordController::class, 'destroy'])->name('tool-records.destroy');
+
+        // 问题反馈：前台各工具页提交的异常反馈，按工具 / 状态筛选
+        Route::get('tool-feedbacks', [AdminToolFeedbackController::class, 'index'])->name('tool-feedbacks.index');
+        Route::patch('tool-feedbacks/{feedback}', [AdminToolFeedbackController::class, 'update'])->name('tool-feedbacks.update');
+        Route::delete('tool-feedbacks/{feedback}', [AdminToolFeedbackController::class, 'destroy'])->name('tool-feedbacks.destroy');
 
         // 热榜：平台与条目手动维护（采集功能后续接入）
         Route::resource('hot-platforms', AdminHotPlatformController::class)->except('show');

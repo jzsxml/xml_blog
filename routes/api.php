@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\Tools\ChineseConverterController;
+use App\Http\Controllers\Api\Tools\FeedbackCaptchaController;
+use App\Http\Controllers\Api\Tools\FeedbackController;
 use App\Http\Controllers\Api\Tools\IdCardController;
 use App\Http\Controllers\Api\Tools\ImageController;
 use App\Http\Controllers\Api\Tools\IndexCheckController;
@@ -90,6 +92,14 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     // 音乐搜索：搜索由本机的 Node 边车服务承担（见 config/tool_music.php）
     Route::post('music/search', MusicSearchController::class)->name('api.tools.music.search');
     Route::post('music/play', MusicPlayController::class)->name('api.tools.music.play');
+
+    // 工具问题反馈：验证码必填，另有冷却 / 每分钟 / 每天三层限流
+    Route::get('feedback/captcha', FeedbackCaptchaController::class)->name('api.tools.feedback.captcha');
+    // 框架层只做粗暴兜底，真正的冷却 / 每分钟 / 每天限制在 ToolFeedbackGuard 里，
+    // 它返回的提示更具体（带倒计时），所以这里的次数要留出空间，别抢在前面。
+    Route::post('feedback', FeedbackController::class)
+        ->middleware('throttle:10,1')
+        ->name('api.tools.feedback');
 });
 
 // 预览代理：播放视频时浏览器会连续发起多次 Range 请求，单独设置较宽但仍有限的上限

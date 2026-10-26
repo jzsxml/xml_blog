@@ -6,6 +6,9 @@
  * 2. 工具搜索：列表页按名称、用途、标签实时过滤卡片，并把关键词同步到地址栏（?q=）。
  */
 
+// 反馈弹层：工具页全局可用，事件挂在 document 上，PJAX 换页后依然有效
+import './feedback.js';
+
 const STORAGE_KEY = 'tools:recent';
 const MAX_RECENT = 8;
 
