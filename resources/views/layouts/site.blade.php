@@ -175,14 +175,45 @@
     @stack('vite')
     @stack('head')
 
+    {{--
+        百度统计：延后到「首次交互」或「浏览器空闲」时再插入 hm.js。
+        原来在解析期同步插脚本，控制台会留下 PendingScript 与 unload 相关的告警；
+        这样改既不影响 PV（不交互也会在空闲后加载），统计脚本挂了也不影响页面。
+        _hmt 队列先建好，后续任何 _hmt.push 调用都不会丢。
+    --}}
     <script>
-    var _hmt = _hmt || [];
-    (function() {
-    var hm = document.createElement("script");
-    hm.src = "https://hm.baidu.com/hm.js?a398c455bb3748be780f069d55ff7015";
-    var s = document.getElementsByTagName("script")[0]; 
-    s.parentNode.insertBefore(hm, s);
-    })();
+        window._hmt = window._hmt || [];
+
+        (function () {
+            var loaded = false;
+
+            function load() {
+                if (loaded) {
+                    return;
+                }
+
+                loaded = true;
+
+                var script = document.createElement('script');
+                script.async = true;
+                script.src = 'https://hm.baidu.com/hm.js?a398c455bb3748be780f069d55ff7015';
+                script.onerror = function () {
+                    window.console && window.console.warn('[analytics] 百度统计脚本加载失败');
+                };
+
+                (document.head || document.documentElement).appendChild(script);
+            }
+
+            ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (name) {
+                window.addEventListener(name, load, { once: true, passive: true });
+            });
+
+            if ('requestIdleCallback' in window) {
+                window.requestIdleCallback(load, { timeout: 3000 });
+            } else {
+                window.setTimeout(load, 2500);
+            }
+        })();
     </script>
 
 </head>
