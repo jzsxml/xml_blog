@@ -241,7 +241,7 @@ document.addEventListener('submit', async (event) => {
 
     try {
         const data = await postJson(root.dataset.submitUrl, {
-            tool: root.dataset.tool,
+            tool: root.dataset.feedbackTool,
             category: form.querySelector('[data-feedback-category]')?.value,
             content: text,
             contact: form.querySelector('[data-feedback-contact]')?.value ?? '',

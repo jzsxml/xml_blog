@@ -27,6 +27,11 @@ function init() {
     const detail = root.querySelector('#pt-detail');
     const empty = root.querySelector('#pt-empty');
 
+    // 容器缺失时直接退出，避免整段脚本抛错（历史上被其它带 data-tool 的元素抢过根节点）
+    if (! board || ! detail) {
+        return;
+    }
+
     let active = 'all';
     let keyword = '';
     const cells = new Map();

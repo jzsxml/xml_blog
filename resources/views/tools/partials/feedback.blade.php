@@ -9,8 +9,9 @@
 @endphp
 
 @if ($feedbackTool !== null)
+    {{-- 属性名不能叫 data-tool：工具页脚本统一用 [data-tool] 选主容器，会先命中这里 --}}
     <div data-feedback
-         data-tool="{{ $feedbackTool }}"
+         data-feedback-tool="{{ $feedbackTool }}"
          data-tool-label="{{ $feedbackToolLabel }}"
          data-min="{{ config('tool_feedback.content.min') }}"
          data-max="{{ config('tool_feedback.content.max') }}"
