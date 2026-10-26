@@ -17,9 +17,14 @@
          data-captcha-url="{{ route('api.tools.feedback.captcha') }}"
          data-submit-url="{{ route('api.tools.feedback') }}">
 
-        {{-- 悬浮入口：每个在线工具页都有，固定在右下角 --}}
+        {{--
+            悬浮入口：右下角 bottom-5 已被「返回顶部(h-11) + gap-3 + 打赏」占住（layouts/site.blade.php），
+            左下角是音乐盒，所以这里抬到那组按钮上方，right-5 与它们右对齐。
+            返回顶部按钮靠 opacity 隐藏、始终占位，整组高度固定（约 118px），
+            bottom-34（136px）留出约 18px 间距，滚动时不会和爱心按钮交错。
+        --}}
         <button type="button" data-feedback-open
-                class="fixed bottom-5 right-4 z-40 inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 px-4 py-2.5 text-xs font-medium text-white shadow-lg backdrop-blur transition hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+                class="fixed bottom-34 right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 px-4 py-2.5 text-xs font-medium text-white shadow-lg backdrop-blur transition hover:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>
             </svg>
