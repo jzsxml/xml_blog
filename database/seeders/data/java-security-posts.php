@@ -22,6 +22,7 @@ return [
         'title' => 'JDK 全线告急：CVE-2026-91403 到底坏在哪，谁会真的被打到',
         'slug' => 'cve-2026-91403-jsse-jdk-analysis',
         'category' => 'backend',
+        'cover' => '/images/posts/cve-2026-91403-jsse-jdk-analysis-cover.webp',
         'tags' => 'Java, 安全, 运维, JDK',
         'excerpt' => '2026 年 10 月 21 日 Oracle 发布紧急安全警报：JSSE 组件存在 CVE-2026-91403，CVSS 3.1 评分 9.1，JDK 8u511 到 27.0.1 全线受影响。它和同一周的 PHP2SHELL 性质完全不同——没有 PoC、没有根因细节，评级却是 CWE-327。这篇文章把官方事实、网络传言和真实暴露面分开讲清楚。',
         'content' => <<<'HTML'
@@ -152,6 +153,7 @@ HTML,
         'title' => 'CVE-2026-91403 处置手册：版本核对、升级顺序与无法升级时的收敛',
         'slug' => 'cve-2026-91403-upgrade-playbook',
         'category' => 'backend',
+        'cover' => '/images/posts/cve-2026-91403-upgrade-playbook-cover.webp',
         'tags' => 'Java, 安全, 运维, 应急响应',
         'excerpt' => 'JDK 升级不是改个版本号：容器镜像、CI 构建机、中间件自带 JRE 都会漏。这份手册给出 30 分钟建立版本台账的方法、公网优先的升级顺序、六项验证清单，以及今天必须上线又动不了 JDK 时的降暴露做法。',
         'content' => <<<'HTML'

@@ -32,14 +32,21 @@ trait SeedsPostData
             $post = Post::firstOrNew(['slug' => $item['slug']]);
             $isNew = ! $post->exists;
 
-            $post->fill([
+            $attributes = [
                 'user_id' => $author->id,
                 'category_id' => Category::query()->where('slug', $item['category'])->value('id'),
                 'title' => $item['title'],
                 'excerpt' => $item['excerpt'],
                 'content' => $item['content'],
                 'status' => 'published',
-            ]);
+            ];
+
+            // 有封面才覆盖：数据里没写 cover 的文章，保留后台手工换过的图
+            if (filled($item['cover'] ?? null)) {
+                $attributes['cover_image'] = $item['cover'];
+            }
+
+            $post->fill($attributes);
 
             if ($isNew) {
                 // 新文章按当前时间发布，浏览量从 0 开始，不伪造数据
