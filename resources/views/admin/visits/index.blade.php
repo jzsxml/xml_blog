@@ -8,7 +8,7 @@
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @php
             $cards = [
-                ['label' => '总访问量', 'value' => $summary['total'], 'hint' => "其中爬虫 {$summary['bots']} 次", 'color' => 'from-indigo-500 to-violet-500'],
+                ['label' => '总访问量', 'value' => $summary['total'], 'hint' => "其中爬虫 {$summary['bots']} 次 · 后台操作 {$summary['admin']} 次", 'color' => 'from-indigo-500 to-violet-500'],
                 ['label' => '今日访问', 'value' => $summary['today'], 'hint' => "今日独立 IP {$summary['todayUniqueIps']} 个", 'color' => 'from-emerald-500 to-teal-500'],
                 ['label' => '独立 IP', 'value' => $summary['uniqueIps'], 'hint' => '同一 IP 只计一次', 'color' => 'from-amber-500 to-orange-500'],
                 ['label' => '覆盖国家 / 地区', 'value' => $summary['countries'], 'hint' => '由离线 ip2region 库解析', 'color' => 'from-sky-500 to-blue-500'],
@@ -63,6 +63,13 @@
             @endforeach
         </select>
 
+        <select name="area"
+                class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+            @foreach ($areas as $value => $label)
+                <option value="{{ $value }}" @selected($area === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+
         <select name="range"
                 class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
             @foreach ($ranges as $value => $label)
@@ -80,7 +87,7 @@
             筛选
         </button>
 
-        @if ($search || $country || $humansOnly || $range !== 'all')
+        @if ($search || $country || $humansOnly || $area !== 'all' || $range !== 'all')
             <a href="{{ route('admin.visits.index') }}" class="text-sm text-slate-400 hover:text-slate-600">重置</a>
         @endif
     </form>
@@ -120,7 +127,17 @@
                             </td>
 
                             <td class="px-5 py-3.5">
-                                <span class="break-all font-mono text-xs text-slate-600">{{ $visit->path }}</span>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] {{ $visit->area === \App\Models\Visit::AREA_ADMIN ? 'bg-violet-50 text-violet-600' : 'bg-slate-100 text-slate-500' }}">
+                                        {{ $visit->areaLabel() }}
+                                    </span>
+                                    @if (strtoupper((string) $visit->method) !== 'GET')
+                                        <span class="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] text-sky-600">
+                                            {{ $visit->methodLabel() }}
+                                        </span>
+                                    @endif
+                                    <span class="break-all font-mono text-xs text-slate-600">{{ $visit->path }}</span>
+                                </div>
                             </td>
 
                             <td class="px-5 py-3.5 text-xs text-slate-500">

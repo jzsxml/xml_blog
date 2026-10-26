@@ -6,25 +6,27 @@ use App\Models\Visit;
 use App\Services\IpLookupService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
- * 访客记录：把前台页面的正常访问写入 visits 表。
+ * 访客记录：把前台浏览与后台登录 / 操作写入 visits 表。
  *
- * 只记录 GET 且返回 HTML 的请求，后台 / 接口 / 文件下载等路径直接跳过；
- * 同一 IP 在去重窗口内访问同一路径只记一次，避免反复刷新产生大量重复数据。
+ * 前台只记录返回 HTML 的 GET 页面；后台额外记录表单提交（POST / PUT / PATCH / DELETE），
+ * 用 area 字段区分来源。接口、静态资源、下载等路径直接跳过；
+ * 同一 IP 在去重窗口内对同一路径的同一操作只记一次，避免反复刷新产生大量重复数据。
  */
 class RecordVisit
 {
     /**
-     * 同一 IP + 路径的去重窗口（秒）。
+     * 同一 IP + 路径 + 方法的去重窗口（秒）。
      */
     public const DEDUPE_SECONDS = 600;
 
     /**
-     * 不参与记录的路径前缀（后台前缀可在 .env 的 ADMIN_PATH 配置）。
+     * 不参与记录的路径前缀（静态资源 / 接口 / 下载）。
      */
     protected const EXCLUDED = ['api', 'up', 'storage', 'build', 'download'];
 
@@ -59,11 +61,29 @@ class RecordVisit
             return;
         }
 
-        if (! $request->isMethod('GET') || $response->getStatusCode() >= 400) {
+        if ($response->getStatusCode() >= 400) {
             return;
         }
 
-        if (! $this->isHtml($response) || $this->shouldSkip($request)) {
+        if ($this->shouldSkip($request)) {
+            return;
+        }
+
+        $method = strtoupper($request->getMethod());
+        $isRead = in_array($method, ['GET', 'HEAD'], true);
+
+        // 前台只有 HTML 页面才算一次浏览；后台表单单据提交多为 302 跳转，
+        // 这里只排除 JSON 响应，其它 2xx / 3xx 都记成一次操作。
+        if ($isRead && ! $this->isHtml($response)) {
+            return;
+        }
+
+        if (! $isRead && $this->isJson($response)) {
+            return;
+        }
+
+        // 登录失败也返回 302，只看响应无法区分；会话里没有用户说明这次没登进去，不记
+        if ($this->isFailedLogin($request)) {
             return;
         }
 
@@ -74,7 +94,8 @@ class RecordVisit
 
         $path = '/'.ltrim($request->path(), '/');
         $ip = (string) $request->ip();
-        $cacheKey = 'visit-log:'.md5($ip.'|'.$path);
+        // 方法进 key：GET /admin/login 与 POST /admin/login 是两件事，不互相顶掉
+        $cacheKey = 'visit-log:'.md5($ip.'|'.$method.'|'.$path);
 
         // add 是原子的「不存在才写入」：并发下同一个 IP + 路径只有一个请求能拿到 true，
         // 避免原来的 has + put 之间被多个请求同时穿过，写出成倍重复记录。
@@ -93,6 +114,8 @@ class RecordVisit
                 'province' => $location['province'],
                 'city' => $location['city'],
                 'isp' => $location['isp'],
+                'area' => $this->areaOf($request),
+                'method' => $method,
                 'path' => mb_substr($path, 0, 255),
                 'referer' => $this->truncate($request->headers->get('referer'), 500),
                 'user_agent' => $this->truncate($agent, 500),
@@ -139,18 +162,60 @@ class RecordVisit
     }
 
     /**
+     * 是否为 JSON 响应（接口 / AJAX）。
+     */
+    protected function isJson(Response $response): bool
+    {
+        return str_contains((string) $response->headers->get('content-type'), 'json');
+    }
+
+    /**
+     * 本次请求是否是一次失败的登录提交。
+     */
+    protected function isFailedLogin(Request $request): bool
+    {
+        if (! $request->isMethod('POST') || ! $request->routeIs('admin.login.attempt')) {
+            return false;
+        }
+
+        return ! Auth::check();
+    }
+
+    /**
+     * 访问来源：是否落在后台路径下。
+     */
+    protected function areaOf(Request $request): string
+    {
+        $admin = trim((string) config('app.admin_path'), '/');
+        $path = trim($request->path(), '/');
+
+        if ($admin === '') {
+            return Visit::AREA_FRONT;
+        }
+
+        return $path === $admin || str_starts_with($path, $admin.'/')
+            ? Visit::AREA_ADMIN
+            : Visit::AREA_FRONT;
+    }
+
+    /**
      * 是否为不需要记录的路径。
      */
     protected function shouldSkip(Request $request): bool
     {
         $path = trim($request->path(), '/');
 
-        $excludedPrefixes = array_merge([config('app.admin_path')], self::EXCLUDED);
-
-        foreach ($excludedPrefixes as $prefix) {
+        foreach (self::EXCLUDED as $prefix) {
             if ($path === $prefix || str_starts_with($path, $prefix.'/')) {
                 return true;
             }
+        }
+
+        // 访客记录页自身不记：否则每刷新一次列表就多一条，还会把「清空」刚删掉的记录又写回来
+        $visitsPath = trim(trim((string) config('app.admin_path'), '/').'/visits', '/');
+
+        if ($path === $visitsPath || str_starts_with($path, $visitsPath.'/')) {
+            return true;
         }
 
         // 收藏夹外链跳转只做点击统计，不算页面浏览

@@ -12,6 +12,16 @@ use Illuminate\Support\Collection;
  */
 class Visit extends Model
 {
+    /**
+     * 访问来源：前台访客。
+     */
+    public const AREA_FRONT = 'front';
+
+    /**
+     * 访问来源：后台登录与操作。
+     */
+    public const AREA_ADMIN = 'admin';
+
     protected $fillable = [
         'ip',
         'scope',
@@ -19,6 +29,8 @@ class Visit extends Model
         'province',
         'city',
         'isp',
+        'area',
+        'method',
         'path',
         'referer',
         'user_agent',
@@ -64,6 +76,28 @@ class Visit extends Model
                     ->orWhere('user_agent', 'like', "%{$term}%");
             });
         });
+    }
+
+    /**
+     * 来源展示文本：前台访客 / 后台操作。
+     */
+    public function areaLabel(): string
+    {
+        return $this->area === self::AREA_ADMIN ? '后台' : '前台';
+    }
+
+    /**
+     * 操作类型展示文本：浏览 / 提交 / 修改 / 删除。
+     */
+    public function methodLabel(): string
+    {
+        return match (strtoupper((string) $this->method)) {
+            'GET', 'HEAD', '' => '浏览',
+            'POST' => '提交',
+            'PUT', 'PATCH' => '修改',
+            'DELETE' => '删除',
+            default => strtoupper((string) $this->method),
+        };
     }
 
     /**
@@ -183,6 +217,7 @@ class Visit extends Model
             'todayUniqueIps' => static::query()->where('visited_at', '>=', $today)->distinct()->count('ip'),
             'countries' => static::query()->whereNotNull('country')->distinct()->count('country'),
             'bots' => static::query()->where('is_bot', true)->count(),
+            'admin' => static::query()->where('area', self::AREA_ADMIN)->count(),
         ];
     }
 
