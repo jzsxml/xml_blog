@@ -3,6 +3,7 @@
 use App\Services\Hot\Sources\BaiduHotSource;
 use App\Services\Hot\Sources\BilibiliHotSource;
 use App\Services\Hot\Sources\CnblogsHotSource;
+use App\Services\Hot\Sources\CsdnHotSource;
 use App\Services\Hot\Sources\DoubanGroupHotSource;
 use App\Services\Hot\Sources\DouyinHotSource;
 use App\Services\Hot\Sources\HuxiuHotSource;
@@ -46,6 +47,7 @@ return [
         'juejin' => JuejinHotSource::class,
         'segmentfault' => SegmentFaultHotSource::class,
         'cnblogs' => CnblogsHotSource::class,
+        'csdn' => CsdnHotSource::class,
 
         // 新闻类门户热榜
         'toutiao' => ToutiaoHotSource::class,
@@ -108,6 +110,7 @@ return [
         'douban' => 120,
         'segmentfault' => 180,
         'cnblogs' => 180,
+        'csdn' => 60,
     ],
 
     // 单次采集的总时间预算（秒）。超过后不再开始新的平台，剩下的留到下一轮。
