@@ -7,7 +7,7 @@
 
 @section('title', $isEdit ? '编辑资源' : '添加资源')
 @section('heading', $isEdit ? '编辑资源' : '添加资源')
-@section('subheading', $isEdit ? $resource->title : '本地文件上传或填写网盘地址，大文件建议使用网盘')
+@section('subheading', $isEdit ? $resource->title : '本地文件分片上传（单文件 60 MB 内）或填写网盘地址，超大文件建议使用网盘')
 
 @section('content')
     <form action="{{ $isEdit ? route('admin.resources.update', $resource) : route('admin.resources.store') }}" method="POST"
@@ -44,13 +44,29 @@
             </div>
 
             {{-- 本地文件 --}}
-            <div data-source-panel="file" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <div data-source-panel="file"
+                 data-chunk-upload
+                 data-init-url="{{ route('admin.resources.uploads.store') }}"
+                 data-max-bytes="{{ $maxSizeKb * 1024 }}"
+                 class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                 <label for="file" class="mb-1.5 block text-sm font-medium text-slate-600">
                     资源文件 {!! ($isEdit || $sourceType === 'netdisk') ? '' : '<span class="text-rose-500">*</span>' !!}
                 </label>
 
+                {{-- 选文件后由 admin.js 切片上传，成功后把上传号写进 upload_id；未启用 JS 时回退为整包直传 --}}
                 <input id="file" type="file" name="file" data-file-input
                        class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:text-white">
+                <input type="hidden" name="upload_id" data-upload-id value="{{ old('upload_id') }}">
+
+                <div data-upload-progress class="mt-3 hidden">
+                    <div class="h-1.5 overflow-hidden rounded-full bg-slate-200">
+                        <div data-upload-bar class="h-full w-0 rounded-full bg-indigo-600 transition-all"></div>
+                    </div>
+                    <div class="mt-1.5 flex items-center justify-between gap-2">
+                        <p data-upload-text class="text-xs text-slate-500"></p>
+                        <button type="button" data-upload-cancel class="hidden text-xs text-rose-500 hover:text-rose-600">取消上传</button>
+                    </div>
+                </div>
 
                 <p data-file-name class="mt-1 hidden text-xs text-slate-500"></p>
 
@@ -63,11 +79,14 @@
                 @endif
 
                 <p class="mt-1.5 text-xs text-slate-400">
-                    单个文件上限约 {{ round($maxSizeKb / 1024) }} MB（受 php.ini 限制）；文件保存在非公开目录，下载时以附件形式下发。
-                    超过此大小建议改用网盘链接。
+                    单个文件上限 {{ round($maxSizeKb / 1024) }} MB。文件会按 2 MB 分片逐片上传，不受 php.ini 上传限制影响；
+                    保存在非公开目录，下载时以附件形式下发。超过上限建议改用网盘链接。
                 </p>
 
                 @error('file')
+                    <p class="mt-1.5 text-xs text-rose-500">{{ $message }}</p>
+                @enderror
+                @error('upload_id')
                     <p class="mt-1.5 text-xs text-rose-500">{{ $message }}</p>
                 @enderror
             </div>

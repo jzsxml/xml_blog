@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MusicController as AdminMusicController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
+use App\Http\Controllers\Admin\ResourceUploadController as AdminResourceUploadController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\Admin\ToolFeedbackController as AdminToolFeedbackController;
@@ -232,6 +233,12 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         // 资源批量管理：必须声明在 resource 之前，否则 DELETE resources/{resource} 会先把 resources/bulk 匹配掉
         Route::delete('resources/bulk', [AdminResourceController::class, 'destroyMany'])->name('resources.bulk-destroy');
         Route::patch('resources/bulk/status', [AdminResourceController::class, 'updateStatus'])->name('resources.bulk-status');
+
+        // 资源文件分片上传：路径都在 resources/uploads*，必须声明在 resource 之前
+        Route::post('resources/uploads', [AdminResourceUploadController::class, 'store'])->name('resources.uploads.store');
+        Route::post('resources/uploads/{upload}/chunks', [AdminResourceUploadController::class, 'chunk'])->name('resources.uploads.chunks');
+        Route::post('resources/uploads/{upload}/complete', [AdminResourceUploadController::class, 'complete'])->name('resources.uploads.complete');
+        Route::delete('resources/uploads/{upload}', [AdminResourceUploadController::class, 'destroy'])->name('resources.uploads.destroy');
 
         Route::resource('resources', AdminResourceController::class)->except('show');
 

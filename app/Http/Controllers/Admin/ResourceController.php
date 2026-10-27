@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Resource;
 use App\Models\Tag;
+use App\Services\ResourceUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\RedirectResponse as HttpRedirectResponse;
@@ -13,14 +14,27 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResourceController extends Controller
 {
     /**
-     * 单个文件上限（KB），受 php.ini 的 post_max_size / upload_max_filesize 限制。
+     * 单个文件上限兜底值（KB）：默认 60 MB，可在 config/resources.php 覆盖。
      */
-    public const MAX_SIZE_KB = 8192;
+    public const MAX_SIZE_KB = 61440;
+
+    public function __construct(protected ResourceUploadService $uploads)
+    {
+    }
+
+    /**
+     * 当前生效的单文件上限（KB）。
+     */
+    public function maxSizeKb(): int
+    {
+        return max(1024, (int) config('resources.max_kb', self::MAX_SIZE_KB));
+    }
 
     /**
      * 资源列表。
@@ -39,7 +53,7 @@ class ResourceController extends Controller
             'search' => $search,
             'totalDownloads' => (int) Resource::sum('downloads'),
             'totalSize' => (int) Resource::sum('file_size'),
-            'maxSizeKb' => self::MAX_SIZE_KB,
+            'maxSizeKb' => $this->maxSizeKb(),
         ]);
     }
 
@@ -53,7 +67,7 @@ class ResourceController extends Controller
                 'status' => 'published',
                 'sort_order' => (int) Resource::query()->max('sort_order') + 1,
             ]),
-            'maxSizeKb' => self::MAX_SIZE_KB,
+            'maxSizeKb' => $this->maxSizeKb(),
             'tagNames' => Tag::nameList(),
         ]);
     }
@@ -65,8 +79,16 @@ class ResourceController extends Controller
     {
         $data = $this->validatedData($request);
 
-        if ($data['source_type'] === 'file' && $request->hasFile('file')) {
-            $data = [...$data, ...$this->storeFile($request->file('file'))];
+        if ($data['source_type'] === 'file') {
+            try {
+                $file = $this->resolveFile($request);
+            } catch (RuntimeException $exception) {
+                return back()->withInput()->withErrors(['file' => $exception->getMessage()]);
+            }
+
+            if ($file !== null) {
+                $data = [...$data, ...$file];
+            }
         }
 
         $resource = Resource::create($data);
@@ -88,7 +110,7 @@ class ResourceController extends Controller
     {
         return view('admin.resources.form', [
             'resource' => $resource->load('tags'),
-            'maxSizeKb' => self::MAX_SIZE_KB,
+            'maxSizeKb' => $this->maxSizeKb(),
             'tagNames' => Tag::nameList(),
         ]);
     }
@@ -101,9 +123,16 @@ class ResourceController extends Controller
         $data = $this->validatedData($request, $resource);
 
         if ($data['source_type'] === 'file') {
-            if ($request->hasFile('file')) {
+            try {
+                $file = $this->resolveFile($request);
+            } catch (RuntimeException $exception) {
+                return back()->withInput()->withErrors(['file' => $exception->getMessage()]);
+            }
+
+            if ($file !== null) {
+                // 先落新文件再删旧文件：中途失败也不会把原文件弄丢
+                $data = [...$data, ...$file];
                 $this->deleteFile($resource->file_path);
-                $data = [...$data, ...$this->storeFile($request->file('file'))];
             }
         } elseif ($resource->hasLocalFile()) {
             // 由「本地文件」改为「网盘链接」时，清理已上传的文件
@@ -208,6 +237,26 @@ class ResourceController extends Controller
     }
 
     /**
+     * 取出本次提交的新文件：优先消费分片上传的 upload_id，其次兼容直传的 file。
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function resolveFile(Request $request): ?array
+    {
+        $uploadId = trim((string) $request->input('upload_id', ''));
+
+        if ($uploadId !== '') {
+            return $this->uploads->consume($uploadId);
+        }
+
+        if ($request->hasFile('file')) {
+            return $this->storeFile($request->file('file'));
+        }
+
+        return null;
+    }
+
+    /**
      * 保存上传文件并整理文件属性。
      *
      * @return array<string, mixed>
@@ -260,10 +309,23 @@ class ResourceController extends Controller
             'netdisk_url' => [$isNetdisk ? 'required' : 'nullable', 'string', 'max:500', 'url'],
             'netdisk_code' => ['nullable', 'string', 'max:50'],
             'netdisk_tip' => ['nullable', 'string', 'max:255'],
+            'upload_id' => [
+                'nullable',
+                'uuid',
+                function (string $attribute, mixed $value, \Closure $fail) use ($isNetdisk) {
+                    if ($isNetdisk || blank($value)) {
+                        return;
+                    }
+
+                    if (! $this->uploads->ready((string) $value)) {
+                        $fail('文件尚未上传完成，请重新上传。');
+                    }
+                },
+            ],
             'file' => [
-                (! $isNetdisk && $isCreate) ? 'required' : 'nullable',
+                (! $isNetdisk && $isCreate && blank($request->input('upload_id'))) ? 'required' : 'nullable',
                 'file',
-                'max:'.self::MAX_SIZE_KB,
+                'max:'.$this->maxSizeKb(),
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (! $value instanceof UploadedFile) {
                         return;
@@ -318,12 +380,13 @@ class ResourceController extends Controller
             'netdisk_code' => '提取码',
             'netdisk_tip' => '注意事项',
             'file' => '资源文件',
+            'upload_id' => '资源文件',
             'status' => '状态',
             'sort_order' => '排序',
             'tags' => '标签',
         ]);
 
-        unset($data['file'], $data['tags']);
+        unset($data['file'], $data['upload_id'], $data['tags']);
 
         $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $resource?->id);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);

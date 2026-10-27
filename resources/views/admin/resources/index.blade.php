@@ -9,9 +9,9 @@
         <p class="font-medium">可上传文档、压缩包、安装程序、PDF 等任意格式文件，前台在「资源下载」页面提供给访客下载。</p>
         <p class="mt-1.5">
             文件保存在非公开目录（storage/app/private/resources），只能通过下载接口以附件形式下发，不会在服务器上执行；
-            单个文件上限约 {{ round($maxSizeKb / 1024) }} MB，如需更大请调整 php.ini 的
-            <code class="rounded bg-white px-1.5 py-0.5 text-xs">upload_max_filesize</code> 与
-            <code class="rounded bg-white px-1.5 py-0.5 text-xs">post_max_size</code>。
+            单个文件上限 {{ round($maxSizeKb / 1024) }} MB，采用分片上传（每片 2 MB），不再受 php.ini 的
+            <code class="rounded bg-white px-1.5 py-0.5 text-xs">upload_max_filesize</code> 限制，
+            需要更大可在 <code class="rounded bg-white px-1.5 py-0.5 text-xs">config/resources.php</code> 调整。
         </p>
     </div>
 

@@ -80,6 +80,220 @@ function initFileInput() {
 }
 
 /**
+ * 资源分片上传：把文件切成分片逐片提交，成功后把 upload_id 交给表单。
+ *
+ * 未启用 JS 时表单仍可按整包上传（受 php.ini 限制）；启用后单次请求只有一片，
+ * 因此 60 MB 的文件也能稳定传完。
+ */
+function initChunkUpload() {
+    const root = document.querySelector('[data-chunk-upload]');
+
+    if (! root) {
+        return;
+    }
+
+    const input = root.querySelector('[data-file-input]');
+    const tokenInput = root.querySelector('[data-upload-id]');
+    const progress = root.querySelector('[data-upload-progress]');
+    const bar = root.querySelector('[data-upload-bar]');
+    const text = root.querySelector('[data-upload-text]');
+    const cancelButton = root.querySelector('[data-upload-cancel]');
+    const nameLabel = document.querySelector('[data-file-name]');
+    const form = root.closest('form');
+    const submit = form?.querySelector('button[type="submit"]');
+    const csrf = form?.querySelector('input[name="_token"]')?.value || '';
+    const initUrl = root.dataset.initUrl;
+    const maxBytes = Number(root.dataset.maxBytes || 0);
+
+    if (! input || ! tokenInput || ! progress || ! bar || ! text || ! initUrl) {
+        return;
+    }
+
+    const describe = (bytes) => {
+        if (! Number.isFinite(bytes) || bytes <= 0) {
+            return '0 B';
+        }
+
+        if (bytes < 1024) {
+            return `${bytes} B`;
+        }
+
+        return bytes < 1024 * 1024
+            ? `${(bytes / 1024).toFixed(1)} KB`
+            : `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+    };
+
+    let running = false;
+    let canceled = false;
+    let uploadId = '';
+
+    const setProgress = (percent, message, isError = false) => {
+        bar.style.width = `${percent}%`;
+        bar.classList.toggle('bg-rose-500', isError);
+        bar.classList.toggle('bg-indigo-600', ! isError);
+        text.textContent = message;
+        text.classList.toggle('text-rose-500', isError);
+        text.classList.toggle('text-slate-500', ! isError);
+    };
+
+    const request = async (url, options) => {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => ({}));
+
+        if (! response.ok) {
+            const firstError = data.errors ? Object.values(data.errors).flat()[0] : '';
+
+            throw new Error(data.message || firstError || `请求失败（HTTP ${response.status}）`);
+        }
+
+        return data;
+    };
+
+    const abortOnServer = (id) => request(`${initUrl}/${id}`, {
+        method: 'DELETE',
+        headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+    }).catch(() => {});
+
+    input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+
+        if (! file) {
+            return;
+        }
+
+        if (running) {
+            input.value = '';
+
+            return;
+        }
+
+        if (maxBytes > 0 && file.size > maxBytes) {
+            window.alert(`文件超过 ${Math.round(maxBytes / 1024 / 1024)} MB 的上限，请压缩后再上传。`);
+            input.value = '';
+
+            return;
+        }
+
+        // 交给分片流程，不让表单再整包提交这个文件
+        input.value = '';
+        tokenInput.value = '';
+        uploadId = '';
+        running = true;
+        canceled = false;
+        progress.classList.remove('hidden');
+        cancelButton?.classList.remove('hidden');
+
+        if (submit) {
+            submit.disabled = true;
+        }
+
+        setProgress(0, `准备上传：${file.name} · ${describe(file.size)}`);
+
+        try {
+            const init = await request(initUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify({ filename: file.name, size: file.size }),
+            });
+
+            uploadId = init.id;
+            const chunkBytes = Number(init.chunk_bytes) || 2 * 1024 * 1024;
+            const total = Math.max(1, Math.ceil(file.size / chunkBytes));
+
+            for (let index = 0; index < total; index++) {
+                if (canceled) {
+                    throw new Error('已取消上传');
+                }
+
+                const start = index * chunkBytes;
+                const blob = file.slice(start, Math.min(file.size, start + chunkBytes));
+                const body = new FormData();
+
+                body.append('index', String(index));
+                body.append('chunk', blob, `${index}.part`);
+
+                await request(`${initUrl}/${uploadId}/chunks`, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+                    body,
+                });
+
+                setProgress(
+                    Math.round(((index + 1) / total) * 100),
+                    `上传中 ${index + 1}/${total} 片 · ${describe(Math.min(file.size, start + chunkBytes))} / ${describe(file.size)}`,
+                );
+            }
+
+            const done = await request(`${initUrl}/${uploadId}/complete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify({ chunks: total }),
+            });
+
+            tokenInput.value = uploadId;
+            setProgress(100, `已上传：${done.filename} · ${describe(done.size)}，保存后写入资源库`);
+
+            if (nameLabel) {
+                nameLabel.textContent = `已上传：${done.filename} · ${describe(done.size)}`;
+                nameLabel.classList.remove('hidden');
+            }
+        } catch (error) {
+            const failedId = uploadId;
+
+            tokenInput.value = '';
+            uploadId = '';
+
+            if (failedId) {
+                abortOnServer(failedId);
+            }
+
+            setProgress(0, error.message || '上传失败，请重新选择文件', true);
+        } finally {
+            running = false;
+            canceled = false;
+            cancelButton?.classList.add('hidden');
+
+            if (submit) {
+                submit.disabled = false;
+            }
+        }
+    });
+
+    cancelButton?.addEventListener('click', () => {
+        canceled = true;
+    });
+
+    // 切到网盘链接：已选/已上传的文件不再提交，顺手清掉服务端临时分片
+    document.querySelector('[data-source-select]')?.addEventListener('change', (event) => {
+        if (event.target.value === 'file') {
+            return;
+        }
+
+        if (running) {
+            canceled = true;
+        }
+
+        if (uploadId) {
+            abortOnServer(uploadId);
+            uploadId = '';
+        }
+
+        tokenInput.value = '';
+        progress.classList.add('hidden');
+        bar.style.width = '0%';
+        nameLabel?.classList.add('hidden');
+    });
+}
+
+/**
  * 资源来源切换：本地文件上传 / 网盘链接面板互斥显示。
  */
 function initSourceToggle() {
@@ -353,6 +567,7 @@ if (typeof document !== 'undefined') {
     const start = () => {
         initCoverPreview();
         initFileInput();
+        initChunkUpload();
         initSourceToggle();
         initAdminSidebar();
         initAdminSearch();
