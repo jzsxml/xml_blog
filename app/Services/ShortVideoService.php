@@ -51,7 +51,8 @@ class ShortVideoService
         ],
         'xiaohongshu' => [
             'label' => '小红书',
-            'hosts' => ['xiaohongshu.com', 'xhslink.com'],
+            // xhslink.com / xhslink.cn 都是 App「复制链接」给出的短链域名，两者都要放行
+            'hosts' => ['xiaohongshu.com', 'xhslink.com', 'xhslink.cn', 'xhs.cn'],
             'driver' => 'class',
             'class' => XiaohongshuParser::class,
             'cookie' => true,
@@ -857,7 +858,11 @@ class ShortVideoService
             }
         }
 
-        if ($base === 'xiaohongshu' && ! str_contains($url, 'xsec_token')) {
+        // 短链（xhslink.com / xhslink.cn）本身就是 App 分享出来的，跳转后自带 xsec_token，不必再提示
+        $isShortLink = (bool) preg_match('#(^|\.)xhslink\.(com|cn)$#i', (string) parse_url($url, PHP_URL_HOST))
+            || str_contains(strtolower($url), 'xhslink.');
+
+        if ($base === 'xiaohongshu' && ! $isShortLink && ! str_contains($url, 'xsec_token')) {
             $hints[] = '小红书需要用 App 的「分享 → 复制链接」（链接里带 xsec_token），'
                 .'浏览器地址栏复制的 /explore/xxx 直链拿不到内容。';
         }

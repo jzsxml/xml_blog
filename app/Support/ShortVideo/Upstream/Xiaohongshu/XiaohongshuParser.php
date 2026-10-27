@@ -184,11 +184,19 @@ class XiaohongshuParser
         $url = str_replace('xhs.com', 'xhslink.com', $url);
 
         // 处理链接逻辑：参考 xhsjx.php
-        $domain = parse_url($url, PHP_URL_HOST);
-        if ($domain == 'www.xiaohongshu.com') {
+        $domain = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        // 主域名（含不带 www 的写法）直接取 ID；xhslink.com / xhslink.cn 等短链先跟跳转
+        if ($domain !== '' && (str_ends_with($domain, 'xiaohongshu.com') || str_ends_with($domain, 'xhs.cn'))) {
             $id = $this->extractId($url);
+
+            // 主域名但路径不是笔记详情（例如 /user/profile/xxx）时，仍然尝试一次跳转
+            if (! $id) {
+                $url = $this->getRealUrl($url);
+                $id = $this->extractId($url);
+            }
         } else {
-            // 如果不是主域名，则认为是短链接或需要重定向的链接
+            // 短链接或需要重定向的链接（App 分享出来的 xhslink.* 都属于这一类）
             $url = $this->getRealUrl($url);
             $id = $this->extractId($url);
         }
