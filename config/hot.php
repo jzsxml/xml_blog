@@ -17,6 +17,7 @@ use App\Services\Hot\Sources\SspaiHotSource;
 use App\Services\Hot\Sources\TencentNewsHotSource;
 use App\Services\Hot\Sources\ThePaperHotSource;
 use App\Services\Hot\Sources\TiebaHotSource;
+use App\Services\Hot\Sources\ToutiaoHotSource;
 use App\Services\Hot\Sources\WeiboHotSource;
 use App\Services\Hot\Sources\ZhihuHotSource;
 
@@ -47,6 +48,7 @@ return [
         'cnblogs' => CnblogsHotSource::class,
 
         // 新闻类门户热榜
+        'toutiao' => ToutiaoHotSource::class,
         'tencent' => TencentNewsHotSource::class,
         'netease' => NeteaseNewsHotSource::class,
         'sina' => SinaNewsHotSource::class,
@@ -91,6 +93,7 @@ return [
         'bilibili' => 20,
 
         // 新闻门户热榜：更新比社交平台慢一档
+        'toutiao' => 20,
         'tencent' => 40,
         'netease' => 40,
         'sina' => 40,
