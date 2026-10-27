@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-UwXi6rmo.css",
+    "file": "assets/app-snDQi5Wx.css",
     "name": "app",
     "names": [
       "app.css"
@@ -940,6 +940,15 @@
       "_shared-pVM0hZZn.js"
     ]
   },
+  "resources/js/tools/m3u8.js": {
+    "file": "assets/m3u8-C4buR5bT.js",
+    "name": "m3u8",
+    "src": "resources/js/tools/m3u8.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
   "resources/js/tools/markup.js": {
     "file": "assets/markup-DuHTfJjp.js",
     "name": "markup",
@@ -1089,7 +1098,7 @@
     ]
   },
   "resources/js/tools/short-video.js": {
-    "file": "assets/short-video-DvgbU3fT.js",
+    "file": "assets/short-video-CZr7UUOf.js",
     "name": "short-video",
     "src": "resources/js/tools/short-video.js",
     "isEntry": true,

@@ -157,6 +157,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
 
     Route::view('video', 'tools.video')->name('video');
     Route::view('short-video', 'tools.short-video')->name('short-video');
+    Route::view('m3u8', 'tools.m3u8')->name('m3u8');
     Route::view('vip-video', 'tools.vip-video')->name('vip-video');
     Route::view('image', 'tools.image')->name('image');
     // 转 WebP / 转 ICO 已并入「图片处理」，旧地址保留 301 跳转

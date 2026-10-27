@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Tools\IdCardController;
 use App\Http\Controllers\Api\Tools\ImageController;
 use App\Http\Controllers\Api\Tools\IndexCheckController;
 use App\Http\Controllers\Api\Tools\IpController;
+use App\Http\Controllers\Api\Tools\M3u8Controller;
 use App\Http\Controllers\Api\Tools\MusicPlayController;
 use App\Http\Controllers\Api\Tools\MusicSearchController;
 use App\Http\Controllers\Api\Tools\MusicStreamController;
@@ -56,6 +57,11 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::get('video/captcha', VideoCaptchaController::class)->name('api.tools.video.captcha');
     Route::post('video', VideoController::class)->name('api.tools.video');
     Route::post('short-video', ShortVideoController::class)->name('api.tools.short-video');
+
+    // m3u8 解析：一次只抓一个播放列表，配额收紧到 10 次/分
+    Route::post('m3u8/parse', [M3u8Controller::class, 'parse'])
+        ->middleware('throttle:10,1')
+        ->name('api.tools.m3u8.parse');
     // 图集打包下载：服务端抓取平台图片打 zip，单次最多 20 张，配额收紧
     Route::post('short-video/images', ShortVideoImagesController::class)
         ->middleware('throttle:6,1')
@@ -111,6 +117,22 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
 Route::get('tools/short-video/stream', ShortVideoStreamController::class)
     ->middleware('throttle:120,1')
     ->name('api.tools.short-video.stream');
+
+/*
+| m3u8 代理：一个视频几十上百个分片，配额必须比工具接口宽松，
+| 因此都放在 tools 分组（60 次/分）之外单独限流，与上面的预览代理同思路。
+*/
+Route::get('tools/m3u8/playlist', [M3u8Controller::class, 'playlist'])
+    ->middleware('throttle:120,1')
+    ->name('api.tools.m3u8.playlist');
+
+Route::get('tools/m3u8/key', [M3u8Controller::class, 'key'])
+    ->middleware('throttle:60,1')
+    ->name('api.tools.m3u8.key');
+
+Route::get('tools/m3u8/segment', [M3u8Controller::class, 'segment'])
+    ->middleware('throttle:600,1')
+    ->name('api.tools.m3u8.segment');
 
 // 试听代理：平台直链多为 http，交给站内转发才能避开混合内容；同样单独限流
 Route::get('tools/music/stream', MusicStreamController::class)

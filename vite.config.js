@@ -19,6 +19,7 @@ export default defineConfig({
                 'resources/js/tools/generate.js',
                 'resources/js/tools/video.js',
                 'resources/js/tools/short-video.js',
+                'resources/js/tools/m3u8.js',
                 'resources/js/tools/vip-video.js',
                 'resources/js/tools/image.js',
                 'resources/js/tools/image-webp.js',

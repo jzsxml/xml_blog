@@ -213,6 +213,14 @@ return [
             'icon' => '🎬',
             'color' => 'from-fuchsia-500 to-pink-500',
         ],
+        'tools.m3u8' => [
+            'name' => 'm3u8 视频下载',
+            'nav' => 'm3u8 下载',
+            'desc' => '粘贴 m3u8 播放地址，经本站代理解析播放列表与分片，可在线预览、按队列下载并合并为完整视频；支持 AES-128 加密与 fMP4。',
+            'tags' => ['m3u8 / ts', '代理去跨域', 'AES-128'],
+            'icon' => '⤓',
+            'color' => 'from-sky-500 to-blue-600',
+        ],
         'tools.vip-video' => [
             'name' => 'VIP 解析',
             'nav' => 'VIP 解析',
@@ -399,6 +407,7 @@ return [
             'tools.music',
             'tools.video',
             'tools.short-video',
+            'tools.m3u8',
             'tools.vip-video',
         ],
         '图片' => [
