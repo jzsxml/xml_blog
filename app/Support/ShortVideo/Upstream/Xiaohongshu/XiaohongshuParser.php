@@ -381,19 +381,28 @@ class XiaohongshuParser
             $coverUrl = 'https://sns-img-hw.xhscdn.com/'.$note['cover']['fileId'].'?imageView2/2/w/0/format/jpg';
         }
 
+        $authorId = (string) ($note['user']['userId'] ?? '');
+
         $result = [
             'type' => $type, // video, image, live
+            'note_id' => (string) ($note['noteId'] ?? $note['id'] ?? ''),
             'title' => $note['title'] ?? '',
             'desc' => $note['desc'] ?? '',
             'author' => [
                 'name' => $note['user']['nickname'] ?? $note['user']['nickName'] ?? '',
-                'id' => $note['user']['userId'] ?? '',
+                'id' => $authorId,
                 'avatar' => $note['user']['avatar'] ?? '',
+                'url' => $authorId !== '' ? 'https://www.xiaohongshu.com/user/profile/'.$authorId : '',
             ],
             'cover' => $this->processImageUrl($coverUrl),
             'url' => null,
             'images' => [],
+            'image_items' => [], // 结构化图片：序号 / 原图地址 / 宽高 / 实况视频
             'live_photo' => [], // 实况图
+            'published_at' => $this->formatPublishedAt($note['time'] ?? null),
+            'ip_location' => (string) ($note['ipLocation'] ?? ''),
+            'tags' => $this->tagList($note['tagList'] ?? null),
+            'stats' => $this->interactStats($note['interactInfo'] ?? null),
         ];
 
         // 处理视频
@@ -463,6 +472,8 @@ class XiaohongshuParser
 
         // 处理图片和实况
         if (! empty($note['imageList'])) {
+            $index = 0;
+
             foreach ($note['imageList'] as $img) {
                 $imageUrl = null;
                 if (! empty($img['url'])) {
@@ -473,10 +484,6 @@ class XiaohongshuParser
                     $imageUrl = $img['urlPre'];
                 }
 
-                if ($imageUrl) {
-                    $result['images'][] = $this->processImageUrl($imageUrl);
-                }
-
                 // 实况图 (Live Photo)
                 // 实况图通常在 imageList 的 item 中有 stream 字段 (h264等)
                 // 或者有 livePhoto: true 标志
@@ -485,6 +492,20 @@ class XiaohongshuParser
                     $liveVideoUrl = $img['stream']['h264'][0]['masterUrl'];
                 } elseif (! empty($img['stream']['h265'][0]['masterUrl'])) {
                     $liveVideoUrl = $img['stream']['h265'][0]['masterUrl'];
+                }
+
+                if ($imageUrl) {
+                    $normalized = $this->processImageUrl($imageUrl);
+                    $index++;
+                    $result['images'][] = $normalized;
+                    // 普通笔记以图为主：序号 + 宽高让前端能按原图比例排版、原样打包下载
+                    $result['image_items'][] = [
+                        'index' => $index,
+                        'url' => $normalized,
+                        'width' => (int) ($img['width'] ?? 0),
+                        'height' => (int) ($img['height'] ?? 0),
+                        'live' => $liveVideoUrl ?: null,
+                    ];
                 }
 
                 if ($liveVideoUrl) {
@@ -502,5 +523,61 @@ class XiaohongshuParser
         }
 
         return $result;
+    }
+
+    /**
+     * 笔记发布时间：上游给的是毫秒时间戳，统一转成可读时间。
+     */
+    private function formatPublishedAt($value)
+    {
+        if (! is_numeric($value)) {
+            return '';
+        }
+
+        $timestamp = (int) $value;
+
+        if ($timestamp > 99999999999) {
+            $timestamp = intdiv($timestamp, 1000);
+        }
+
+        return $timestamp > 0 ? date('Y-m-d H:i:s', $timestamp) : '';
+    }
+
+    /**
+     * 笔记话题标签（#xxx），去空去重。
+     */
+    private function tagList($value)
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $tags = [];
+
+        foreach ($value as $tag) {
+            $name = is_array($tag) ? ($tag['name'] ?? '') : (is_string($tag) ? $tag : '');
+            $name = trim((string) $name);
+
+            if ($name !== '') {
+                $tags[] = $name;
+            }
+        }
+
+        return array_values(array_unique($tags));
+    }
+
+    /**
+     * 互动数据：点赞 / 收藏 / 评论 / 分享，保留平台原始的「万」等单位。
+     */
+    private function interactStats($value)
+    {
+        $value = is_array($value) ? $value : [];
+
+        return [
+            'liked' => (string) ($value['likedCount'] ?? ''),
+            'collected' => (string) ($value['collectedCount'] ?? ''),
+            'comments' => (string) ($value['commentCount'] ?? ''),
+            'shared' => (string) ($value['shareCount'] ?? ''),
+        ];
     }
 }

@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\Tools\PinyinController;
 use App\Http\Controllers\Api\Tools\RecordController;
 use App\Http\Controllers\Api\Tools\RmbController;
 use App\Http\Controllers\Api\Tools\ShortVideoController;
+use App\Http\Controllers\Api\Tools\ShortVideoImagesController;
 use App\Http\Controllers\Api\Tools\ShortVideoStreamController;
 use App\Http\Controllers\Api\Tools\VideoCaptchaController;
 use App\Http\Controllers\Api\Tools\VideoController;
@@ -55,6 +56,10 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::get('video/captcha', VideoCaptchaController::class)->name('api.tools.video.captcha');
     Route::post('video', VideoController::class)->name('api.tools.video');
     Route::post('short-video', ShortVideoController::class)->name('api.tools.short-video');
+    // 图集打包下载：服务端抓取平台图片打 zip，单次最多 20 张，配额收紧
+    Route::post('short-video/images', ShortVideoImagesController::class)
+        ->middleware('throttle:6,1')
+        ->name('api.tools.short-video.images');
 
     // VIP 视频解析：仅做接口拼接与记录，不代理解析，因此不需要验证码
     Route::post('vip-video', VipVideoController::class)->name('api.tools.vip-video');

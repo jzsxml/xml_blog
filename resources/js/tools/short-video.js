@@ -26,6 +26,7 @@ function init() {
 
     const find = (id) => root.querySelector(`#${id}`);
     const endpoint = root.dataset.endpoint;
+    const imagesEndpoint = root.dataset.imagesEndpoint;
     const recordsEndpoint = root.dataset.recordsEndpoint;
 
     let historyItems = [];
@@ -152,18 +153,22 @@ function init() {
     const renderImages = (data) => {
         const card = find('sv-images-card');
         const container = find('sv-images');
-        const images = [...(data.images ?? [])];
+        const zipButton = find('sv-images-zip');
+        // 新版解析结果带 image_items：序号 / 宽高 / 逐张下载地址都齐全
+        const items = (data.image_items ?? []).filter((item) => item?.url);
+        const images = items.length > 0 ? [] : [...(data.images ?? [])];
         const lives = (data.live_photos ?? []).filter((item) => item?.image);
 
         container.replaceChildren();
 
-        if (images.length === 0 && lives.length === 0) {
+        if (items.length === 0 && images.length === 0 && lives.length === 0) {
             card.classList.add('hidden');
+            zipButton.classList.add('hidden');
 
             return;
         }
 
-        const cell = (image, video) => {
+        const cell = (image, { index = 0, video = null, download = '', size = '' } = {}) => {
             const wrapper = document.createElement('div');
             wrapper.className = 'overflow-hidden rounded-xl border border-slate-200 bg-white';
 
@@ -186,25 +191,90 @@ function init() {
 
             const label = document.createElement('span');
             label.className = 'text-[11px] text-slate-400';
-            label.textContent = video ? '实况图（可下载视频）' : '图片';
+            const parts = [video ? '实况图' : (index > 0 ? `第 ${index} 张` : '图片')];
+            if (size !== '') {
+                parts.push(size);
+            }
+            label.textContent = parts.join(' · ');
+
+            const actions = document.createElement('span');
+            actions.className = 'flex shrink-0 items-center gap-1.5';
 
             const copy = document.createElement('button');
             copy.type = 'button';
             copy.className = 'tool-chip';
             copy.textContent = '复制';
             copy.addEventListener('click', () => copyText(video || image, '已复制地址'));
+            actions.append(copy);
 
-            bar.append(label, copy);
+            if (download) {
+                const save = document.createElement('a');
+                save.className = 'tool-chip';
+                save.href = download;
+                save.textContent = '下载';
+                actions.append(save);
+            }
+
+            bar.append(label, actions);
             wrapper.append(link, bar);
 
             return wrapper;
         };
 
-        images.forEach((url) => container.append(cell(url, null)));
-        lives.forEach((item) => container.append(cell(item.image, item.video ?? null)));
+        items.forEach((item) => {
+            const size = item.width > 0 && item.height > 0 ? `${item.width}×${item.height}` : '';
+            container.append(cell(item.url, {
+                index: item.index ?? 0,
+                video: item.live ?? null,
+                download: item.download_url ?? '',
+                size,
+            }));
+        });
+
+        images.forEach((url, index) => container.append(cell(url, { index: index + 1 })));
+        lives.forEach((item) => container.append(cell(item.image, { video: item.video ?? null })));
 
         find('sv-images-count').textContent = `共 ${container.childElementCount} 项`;
+        // 单张没必要打包，两张以上才给「打包下载」
+        zipButton.classList.toggle('hidden', container.childElementCount < 2);
         card.classList.remove('hidden');
+    };
+
+    /** 笔记信息：发布时间 / IP 属地 / 互动数据 / 话题标签。 */
+    const renderMeta = (data) => {
+        const parts = [];
+        const stats = data.stats ?? {};
+
+        if (data.published_at) {
+            parts.push(`发布于 ${data.published_at}`);
+        }
+
+        if (data.ip_location) {
+            parts.push(`IP 属地 ${data.ip_location}`);
+        }
+
+        [['liked', '赞'], ['collected', '收藏'], ['comments', '评论'], ['shared', '分享']]
+            .forEach(([key, label]) => {
+                if (stats[key]) {
+                    parts.push(`${label} ${stats[key]}`);
+                }
+            });
+
+        const statsBox = find('sv-stats');
+        statsBox.textContent = parts.join(' · ');
+        statsBox.classList.toggle('hidden', parts.length === 0);
+
+        const tags = (data.tags ?? []).filter((tag) => typeof tag === 'string' && tag !== '').slice(0, 20);
+        const tagBox = find('sv-tags');
+
+        tagBox.replaceChildren();
+        tags.forEach((tag) => {
+            const chip = document.createElement('span');
+            chip.className = 'rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-500';
+            chip.textContent = `#${tag}`;
+            tagBox.append(chip);
+        });
+        tagBox.classList.toggle('hidden', tags.length === 0);
     };
 
     const render = (data) => {
@@ -280,6 +350,7 @@ function init() {
         }
 
         renderLinks(data);
+        renderMeta(data);
         renderImages(data);
 
         empty.classList.add('hidden');
@@ -512,6 +583,70 @@ function init() {
         copyText(urls.join('\n'), `已复制 ${urls.length} 条地址`);
     });
 
+    /** 打包下载：服务端抓图打 zip，浏览器收到 blob 后另存。 */
+    const downloadArchive = async () => {
+        if (! payload || ! imagesEndpoint) {
+            return;
+        }
+
+        // 老记录里可能只有 images（没有 image_items），这里两种都兜住
+        const items = (payload.image_items ?? []).map((item) => item?.url).filter(Boolean);
+        const urls = items.length > 0
+            ? items
+            : (payload.images ?? []).filter((url) => typeof url === 'string' && url !== '');
+
+        if (urls.length === 0) {
+            toast('当前没有可打包的图片', 'error');
+
+            return;
+        }
+
+        const button = find('sv-images-zip');
+        const original = button.textContent;
+
+        button.disabled = true;
+        button.textContent = '打包中…';
+
+        try {
+            const response = await fetch(imagesEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/zip, application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    urls,
+                    name: payload.note_id || payload.title || 'xiaohongshu-images',
+                }),
+            });
+
+            if (! response.ok) {
+                const detail = await response.json().catch(() => ({}));
+                throw new Error(detail.message || `打包失败（HTTP ${response.status}）`);
+            }
+
+            const blob = await response.blob();
+            const href = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = href;
+            link.download = `${payload.note_id || 'xiaohongshu-images'}.zip`;
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(href), 10000);
+
+            toast(`已打包 ${urls.length} 张图片`);
+        } catch (error) {
+            toast(error.message || '打包失败，请稍后重试', 'error');
+        } finally {
+            button.disabled = false;
+            button.textContent = original;
+        }
+    };
+
+    find('sv-images-zip').addEventListener('click', downloadArchive);
     find('sv-history-clear').addEventListener('click', clearHistory);
 
     loadHistory();

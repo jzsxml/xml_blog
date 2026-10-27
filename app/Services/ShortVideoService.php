@@ -532,6 +532,7 @@ class ShortVideoService
         $images = $this->stringList($data['images'] ?? null);
         $livePhotos = $this->livePhotoList($data['live_photo'] ?? null);
         $title = trim((string) ($data['title'] ?? $data['desc'] ?? ''));
+        $noteId = trim((string) ($data['note_id'] ?? ''));
 
         // 上游有时会返回 code=200 但内容全空（例如抖音兜底版拿不到作品），
         // 此时必须按失败处理，否则前端会显示「解析成功」却没有任何素材。
@@ -562,12 +563,18 @@ class ShortVideoService
             'platform_label' => self::PLATFORMS[$key]['label'],
             'type' => $type,
             'type_label' => self::TYPES[$type],
+            'note_id' => $noteId,
             'title' => $title,
             'desc' => trim((string) ($data['desc'] ?? '')),
+            'published_at' => trim((string) ($data['published_at'] ?? '')),
+            'ip_location' => trim((string) ($data['ip_location'] ?? '')),
+            'tags' => $this->stringList($data['tags'] ?? null),
+            'stats' => $this->stats($data['stats'] ?? null),
             'author' => [
                 'name' => (string) ($data['author']['name'] ?? ''),
                 'id' => (string) ($data['author']['id'] ?? ''),
                 'avatar' => (string) ($data['author']['avatar'] ?? ''),
+                'url' => (string) ($data['author']['url'] ?? ''),
             ],
             'cover' => (string) ($data['cover'] ?? ''),
             'music' => [
@@ -587,6 +594,7 @@ class ShortVideoService
             ))),
             'video_id' => (string) ($data['video_id'] ?? ''),
             'images' => $images,
+            'image_items' => $this->imageItems($data['image_items'] ?? null, $images, $noteId),
             'live_photos' => $livePhotos,
             'source_url' => $url,
             'note' => $videoNote,
@@ -613,6 +621,110 @@ class ShortVideoService
             $value,
             static fn (mixed $item): bool => is_string($item) && trim($item) !== '',
         ));
+    }
+
+    /**
+     * 互动数据：只保留字符串化的计数，缺省为空串。
+     *
+     * @return array<string, string>
+     */
+    protected function stats(mixed $value): array
+    {
+        $value = is_array($value) ? $value : [];
+        $stats = [];
+
+        foreach (['liked', 'collected', 'comments', 'shared'] as $key) {
+            $stats[$key] = trim((string) ($value[$key] ?? ''));
+        }
+
+        return $stats;
+    }
+
+    /**
+     * 结构化图片列表：序号 / 原图地址 / 宽高 / 实况视频 / 逐张下载地址。
+     *
+     * 老平台只给 images 字符串数组，这里统一补齐成同样的结构，
+     * 前端只按一套数据渲染即可。
+     *
+     * @param  list<string>  $images
+     * @return list<array<string, mixed>>
+     */
+    protected function imageItems(mixed $value, array $images, string $noteId): array
+    {
+        $items = [];
+
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+
+                $url = trim((string) ($item['url'] ?? ''));
+
+                if (preg_match('#^https?://#i', $url) !== 1) {
+                    continue;
+                }
+
+                $items[] = [
+                    'index' => count($items) + 1,
+                    'url' => $url,
+                    'width' => (int) ($item['width'] ?? 0),
+                    'height' => (int) ($item['height'] ?? 0),
+                    'live' => filled($item['live'] ?? null) ? (string) $item['live'] : null,
+                ];
+            }
+        }
+
+        if ($items === []) {
+            foreach ($images as $url) {
+                $items[] = [
+                    'index' => count($items) + 1,
+                    'url' => $url,
+                    'width' => 0,
+                    'height' => 0,
+                    'live' => null,
+                ];
+            }
+        }
+
+        foreach ($items as $index => $item) {
+            $items[$index]['download_url'] = $this->imageDownloadUrl(
+                (string) $item['url'],
+                $this->imageFilename($noteId, (int) $item['index']),
+            );
+        }
+
+        return $items;
+    }
+
+    /**
+     * 单张图片的下载地址：仍走预览代理，额外带上 attachment 标记与文件名。
+     */
+    public function imageDownloadUrl(string $url, string $filename = ''): ?string
+    {
+        if (! $this->isStreamableUrl($url)) {
+            return null;
+        }
+
+        $expires = now()->addSeconds(max(60, (int) config('short_video.stream_ttl', 21600)))->timestamp;
+
+        return route('api.tools.short-video.stream', [
+            'url' => $url,
+            'e' => $expires,
+            'sig' => $this->streamSignature($url, $expires),
+            'dl' => 1,
+            'fn' => $filename !== '' ? $filename : 'image.jpg',
+        ]);
+    }
+
+    /**
+     * 图片文件名：笔记 ID + 序号，便于按笔记归档。
+     */
+    protected function imageFilename(string $noteId, int $index): string
+    {
+        $prefix = $noteId !== '' ? $noteId : 'xiaohongshu';
+
+        return $prefix.'-'.str_pad((string) $index, 2, '0', STR_PAD_LEFT).'.jpg';
     }
 
     /**

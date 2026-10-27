@@ -35,6 +35,7 @@
         <h1 class="mt-3 text-2xl font-bold text-slate-900">短视频去水印解析</h1>
         <p class="mt-1.5 text-sm text-slate-500">
             粘贴短视频分享链接，服务端解析出无水印视频直链、封面、作者与背景音乐；支持图集与实况图。
+            小红书图文笔记会额外抓取发布时间、IP 属地、话题标签与互动数据，图片可逐张或打包下载。
         </p>
     </header>
 
@@ -42,6 +43,7 @@
 
         <div data-tool
              data-endpoint="{{ route('api.tools.short-video') }}"
+             data-images-endpoint="{{ route('api.tools.short-video.images') }}"
              data-captcha-endpoint="{{ route('api.tools.video.captcha') }}"
              data-records-endpoint="{{ route('api.tools.records') }}"
              class="space-y-5">
@@ -137,6 +139,10 @@
                         <h2 id="sv-title" class="text-lg font-semibold leading-snug text-slate-900"></h2>
                         <p id="sv-desc" class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-500"></p>
 
+                        {{-- 图文笔记的采集信息：发布时间 / IP 属地 / 互动数据 / 话题标签 --}}
+                        <p id="sv-stats" class="mt-2.5 text-xs text-slate-400"></p>
+                        <div id="sv-tags" class="mt-2 flex flex-wrap gap-1.5"></div>
+
                         <div id="sv-badges" class="mt-3 flex flex-wrap gap-1.5"></div>
 
                         <div id="sv-author" class="mt-4 flex items-center gap-2.5"></div>
@@ -185,9 +191,13 @@
                 <div id="sv-images-card" class="tool-card hidden">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="tool-label mb-0">图集 / 实况图</label>
-                        <span id="sv-images-count" class="text-xs text-slate-400"></span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="sv-images-count" class="text-xs text-slate-400"></span>
+                            <button type="button" id="sv-images-zip" class="tool-chip hidden">打包下载全部图片</button>
+                        </div>
                     </div>
                     <div id="sv-images" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+                    <p class="tool-hint">逐张「下载」走本站代理另存为；「打包下载」由服务端抓图后打成一个 zip，直链过期时重新解析即可。</p>
                 </div>
             </section>
 

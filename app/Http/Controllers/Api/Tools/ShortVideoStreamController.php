@@ -49,6 +49,13 @@ class ShortVideoStreamController extends Controller
             'X-Accel-Buffering' => 'no',
         ];
 
+        // 图片 / 视频「另存为」：带 dl=1 时按附件下载，文件名由前端传入（此处清洗）
+        if ($request->boolean('dl')) {
+            $fallback = str_starts_with((string) $meta['type'], 'image/') ? 'image.jpg' : 'media';
+            $headers['Content-Disposition'] = 'attachment; filename="'
+                .$this->downloadName((string) $request->query('fn', ''), $fallback).'"';
+        }
+
         if ($meta['length'] !== null) {
             $headers['Content-Length'] = $meta['length'];
         }
@@ -153,6 +160,17 @@ class ShortVideoStreamController extends Controller
             'length' => isset($captured['content-length']) ? (string) $captured['content-length'] : null,
             'range' => isset($captured['content-range']) ? (string) $captured['content-range'] : null,
         ];
+    }
+
+    /**
+     * 清洗下载文件名：只保留中英文、数字与少量符号，避免头注入与非法字符。
+     */
+    protected function downloadName(string $raw, string $fallback): string
+    {
+        $name = preg_replace('/[^\p{Han}\p{L}\p{N}._-]+/u', '-', $raw) ?? '';
+        $name = trim($name, '-._');
+
+        return $name !== '' ? mb_substr($name, 0, 80) : $fallback;
     }
 
     /**
