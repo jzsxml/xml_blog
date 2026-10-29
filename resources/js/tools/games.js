@@ -61,10 +61,15 @@ const CATALOG = [
 ];
 
 /**
- * 用 glob 惰性加载每个游戏模块：每个文件单独分包，点开哪个才加载哪个。
+ * 用 glob 静态引入全部游戏模块：源码仍是每个游戏一个文件，但打包时合并进本入口。
+ *
+ * 这里刻意不用「点击时动态 import()」：Vite 的动态加载会先插 <link rel="modulepreload">，
+ * 只要其中任意一个 link 触发 error 就把整个 import 判死；夸克 / UC 一类内核会误报
+ * error（云端加速还会改写 chunk 请求），表现就是「点哪个游戏都提示加载失败」。
+ * 合并后本页入口约 290 KB（gzip ~75 KB），只影响游戏页首屏，换取不再有动态请求。
  * 尚未移植完成的模块不会让构建失败，页面会提示「即将上线」。
  */
-const LOADERS = import.meta.glob('./games/*.js');
+const LOADERS = import.meta.glob('./games/*.js', { eager: true });
 
 const GAMES = CATALOG.map(([id, name]) => ({
     id,
@@ -131,7 +136,7 @@ function init() {
         cleanup = null;
     };
 
-    const open = async (entry) => {
+    const open = (entry) => {
         if (activeId === entry.id) {
             return;
         }
@@ -167,37 +172,22 @@ function init() {
             return;
         }
 
-        descEl.textContent = '正在加载…';
+        // 模块已在打包时静态引入，这里只取一次引用；缓存避免重复执行模块内的准备工作
+        const module = cache.get(entry.id) ?? entry.load;
 
-        let module;
-
-        try {
-            module = cache.get(entry.id) ?? await entry.load();
-
-            if (cache.has(entry.id) === false) {
-                cache.set(entry.id, module);
-            }
-        } catch (error) {
-            if (current === token) {
-                descEl.textContent = '这个游戏加载失败了，刷新页面或换一个再试。';
-                console.error('游戏模块加载失败', entry.id, error);
-            }
-
-            return;
-        }
-
-        // 加载期间用户已经切到别的游戏，丢弃这次挂载
         if (current !== token) {
             return;
         }
 
-        const game = module.default;
+        const game = module?.default;
 
         if (! game || typeof game.mount !== 'function') {
             descEl.textContent = '这个游戏暂时不可用。';
 
             return;
         }
+
+        cache.set(entry.id, module);
 
         nameEl.textContent = game.name ?? entry.name;
         descEl.textContent = game.desc ?? '';
@@ -210,7 +200,17 @@ function init() {
         }));
         renderList(game.how ?? [], howEl);
 
-        cleanup = game.mount(stage) ?? null;
+        try {
+            cleanup = game.mount(stage) ?? null;
+        } catch (error) {
+            // 挂载异常以前会变成未捕获的 Promise 异常：页面空白且没有任何提示
+            console.error('游戏挂载失败', entry.id, error);
+            stage.replaceChildren();
+            descEl.textContent = '这个游戏启动失败了，换一个试试。';
+
+            return;
+        }
+
         stage.dataset.activeGame = game.id ?? entry.id;
     };
 
