@@ -403,6 +403,13 @@ function init() {
     const score = root.querySelector('#md-score');
     const timerEl = root.querySelector('#md-timer');
 
+    // 页面模板和脚本版本可能不同步（比如 CDN/浏览器缓存了旧 HTML），缺控件时直接退出，
+    // 不要在半初始化的状态下继续跑生成逻辑，否则会抛 null.value 之类的异常。
+    if (! opsBox || ! list || ! status || ! score || ! timerEl
+        || ! generateButton || ! checkButton || ! revealButton || ! printButton || ! resetButton) {
+        return;
+    }
+
     let questions = [];
     let startedAt = 0;
     let timer = 0;
@@ -483,7 +490,7 @@ function init() {
 
     const generate = () => {
         const digits = Number(digitsSelect?.value) || 2;
-        const pages = Math.max(1, Number(pagesSelect.value) || 1);
+        const pages = Math.max(1, Number(pagesSelect?.value) || 1);
         const count = pages * PER_PAGE;
         const ops = readOps();
         const terms = Math.min(4, Math.max(2, Number(termsSelect?.value) || 2));
