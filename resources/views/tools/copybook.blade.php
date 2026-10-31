@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('title', '字帖生成器')
-@section('description', '在线生成田字格 / 米字格 / 回宫格字帖：输入汉字即可分页排版，支持逐字拼音、浅灰描红、空心描边与楷体宋体黑体，A4 打印或导出 PNG。')
+@section('description', '在线生成田字格 / 米字格 / 回宫格字帖：可直接选人教版（统编版）一至六年级上下册写字表按册填字，也可自行输入汉字，支持逐字拼音、浅灰描红、空心描边与楷体宋体黑体，A4 打印或导出 PNG。')
 
 @push('vite')
     @vite('resources/js/tools/copybook.js')
@@ -28,6 +28,15 @@
         <div class="grid gap-5 xl:grid-cols-[21rem_minmax(0,1fr)]">
             <div class="space-y-5">
                 <section class="tool-card space-y-3">
+                    <div>
+                        <label for="cb-grade" class="tool-label">按年级选字（统编版写字表）</label>
+                        <div class="flex gap-2">
+                            <select id="cb-grade" class="tool-input"></select>
+                            <button type="button" id="cb-grade-fill" class="tool-btn-ghost whitespace-nowrap">填入本册</button>
+                        </div>
+                        <p class="tool-hint">人教版（统编版）一至六年级上下册「写字表」，点「填入本册」会覆盖下面的文本框，填入后仍可自行增删；与课本有出入时以课本为准。</p>
+                    </div>
+
                     <div>
                         <label for="cb-text" class="tool-label">要练的字</label>
                         <textarea id="cb-text" class="tool-area" style="min-height: 9rem"
@@ -107,6 +116,7 @@
 
         <section class="tool-card space-y-2 text-sm leading-relaxed text-slate-500">
             <h2 class="text-base font-semibold text-slate-900">说明</h2>
+            <p>· 「按年级选字」收录统编版（人教版）一至六年级上下册的「写字表（会写字）」，共约 2500 字，按册填入输入框后仍可自行增删；整理稿与课本个别出入时以课本为准。</p>
             <p>· 字体调用系统自带的楷体 / 宋体 / 黑体：Windows 与 macOS 一般都有，缺少对应字体时会回退到系统衬线体，笔画会略有差别。</p>
             <p>· 勾选「标注拼音」会请求一次本站的拼音接口，按字标注（多音字取默认读音）；接口不可用时会自动生成无拼音版本。</p>
             <p>· 打印会打开一个只含字帖的新窗口，按 A4 分页，不会带上网站导航；在打印对话框里选「另存为 PDF」即可得到电子版。</p>

@@ -13,6 +13,7 @@ import {
     resolveRepeat,
     toCharacters,
 } from './lib/copybook-utils.js';
+import { GRADE_BOOKS, findBookChars } from './lib/copybook-grades.js';
 import { download, initToolkit, postJson, showFeedback, toast } from './shared.js';
 
 /**
@@ -47,6 +48,8 @@ function init() {
 
     const endpoint = root.dataset.endpoint ?? '';
     const textInput = root.querySelector('#cb-text');
+    const gradeSelect = root.querySelector('#cb-grade');
+    const gradeFillButton = root.querySelector('#cb-grade-fill');
     const titleInput = root.querySelector('#cb-title');
     const repeatInput = root.querySelector('#cb-repeat');
     const cellSelect = root.querySelector('#cb-cell');
@@ -77,6 +80,10 @@ function init() {
     fillSelect(gridSelect, GRID_STYLES, 'tian');
     fillSelect(fontSelect, FONTS, 'kai');
     fillSelect(traceSelect, TRACE_STYLES, 'trace');
+
+    if (gradeSelect) {
+        fillSelect(gradeSelect, GRADE_BOOKS, 'g1a');
+    }
 
     let pages = [];
     let job = 0;
@@ -339,6 +346,22 @@ function init() {
     };
 
     generateButton.addEventListener('click', generate);
+
+    // 按年级选字：只填字表，不动其它设置；重复出现的字只留一次，避免同一页反复练同一个字
+    gradeFillButton?.addEventListener('click', () => {
+        const book = GRADE_BOOKS.find((item) => item.id === gradeSelect?.value);
+        const characters = Array.from(new Set(toCharacters(findBookChars(gradeSelect?.value ?? ''))));
+
+        if (characters.length === 0) {
+            showFeedback(status, '这一册暂时没有字表，请直接在输入框里输入要练的字。', 'error');
+
+            return;
+        }
+
+        textInput.value = characters.join('');
+        generate();
+        showFeedback(status, `已填入${book?.label ?? ''}写字表 ${characters.length} 个字，可以继续增删。`, 'ok');
+    });
 
     [textInput, titleInput].forEach((element) => element.addEventListener('input', schedule));
     [repeatInput, cellSelect, gridSelect, fontSelect, traceSelect, colorSelect, pinyinInput].forEach((element) =>
