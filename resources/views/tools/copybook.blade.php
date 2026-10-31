@@ -31,7 +31,9 @@
                     <div>
                         <label for="cb-grade" class="tool-label">按年级选字（统编版写字表）</label>
                         <div class="flex gap-2">
-                            <select id="cb-grade" class="tool-input"></select>
+                            <select id="cb-grade" class="tool-input">
+                                <option value="">加载中…</option>
+                            </select>
                             <button type="button" id="cb-grade-fill" class="tool-btn-ghost whitespace-nowrap">填入本册</button>
                         </div>
                         <p class="tool-hint">人教版（统编版）一至六年级上下册「写字表」，点「填入本册」会覆盖下面的文本框，填入后仍可自行增删；与课本有出入时以课本为准。</p>

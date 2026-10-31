@@ -82,6 +82,8 @@ function init() {
     fillSelect(traceSelect, TRACE_STYLES, 'trace');
 
     if (gradeSelect) {
+        // 先清掉模板里的「加载中…」占位，再按字库填充 12 册
+        gradeSelect.replaceChildren();
         fillSelect(gradeSelect, GRADE_BOOKS, 'g1a');
     }
 
