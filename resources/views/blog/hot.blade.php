@@ -33,7 +33,7 @@
             <h1 class="mt-3 text-2xl font-bold sm:text-3xl md:text-4xl">全网热榜</h1>
 
             <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                聚合 {{ $platforms->count() }} 个平台、共 {{ $totalItems }} 条榜单内容，每个平台先展示前 {{ $previewItems }} 条，
+                聚合 {{ $platforms->count() }} 个平台、共 {{ $totalItems }} 条榜单内容，每个平台先展示部分条目，
                 点「查看全部」可进入单平台完整榜单。
             </p>
             <p class="mt-3 text-xs text-slate-400">
