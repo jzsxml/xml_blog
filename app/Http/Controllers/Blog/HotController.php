@@ -11,9 +11,9 @@ use Illuminate\Http\Request;
 class HotController extends Controller
 {
     /**
-     * 聚合页每个平台预览的条目数。
+     * 聚合页每个平台默认展示的条目数（头条热榜等平台先展示前 15 个，其余点「查看全部」进单平台页）。
      */
-    public const PREVIEW_ITEMS = 8;
+    public const PREVIEW_ITEMS = 15;
 
     /**
      * 热榜聚合页：全部平台分区展示，也支持 ?platform=标识 只聚焦单个平台。
