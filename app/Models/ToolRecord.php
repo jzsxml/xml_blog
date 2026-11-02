@@ -32,6 +32,11 @@ class ToolRecord extends Model
         'video-process' => '视频处理',
         'web-fetch' => '网页抓取',
         'index-check' => '网站收录查询',
+        'pinyin' => '拼音转换',
+        'chinese-convert' => '简繁转换',
+        'rmb' => '人民币大写',
+        'm3u8' => 'm3u8 解析',
+        'music' => '音乐搜索',
     ];
 
     /**
@@ -116,6 +121,11 @@ class ToolRecord extends Model
         ]);
 
         static::prune($tool, $ip);
+
+        // 控制器已经写过记录时打个标记：接口中间件据此跳过，避免同一次失败在后台出现两条
+        if (app()->bound('request')) {
+            request()->attributes->set('tool_recorded', true);
+        }
 
         return $record;
     }

@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 text-sm leading-relaxed text-indigo-700">
-        <p class="font-medium">IP 地址查询、B 站视频解析、短视频去水印、VIP 视频解析、图片处理、PDF 工具、视频处理与网页抓取的每次调用都会写入这里，包含请求参数与完整返回结果。</p>
+        <p class="font-medium">在线工具接口的每次调用都会写入这里：成功时包含请求参数与完整返回结果；失败（参数校验不通过、被限流、上游报错、服务端异常）会记下状态与具体原因，一分钟内相同的失败只留一条。</p>
         <p class="mt-1.5">
             前台各工具页的「最近解析 / 最近查询」只展示访问者自己 IP 的记录，可点击回放当时的返回结果；
             每个 IP 在同一工具下最多保留 {{ \App\Models\ToolRecord::KEEP_PER_IP }} 条，超出后自动删除最旧的。

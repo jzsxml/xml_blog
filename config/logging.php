@@ -90,6 +90,19 @@ return [
             'replace_placeholders' => true,
         ],
 
+        /*
+         * 在线工具接口的运行日志（中间件 LogToolApiCall 写入）：
+         * 每个请求一行 JSON，含方法、路由、状态码、耗时、访客 IP 与错误详情，
+         * 便于在后台排查「某个工具一直报错」时定位是哪一步挂了。
+         */
+        'tools' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/tools.log'),
+            'level' => env('TOOL_LOG_LEVEL', 'info'),
+            'max_files' => (int) env('TOOL_LOG_DAYS', 30),
+            'replace_placeholders' => true,
+        ],
+
         'papertrail' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
