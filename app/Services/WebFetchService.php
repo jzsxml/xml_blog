@@ -139,17 +139,32 @@ final class WebFetchService
             $startedAt = microtime(true);
 
             $options = [
-                'stream' => true,
                 'allow_redirects' => false,
                 'http_errors' => false,
                 'verify' => true,
             ];
 
+            // 注意：Guzzle 在 allow_url_fopen=On 时会把 stream => true 的请求交给 StreamHandler，
+            // 而 StreamHandler 不接受 curl 选项，会直接抛
+            // 「Passing the "curl" request option to the stream handler is not supported」。
+            // 所以「钉 IP 的 curl 选项」与「stream 流式读取」只能二选一，优先保证 SSRF 防护。
             if ($guard['ip'] !== null && defined('CURLOPT_RESOLVE')) {
                 $options['curl'] = [
                     CURLOPT_RESOLVE => [sprintf('%s:%d:%s', $guard['host'], $guard['port'], $guard['ip'])],
                 ];
+            } else {
+                $options['stream'] = true;
             }
+
+            // 非流式读取时响应体会整段落进内存，这里在拿到响应头时先按 Content-Length 拦一道，
+            // 避免有人拿这个接口去抓几百 MB 的视频把 PHP 进程撑爆。
+            $options['on_headers'] = function ($response) use ($maxBytes): void {
+                $length = (int) ($response->getHeaderLine('Content-Length') ?: 0);
+
+                if ($length > $maxBytes * 8) {
+                    throw new InvalidArgumentException('目标响应体过大（'.Number::fileSize($length, 1).'），已停止抓取。');
+                }
+            };
 
             try {
                 $response = Http::withHeaders($requestHeaders)
@@ -159,6 +174,13 @@ final class WebFetchService
                     ->send($method, $current);
             } catch (ConnectionException $exception) {
                 throw new InvalidArgumentException($this->describeConnectionError($exception, $current));
+            } catch (Throwable $exception) {
+                // on_headers 里抛的尺寸提示会被 Guzzle 包一层，这里拆出来原样返回给访客
+                if ($exception->getPrevious() instanceof InvalidArgumentException) {
+                    throw $exception->getPrevious();
+                }
+
+                throw new InvalidArgumentException('抓取失败：'.$exception->getMessage());
             }
 
             $elapsedMs += (int) round((microtime(true) - $startedAt) * 1000);
