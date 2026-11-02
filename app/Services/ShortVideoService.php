@@ -104,7 +104,7 @@ class ShortVideoService
      * 快手需要 userId / kuaishou.web.cp.api_st，小红书需要 web_session / a1。
      */
     public const COOKIE_FIELDS = [
-        'douyin' => ['sessionid', 'sessionid_ss', 'odin_tt', 'passport_csrf_token', 'ttwid', 'msToken'],
+        'douyin' => ['sessionid', 'sessionid_ss', 'odin_tt', 'passport_csrf_token', 'ttwid', 'msToken', 'UIFID'],
         'kuaishou' => ['userId', 'kuaishou.web.cp.api_st', 'kuaishou.web.cp.api_ph', 'did'],
         'xiaohongshu' => ['web_session', 'a1', 'gid', 'id_token'],
     ];

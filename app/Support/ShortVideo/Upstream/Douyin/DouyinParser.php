@@ -226,7 +226,20 @@ class DouyinParser
             return $this->output(400, '链接格式错误，无法提取ID。处理后的链接: '.$url);
         }
 
-        // 依次尝试多个接口，返回第一个真正有素材的结果：
+        // 通道一：Web detail 接口（含 a_bogus 签名）。
+        // 抖音的分享页 SSR 已于近期下线，短链（v.douyin.com/xxx）只能走这条通道；
+        // 未配置 Cookie 时字节会以 Uifid Not Found 拦截，配置后成功率明显提高。
+        $detail = (new DouyinApiClient((string) $this->cookie))->detail($id);
+
+        if (is_array($detail)) {
+            $result = $this->formatData($detail);
+
+            if (! empty($result['url']) || ! empty($result['images']) || ! empty($result['live_photo'])) {
+                return $this->output(200, '解析成功', $result);
+            }
+        }
+
+        // 通道二：网页版「我的主页」弹层与分享页 SSR，分享页已很少返回数据，仅作兜底。
         // 1. 网页版「我的主页」弹层，登录态下最稳定；未登录时通常拿不到 videoDetail。
         // 2. 分享页（SSR），免登录可用，但必须使用移动端 UA，否则会返回 JS 风控页。
         $endpoints = [
@@ -261,7 +274,13 @@ class DouyinParser
             }
         }
 
-        return $this->output(404, '解析失败，未找到有效内容');
+        // 抖音的风控（Uifid Not Found）没法靠签名单独绕过，站点必须提供浏览器 Cookie。
+        // 这里把原因说清楚，避免只显示「解析失败」让人以为链接有问题。
+        if (trim((string) $this->cookie) === '') {
+            return $this->output(404, '抖音已启用风控：本站未配置 Cookie，请在 .env 中设置 SHORT_VIDEO_DOUYIN_COOKIE（浏览器登录抖音后复制完整 Cookie，需包含 UIFID）');
+        }
+
+        return $this->output(404, '抖音解析失败，Cookie 可能已过期，请更新 .env 中的 SHORT_VIDEO_DOUYIN_COOKIE 后重试');
     }
 
     /**
@@ -347,7 +366,9 @@ class DouyinParser
             'music' => [
                 'title' => $detail['music']['musicName'] ?? ($detail['music']['title'] ?? ''),
                 'author' => $detail['music']['ownerNickname'] ?? ($detail['music']['author'] ?? ''),
-                'url' => $detail['music']['playUrl']['uri'] ?? ($detail['music']['play_url']['uri'] ?? ''),
+                'url' => $detail['music']['playUrl']['uri']
+                    ?? ($detail['music']['play_url']['url_list'][0]
+                    ?? ($detail['music']['play_url']['uri'] ?? '')),
                 'cover' => $detail['music']['coverThumb']['urlList'][0] ?? ($detail['music']['cover_thumb']['url_list'][0] ?? ''),
             ],
         ];
@@ -507,9 +528,9 @@ class DouyinParser
         if (isset($detail['video']['bitRateList']) && is_array($detail['video']['bitRateList'])) {
             $bitRateList = $detail['video']['bitRateList'];
 
-            // 按 bitRate 降序排序
+            // 按码率降序排序（detail 接口返回 snake_case 的 bit_rate）
             usort($bitRateList, function ($a, $b) {
-                return ($b['bitRate'] ?? 0) - ($a['bitRate'] ?? 0);
+                return ($b['bitRate'] ?? $b['bit_rate'] ?? 0) - ($a['bitRate'] ?? $a['bit_rate'] ?? 0);
             });
 
             // 遍历寻找合适的链接

@@ -208,6 +208,13 @@
                     · 平台接口随时可能调整，解析失败时请先确认链接是否有效；各平台接口的可用性由上游项目维护。
                 </p>
                 <p>
+                    · 抖音已不再输出分享页数据，本站改为直连 Web 接口并自行生成 <code>a_bogus</code> 签名；
+                    字节风控还要求有效的 <code>UIFID</code>，因此需要在 <code>.env</code> 配置
+                    <code>SHORT_VIDEO_DOUYIN_COOKIE</code>（登录抖音后把请求头里的 Cookie 整段复制），
+                    否则会提示「本站未配置 Cookie」。短链 <code>v.douyin.com/xxx</code> 与长链
+                    <code>douyin.com/video/xxx</code> 都可以直接粘贴。
+                </p>
+                <p>
                     · <strong>合规提示：</strong>解析结果仅用于个人学习、研究与作品备份，素材著作权归原作者与平台所有，
                     请勿用于去除他人作品标识后二次发布或任何商业用途。
                 </p>
