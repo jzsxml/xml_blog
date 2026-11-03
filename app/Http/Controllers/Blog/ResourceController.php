@@ -9,6 +9,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResourceController extends Controller
@@ -67,6 +70,33 @@ class ResourceController extends Controller
         return view('blog.resource-detail', [
             'resource' => $resource,
             'related' => $related,
+        ]);
+    }
+
+    /**
+     * 在线查看 PDF：内联返回（浏览器自带阅读器打开），不计入下载次数。
+     *
+     * 用 response()->file() 而不是 disk->response()，前者支持 Range 请求，
+     * 大文件才能边加载边翻页，而不是整本下载完才显示。
+     */
+    public function preview(Resource $resource): BinaryFileResponse|RedirectResponse
+    {
+        abort_unless($resource->isPublished(), 404);
+
+        $disk = Storage::disk('local');
+
+        abort_unless($resource->isPdf() && $disk->exists($resource->file_path), 404, '文件不存在或已被清理。');
+
+        $name = $resource->original_name ?: basename((string) $resource->file_path);
+
+        return response()->file($disk->path($resource->file_path), [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                'inline',
+                $name,
+                Str::ascii($name) ?: 'preview.pdf',
+            ),
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

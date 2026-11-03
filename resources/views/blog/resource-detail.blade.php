@@ -130,10 +130,39 @@
                                 <span class="mx-1.5 text-slate-300">·</span>{{ $resource->humanSize() }}
                             </p>
                         </div>
-                        <a href="{{ $resource->downloadUrl() }}" rel="nofollow" class="tool-btn">下载文件</a>
+                        <div class="flex flex-wrap gap-2">
+                            @if ($resource->isPdf())
+                                <a href="{{ route('resources.preview', $resource) }}" target="_blank" rel="noopener"
+                                   class="tool-btn">在线阅读</a>
+                            @endif
+                            <a href="{{ $resource->downloadUrl() }}" rel="nofollow" class="tool-btn">下载文件</a>
+                        </div>
                     </div>
                 @endif
             </header>
+
+            @if ($resource->isPdf())
+                <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+                        <h2 class="text-base font-semibold text-slate-900">在线阅读</h2>
+                        <div class="flex items-center gap-4 text-xs">
+                            <a href="{{ route('resources.preview', $resource) }}" target="_blank" rel="noopener"
+                               class="font-medium text-indigo-600 hover:underline">新窗口打开 ↗</a>
+                            <a href="{{ $resource->downloadUrl() }}" rel="nofollow"
+                               class="font-medium text-slate-500 hover:text-indigo-600">下载 PDF</a>
+                        </div>
+                    </div>
+
+                    <p class="border-b border-slate-100 px-5 py-2 text-xs text-slate-400 sm:hidden">
+                        手机上内嵌阅读器受系统限制，建议点右上角「新窗口打开」查看。
+                    </p>
+
+                    <iframe src="{{ route('resources.preview', $resource) }}#view=FitH"
+                            title="{{ $resource->title }} 在线阅读"
+                            loading="lazy"
+                            class="h-[70vh] min-h-[420px] w-full bg-slate-50"></iframe>
+                </section>
+            @endif
 
             @if (filled(trim(strip_tags((string) $resource->content))))
                 <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

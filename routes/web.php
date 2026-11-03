@@ -81,6 +81,7 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/resources', [ResourceController::class, 'index'])->name('resources.index');
 Route::get('/resources/{resource:slug}', [ResourceController::class, 'show'])->name('resources.show');
 Route::get('/resources/{resource:slug}/go', [ResourceController::class, 'go'])->name('resources.go');
+Route::get('/resources/{resource:slug}/preview', [ResourceController::class, 'preview'])->name('resources.preview');
 Route::get('/download/{resource:slug}', [ResourceController::class, 'download'])->name('resources.download');
 
 // 收藏夹：链接由后台「收藏夹管理」维护，可按标签筛选

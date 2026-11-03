@@ -210,6 +210,16 @@ class Resource extends Model
         return filled($this->file_path);
     }
 
+    /**
+     * 是否可以直接在浏览器里查看的 PDF 文件。
+     */
+    public function isPdf(): bool
+    {
+        return ! $this->isNetdisk()
+            && strtolower((string) $this->extension) === 'pdf'
+            && $this->hasLocalFile();
+    }
+
     public function sourceLabel(): string
     {
         return self::SOURCE_TYPES[$this->source_type] ?? '未知来源';
