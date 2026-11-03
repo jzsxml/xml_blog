@@ -19,4 +19,7 @@ return [
 
     // 未完成的上传目录保留时间（秒），超时由下一次上传机会性清理
     'temp_ttl' => max(600, (int) env('RESOURCE_UPLOAD_TTL', 3600)),
+
+    // 批量导入 PDF 电子书时的来源目录，缺省读 storage/app/imports/books
+    'books_source' => (string) env('BOOKS_SOURCE_DIR', storage_path('app/imports/books')),
 ];

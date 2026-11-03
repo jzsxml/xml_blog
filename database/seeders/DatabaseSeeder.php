@@ -214,6 +214,9 @@ class DatabaseSeeder extends Seeder
         // Laravel Artisan 命令速查（一篇长文），同样按 slug 幂等写入
         $this->call(LaravelCommandPostSeeder::class);
 
+        // PDF 电子书资源：文件缺失时自动跳过，不会写出下载 404 的记录
+        $this->call(BookResourceSeeder::class);
+
         // 安全应急类文章（PHP2SHELL 等），同样按 slug 幂等写入
         $this->call(SecurityPostSeeder::class);
 

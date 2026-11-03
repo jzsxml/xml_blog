@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * 资源下载：文档、压缩包、安装包等文件，支持本地文件与网盘链接两种来源。
@@ -116,6 +118,7 @@ class Resource extends Model
         'title',
         'slug',
         'description',
+        'cover_image',
         'content',
         'source_type',
         'file_path',
@@ -287,6 +290,22 @@ class Resource extends Model
         }
 
         return $this->humanSize();
+    }
+
+    /**
+     * 封面图地址：兼容 public 站内路径、上传文件路径与外部链接。
+     */
+    public function coverUrl(): ?string
+    {
+        if (blank($this->cover_image)) {
+            return null;
+        }
+
+        if (Str::startsWith($this->cover_image, ['http://', 'https://', '//', '/'])) {
+            return $this->cover_image;
+        }
+
+        return Storage::disk('public')->url($this->cover_image);
     }
 
     /**

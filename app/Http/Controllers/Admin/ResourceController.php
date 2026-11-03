@@ -91,6 +91,10 @@ class ResourceController extends Controller
             }
         }
 
+        if ($cover = $this->storeCover($request)) {
+            $data['cover_image'] = $cover;
+        }
+
         $resource = Resource::create($data);
         $resource->tags()->sync(Tag::resolveIds($request->input('tags')));
 
@@ -137,6 +141,10 @@ class ResourceController extends Controller
         } elseif ($resource->hasLocalFile()) {
             // 由「本地文件」改为「网盘链接」时，清理已上传的文件
             $this->deleteFile($resource->file_path);
+        }
+
+        if ($cover = $this->storeCover($request)) {
+            $data['cover_image'] = $cover;
         }
 
         $resource->update($data);
@@ -273,6 +281,35 @@ class ResourceController extends Controller
     }
 
     /**
+     * 保存封面图到 public/images/resources，返回站内相对路径。
+     */
+    protected function storeCover(Request $request): ?string
+    {
+        if (! $request->hasFile('cover_file')) {
+            return null;
+        }
+
+        $file = $request->file('cover_file');
+
+        if (! $file->isValid()) {
+            return null;
+        }
+
+        $directory = public_path('images/resources');
+
+        if (! is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $name = Str::random(16).'.'.$extension;
+
+        $file->move($directory, $name);
+
+        return '/images/resources/'.$name;
+    }
+
+    /**
      * 删除存储的本地文件。
      */
     protected function deleteFile(?string $path): void
@@ -299,6 +336,8 @@ class ResourceController extends Controller
             'slug' => ['nullable', 'string', 'max:255'],
             'source_type' => ['required', 'string', Rule::in(array_keys(Resource::SOURCE_TYPES))],
             'description' => ['nullable', 'string', 'max:500'],
+            'cover_image' => ['nullable', 'string', 'max:500'],
+            'cover_file' => ['nullable', 'image', 'max:4096'],
             'content' => ['nullable', 'string'],
             'size_label' => ['nullable', 'string', 'max:50'],
             'netdisk_provider' => [
@@ -373,6 +412,8 @@ class ResourceController extends Controller
             'slug' => '链接别名',
             'source_type' => '资源来源',
             'description' => '简介',
+            'cover_image' => '封面图',
+            'cover_file' => '封面图',
             'content' => '资源介绍',
             'size_label' => '文件大小说明',
             'netdisk_provider' => '网盘',
@@ -386,7 +427,12 @@ class ResourceController extends Controller
             'tags' => '标签',
         ]);
 
-        unset($data['file'], $data['upload_id'], $data['tags']);
+        unset($data['file'], $data['upload_id'], $data['tags'], $data['cover_file']);
+
+        // 表单里的封面要么是已有路径，要么留空表示不设置
+        if (array_key_exists('cover_image', $data)) {
+            $data['cover_image'] = filled($data['cover_image']) ? $data['cover_image'] : null;
+        }
 
         $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $resource?->id);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);

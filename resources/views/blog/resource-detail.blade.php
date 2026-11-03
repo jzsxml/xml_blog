@@ -38,9 +38,15 @@
         <article class="min-w-0">
             <header class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div class="flex items-start gap-4">
-                    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br {{ $typeColors[$resource->typeKey()] ?? $typeColors['other'] }} text-xs font-bold text-white">
-                        {{ $resource->iconLabel() }}
-                    </span>
+                    @if ($resource->coverUrl())
+                        <img src="{{ $resource->coverUrl() }}" alt="{{ $resource->title }} 封面"
+                             width="120" height="160" decoding="async"
+                             class="hidden h-40 w-[7.5rem] shrink-0 rounded-xl border border-slate-100 object-cover shadow-sm sm:block">
+                    @else
+                        <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br {{ $typeColors[$resource->typeKey()] ?? $typeColors['other'] }} text-xs font-bold text-white">
+                            {{ $resource->iconLabel() }}
+                        </span>
+                    @endif
 
                     <div class="min-w-0 flex-1">
                         <h1 class="text-2xl font-bold leading-snug text-slate-900">{{ $resource->title }}</h1>

@@ -122,6 +122,14 @@
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($resources as $resource)
                 <article class="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+                    @if ($resource->coverUrl())
+                        <a href="{{ $resource->detailUrl() }}" tabindex="-1" aria-hidden="true"
+                           class="mb-4 block h-40 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+                            <img src="{{ $resource->coverUrl() }}" alt="" width="300" height="400"
+                                 loading="lazy" decoding="async" class="h-full w-full object-cover">
+                        </a>
+                    @endif
+
                     <div class="flex items-start gap-3">
                         <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br {{ $typeColors[$resource->typeKey()] ?? $typeColors['other'] }} text-[11px] font-bold text-white">
                             {{ $resource->iconLabel() }}

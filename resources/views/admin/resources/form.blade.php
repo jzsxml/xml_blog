@@ -167,6 +167,30 @@
             </div>
 
             <div>
+                <label for="cover_file" class="mb-1.5 block text-sm font-medium text-slate-600">封面图</label>
+
+                <div class="flex items-start gap-4">
+                    <div class="grid h-32 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                        @if ($resource->coverUrl())
+                            <img src="{{ $resource->coverUrl() }}" alt="封面预览" class="h-full w-full object-cover">
+                        @else
+                            <span class="px-2 text-center text-xs text-slate-400">暂无封面</span>
+                        @endif
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                        <input id="cover_file" type="file" name="cover_file" accept="image/*"
+                               class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:text-white">
+                        <input type="hidden" name="cover_image" value="{{ old('cover_image', $resource->cover_image) }}">
+                        <p class="mt-1.5 text-xs text-slate-400">建议使用 3:4 竖版图（书籍封面效果最好），上传后会显示在资源卡片与详情页。</p>
+                        @error('cover_file')
+                            <p class="mt-1.5 text-xs text-rose-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            <div>
                 <label for="resource-content-editor" class="mb-1.5 block text-sm font-medium text-slate-600">资源介绍</label>
 
                 <div id="resource-content-editor" data-placeholder="详细介绍资源内容、版本、安装步骤与注意事项…"
