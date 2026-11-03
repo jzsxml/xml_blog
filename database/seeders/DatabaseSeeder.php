@@ -211,6 +211,9 @@ class DatabaseSeeder extends Seeder
         // 10 篇技术文章（Laravel / ThinkPHP / 前端），按 slug 幂等写入
         $this->call(TechPostSeeder::class);
 
+        // Laravel Artisan 命令速查（一篇长文），同样按 slug 幂等写入
+        $this->call(LaravelCommandPostSeeder::class);
+
         // 安全应急类文章（PHP2SHELL 等），同样按 slug 幂等写入
         $this->call(SecurityPostSeeder::class);
 
