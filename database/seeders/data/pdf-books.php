@@ -26,7 +26,7 @@ return [
     [
         'title' => 'JavaScript & jQuery 教程',
         'slug' => 'javascript-jquery-tutorial',
-        'original_name' => 'Javascript&jQuery教程_20141027.pdf',
+        'original_name' => 'Javascript_jQuery教程_20141027.pdf',
         'cover' => '/images/resources/javascript-jquery-tutorial.webp',
         'tags' => 'PDF, 前端, 电子书',
         'description' => '欢迎选择一种更高效的学习JavaScript和jQuery的方式。你是一名JavaScript新手?或是您曾经向自己的Web页面上添加过一些脚本，但想以一种更好的方式来实现它们？本书非常适合您。本书不仅向您展示如何阅读和编写JavaScript代码，同时还会以一种简单且视觉化的……',

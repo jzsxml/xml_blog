@@ -109,17 +109,49 @@ class BookResourceSeeder extends Seeder
     }
 
     /**
-     * 从待导入目录按原文件名复制 PDF。
+     * 从待导入目录复制 PDF。
+     *
+     * 文件名里的 & # ? 等字符经常被面板、FTP、网盘拒绝或被自动改写
+     * （例如 Javascript&jQuery.pdf 变成 Javascript_jQuery.pdf），
+     * 所以按名字找不到时再按「归一化后的文件名」匹配一次，避免整本书被跳过。
      */
     protected function copyFromSource(string $originalName, string $target): bool
     {
-        $source = $this->sourceDirectory().DIRECTORY_SEPARATOR.$originalName;
+        $source = $this->findSource($originalName);
 
-        if (! is_file($source)) {
-            return false;
+        return $source !== null && copy($source, $target);
+    }
+
+    /**
+     * 在待导入目录里定位文件：先精确匹配，再忽略特殊字符匹配。
+     */
+    protected function findSource(string $originalName): ?string
+    {
+        $directory = $this->sourceDirectory();
+        $exact = $directory.DIRECTORY_SEPARATOR.$originalName;
+
+        if (is_file($exact)) {
+            return $exact;
         }
 
-        return copy($source, $target);
+        $wanted = $this->normalizeName($originalName);
+
+        foreach (glob($directory.DIRECTORY_SEPARATOR.'*') ?: [] as $file) {
+            if (is_file($file) && $this->normalizeName(basename($file)) === $wanted) {
+                return $file;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 去掉文件名里的标点与空白，只保留汉字、字母、数字与点。
+     * 这样 & 换成 _、空格换成 -、全角改半角之后仍然能对上。
+     */
+    protected function normalizeName(string $name): string
+    {
+        return mb_strtolower((string) preg_replace('/[^\p{Han}A-Za-z0-9.]+/u', '', $name));
     }
 
     /**
