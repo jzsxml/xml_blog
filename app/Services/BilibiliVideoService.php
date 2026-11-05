@@ -225,7 +225,8 @@ class BilibiliVideoService
     }
 
     /**
-     * 识别地址：支持视频链接、BV / av 号、番剧链接与 ep / ss 号、b23.tv 短链。
+     * 识别地址：支持视频链接、BV / av 号、番剧链接与 ep / ss 号、b23.tv 短链，
+     * 也支持直接粘贴 App 的分享文案（「【标题】 https://b23.tv/xxxx」）。
      *
      * @return array{type: string, bvid: ?string, aid: ?int, epid: ?int, page: int, web_url: string}
      */
@@ -236,6 +237,9 @@ class BilibiliVideoService
         if ($value === '') {
             throw new InvalidArgumentException('请输入 B 站视频地址、BV 号或 av 号。');
         }
+
+        // 先处理分享文案：整段文字里只留 B 站链接，标题等噪音不参与后面的识别
+        $value = $this->extractLink($value);
 
         if (mb_strlen($value) > self::MAX_URL_LENGTH) {
             throw new InvalidArgumentException('地址过长，请粘贴完整的 B 站视频链接。');
@@ -299,6 +303,32 @@ class BilibiliVideoService
         }
 
         throw new InvalidArgumentException('无法识别该地址，请粘贴 B 站视频页面的链接、BV 号或 av 号。');
+    }
+
+    /**
+     * 从整段分享文案里取出 B 站链接。
+     *
+     * App 分享出来的是「【标题 - 哔哩哔哩】 https://b23.tv/xxxx」这种文字，
+     * 直接丢给后面的正则匹配不到，所以先把链接挑出来；没有链接时原样返回，
+     * 交给后面的 BV / av / ep / ss 识别处理。
+     */
+    protected function extractLink(string $text): string
+    {
+        if (! preg_match('#https?://#i', $text)) {
+            return $text;
+        }
+
+        // 短链：https://b23.tv/oGMGR4e（后面的 ?share_medium=... 用不上，直接截断）
+        if (preg_match('#https?://(?:[\w-]+\.)*b23\.tv/[0-9A-Za-z]+#i', $text, $matched)) {
+            return $matched[0];
+        }
+
+        // 正式链接：保留 ?p=2 这类参数，遇到中文标点或引号就停
+        if (preg_match('#https?://(?:[\w-]+\.)*bilibili\.com/[^\s，。；：、！？（）()【】《》「」"\']+#iu', $text, $matched)) {
+            return $matched[0];
+        }
+
+        return $text;
     }
 
     /**

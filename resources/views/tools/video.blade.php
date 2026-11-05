@@ -44,6 +44,7 @@
                     <label for="video-url" class="tool-label mb-0">视频地址</label>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" class="tool-chip" data-sample="链接" data-sample-target="#video-url">链接示例</button>
+                        <button type="button" class="tool-chip" data-sample="分享文案" data-sample-target="#video-url">分享文案</button>
                         <button type="button" class="tool-chip" data-sample="bv" data-sample-target="#video-url">BV 号示例</button>
                         <button type="button" class="tool-chip" data-sample="av" data-sample-target="#video-url">av 号示例</button>
                         <button type="button" class="tool-chip" data-clear="#video-url">清空</button>
@@ -52,10 +53,10 @@
 
                 <input id="video-url" type="text" data-input autocomplete="off" spellcheck="false"
                        class="tool-input mt-2 font-mono text-xs"
-                       placeholder="https://www.bilibili.com/video/BV1GJ411x7h7 或直接输入 BV1GJ411x7h7">
+                       placeholder="粘贴分享文案或链接，如「【标题】 https://b23.tv/xxxx」，也可直接输入 BV1GJ411x7h7">
 
                 <p class="tool-hint">
-                    支持视频页链接、BV / av 号、番剧链接与 ep / ss 号、b23.tv 短链；带 <code class="rounded bg-slate-100 px-1 py-0.5">&amp;p=2</code> 可指定分 P。
+                    直接粘贴 App 的分享文案即可，会自动去掉标题只留链接；也支持视频页链接、BV / av 号、番剧链接与 ep / ss 号、b23.tv 短链，带 <code class="rounded bg-slate-100 px-1 py-0.5">&amp;p=2</code> 可指定分 P。
                 </p>
 
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">

@@ -5,6 +5,7 @@ const SAMPLES = {
     链接: 'https://www.bilibili.com/video/BV1GJ411x7h7',
     bv: 'BV1GJ411x7h7',
     av: 'av80433022',
+    分享文案: '【【文明与地图】12个大模型扮演君主谁能带领人类走向星际文明？-哔哩哔哩】 https://b23.tv/oGMGR4e',
 };
 
 const HISTORY_LIMIT = 6;
@@ -13,6 +14,27 @@ const URL_DISPLAY_LIMIT = 120;
 
 function shortUrl(url) {
     return url.length > URL_DISPLAY_LIMIT ? `${url.slice(0, URL_DISPLAY_LIMIT)}…` : url;
+}
+
+/**
+ * 从 App 分享文案里取出 B 站链接：
+ * 「【标题 - 哔哩哔哩】 https://b23.tv/xxxx」→「https://b23.tv/xxxx」。
+ * 输入本身就是链接或 BV / av 号时原样返回。
+ */
+function extractLink(text) {
+    if (! /https?:\/\//i.test(text)) {
+        return text;
+    }
+
+    const short = text.match(/https?:\/\/[\w.-]*b23\.tv\/[0-9A-Za-z]+/i);
+
+    if (short) {
+        return short[0];
+    }
+
+    const full = text.match(/https?:\/\/[\w.-]*bilibili\.com\/[^\s，。；：、！？（）()【】《》「」"']+/iu);
+
+    return full ? full[0] : text;
 }
 
 function init() {
@@ -281,8 +303,25 @@ function init() {
         }
     };
 
+    // 粘贴整段分享文案时自动只留链接，省掉手动删标题
+    input.addEventListener('paste', () => {
+        setTimeout(() => {
+            const raw = input.value.trim();
+            const extracted = extractLink(raw);
+
+            if (extracted !== raw) {
+                input.value = extracted;
+            }
+        }, 0);
+    });
+
     const run = async () => {
-        const url = input.value.trim();
+        const raw = input.value.trim();
+        const url = extractLink(raw);
+
+        if (url !== raw) {
+            input.value = url;
+        }
 
         if (! url) {
             showFeedback(status, '请先粘贴 B 站视频地址或输入 BV / av 号。');
