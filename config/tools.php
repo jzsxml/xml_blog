@@ -271,6 +271,14 @@ return [
             'icon' => 'JWT',
             'color' => 'from-slate-700 to-indigo-700',
         ],
+        'tools.wechat' => [
+            'name' => '公众号文章转 Word',
+            'nav' => '公众号转 Word',
+            'desc' => '粘贴微信公众号文章链接或整段分享文案，自动抽取标题、作者与正文，下载图片并压缩，一键导出可编辑的 Word 文档（.docx）。',
+            'tags' => ['公众号', '转 Word', '正文提取'],
+            'icon' => 'W',
+            'color' => 'from-emerald-500 to-green-600',
+        ],
         'tools.color' => [
             'name' => '颜色与配色',
             'nav' => '颜色配色',
@@ -414,6 +422,7 @@ return [
             'tools.image',
             'tools.qrcode',
             'tools.pdf',
+            'tools.wechat',
             'tools.color',
         ],
         '生活' => [

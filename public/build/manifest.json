@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-osLSpzmF.css",
+    "file": "assets/app-DcOA6mLm.css",
     "name": "app",
     "names": [
       "app.css"
@@ -665,6 +665,15 @@
     "file": "assets/web-fetch-De7XYwf2.js",
     "name": "web-fetch",
     "src": "resources/js/tools/web-fetch.js",
+    "isEntry": true,
+    "imports": [
+      "_shared-pVM0hZZn.js"
+    ]
+  },
+  "resources/js/tools/wechat.js": {
+    "file": "assets/wechat-SlP4LO32.js",
+    "name": "wechat",
+    "src": "resources/js/tools/wechat.js",
     "isEntry": true,
     "imports": [
       "_shared-pVM0hZZn.js"

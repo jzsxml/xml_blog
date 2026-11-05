@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\Tools\VideoUploadController;
 use App\Http\Controllers\Api\Tools\VipVideoController;
 use App\Http\Controllers\Api\Tools\WeatherController;
 use App\Http\Controllers\Api\Tools\WebFetchController;
+use App\Http\Controllers\Api\Tools\WechatArticleController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -94,6 +95,11 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     Route::post('web-fetch', WebFetchController::class)
         ->middleware('throttle:20,1')
         ->name('api.tools.web-fetch');
+
+    // 公众号文章转 Word：要抓页面、下载图片再生成 docx，CPU 与网络都不便宜，限 5 次/分
+    Route::post('wechat-article', WechatArticleController::class)
+        ->middleware('throttle:5,1')
+        ->name('api.tools.wechat-article');
 
     // 网站收录查询：一次查询会并发抓四家搜索引擎的结果页，配额收紧到 10 次/分钟
     Route::post('index-check', IndexCheckController::class)

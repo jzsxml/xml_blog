@@ -166,6 +166,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::redirect('image-webp', '/tools/image', 301)->name('image-webp');
     Route::redirect('favicon', '/tools/image', 301)->name('favicon');
     Route::view('pdf', 'tools.pdf')->name('pdf');
+    Route::view('wechat', 'tools.wechat')->name('wechat');
     Route::view('video-process', 'tools.video-process')->name('video-process');
     // NCM 转 MP3 已并入「视频处理」，旧地址保留 301 跳转
     Route::redirect('ncm', '/tools/video-process', 301)->name('ncm');

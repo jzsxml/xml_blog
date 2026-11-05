@@ -25,6 +25,7 @@ export default defineConfig({
                 'resources/js/tools/image-webp.js',
                 'resources/js/tools/favicon.js',
                 'resources/js/tools/pdf.js',
+                'resources/js/tools/wechat.js',
                 'resources/js/tools/video-process.js',
                 'resources/js/tools/ncm.js',
                 'resources/js/tools/music.js',
