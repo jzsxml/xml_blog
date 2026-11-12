@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Tools;
 
 use App\Http\Controllers\Controller;
 use App\Services\MusicService;
+use App\Support\PinnedHttpClient;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -33,49 +34,46 @@ class MusicStreamController extends Controller
             '试听地址已失效，请重新获取。',
         );
 
-        // 用浏览器发来的同一段 Range 探测，保证下面透传的头与实际返回的内容一致
         $range = trim((string) $request->header('Range', ''));
-        $meta = $this->probe($url, $range);
+        $headers = $this->requestHeaders($range);
+        $client = PinnedHttpClient::openInternet();
+        $allow = static fn (string $candidate): bool => $music->isStreamable($candidate);
+
+        $meta = $client->probe($url, $headers, 10, 20, 5, $allow);
 
         abort_if($meta === null, 502, '平台试听地址已失效，请重新获取。');
 
         $status = $meta['status'] === 206 ? 206 : 200;
 
-        $headers = [
+        $responseHeaders = [
             'Content-Type' => $meta['type'] !== '' ? $meta['type'] : 'audio/mpeg',
             'Accept-Ranges' => 'bytes',
             'Content-Disposition' => 'inline',
-            // 试听过程中会连续发起多次 Range 请求，交给浏览器缓存更省事；
-            // 但地址是签名的、会过期，因此不让中间层缓存
             'Cache-Control' => 'private, max-age=0, no-transform',
             'X-Accel-Buffering' => 'no',
         ];
 
         if ($meta['length'] !== null) {
-            $headers['Content-Length'] = $meta['length'];
+            $responseHeaders['Content-Length'] = $meta['length'];
         }
 
         if ($meta['range'] !== null && $status === 206) {
-            $headers['Content-Range'] = $meta['range'];
+            $responseHeaders['Content-Range'] = $meta['range'];
         }
 
-        return response()->stream(function () use ($url, $range): void {
+        $streamUrl = $meta['url'];
+
+        return response()->stream(function () use ($client, $streamUrl, $headers, $allow): void {
             ignore_user_abort(true);
 
-            $ch = curl_init($url);
-
-            curl_setopt_array($ch, [
-                CURLOPT_HTTPHEADER => $this->requestHeaders($range),
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_MAXREDIRS => 5,
-                CURLOPT_CONNECTTIMEOUT => 10,
-                // 上游长时间不结束会一直占用 PHP-FPM worker，设置总超时与低速断流
-                CURLOPT_TIMEOUT => 120,
-                CURLOPT_LOW_SPEED_LIMIT => 1024,
-                CURLOPT_LOW_SPEED_TIME => 30,
-                CURLOPT_SSL_VERIFYPEER => true,
-                CURLOPT_SSL_VERIFYHOST => 2,
-                CURLOPT_WRITEFUNCTION => function ($ch, string $chunk): int {
+            $client->stream(
+                $streamUrl,
+                $headers,
+                10,
+                120,
+                5,
+                $allow,
+                function (string $chunk): int {
                     echo $chunk;
 
                     if (connection_aborted() !== 0) {
@@ -86,82 +84,12 @@ class MusicStreamController extends Controller
 
                     return strlen($chunk);
                 },
-            ]);
-
-            curl_exec($ch);
-        }, $status, $headers);
-    }
-
-    /**
-     * 探测试听地址的最终状态码与响应头。
-     *
-     * 平台直链可能经过多次 302 才落到 CDN，只保留最后一个响应块；正文读满 2KB 就断开，
-     * 避免为了取几个响应头把整首歌下完。
-     *
-     * @return array{status: int, type: string, length: ?string, range: ?string}|null
-     */
-    protected function probe(string $url, string $range): ?array
-    {
-        $current = [];
-        $captured = null;
-        $received = 0;
-
-        $ch = curl_init($url);
-
-        curl_setopt_array($ch, [
-            CURLOPT_HTTPHEADER => $this->requestHeaders($range),
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS => 5,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_HEADERFUNCTION => function ($ch, string $line) use (&$current, &$captured): int {
-                $trim = trim($line);
-
-                if ($trim === '') {
-                    return strlen($line);
-                }
-
-                if (stripos($trim, 'HTTP/') === 0) {
-                    $current = [];
-
-                    return strlen($line);
-                }
-
-                [$name, $value] = array_pad(explode(':', $trim, 2), 2, '');
-                $current[strtolower(trim($name))] = trim($value);
-                $captured = $current;
-
-                return strlen($line);
-            },
-            CURLOPT_WRITEFUNCTION => function ($ch, string $chunk) use (&$received): int {
-                $received += strlen($chunk);
-
-                return $received > 2048 ? -1 : strlen($chunk);
-            },
-        ]);
-
-        curl_exec($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        if ($status < 200 || $status >= 400 || $captured === null) {
-            return null;
-        }
-
-        return [
-            'status' => $status,
-            'type' => (string) ($captured['content-type'] ?? ''),
-            'length' => isset($captured['content-length']) ? (string) $captured['content-length'] : null,
-            'range' => isset($captured['content-range']) ? (string) $captured['content-range'] : null,
-        ];
+            );
+        }, $status, $responseHeaders);
     }
 
     /**
      * 取流请求头。
-     *
-     * 刻意不发 Referer：实测酷狗 CDN 对带第三方 Referer 的请求仍然放行，
-     * 但平台策略随时可能收紧，不带来源更接近「直接访问直链」的行为。
      *
      * @return list<string>
      */

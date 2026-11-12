@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Tools;
 
 use App\Http\Controllers\Controller;
+use App\Services\VideoUploadGuard;
 use App\Services\VideoUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,16 +24,16 @@ use Throwable;
  */
 class VideoUploadController extends Controller
 {
-    public function __invoke(Request $request, VideoUploadService $uploads): JsonResponse
+    public function __invoke(Request $request, VideoUploadService $uploads, VideoUploadGuard $guard): JsonResponse
     {
         $action = (string) $request->input('action', '');
 
         try {
             $payload = match ($action) {
-                'start' => $this->start($request, $uploads),
-                'chunk' => $this->chunk($request, $uploads),
-                'finish' => $this->finish($request, $uploads),
-                'abort' => $this->abort($request, $uploads),
+                'start' => $this->start($request, $uploads, $guard),
+                'chunk' => $this->chunk($request, $uploads, $guard),
+                'finish' => $this->finish($request, $uploads, $guard),
+                'abort' => $this->abort($request, $uploads, $guard),
                 default => throw new RuntimeException('未知的上传操作，请刷新页面后重试。'),
             };
         } catch (Throwable $error) {
@@ -49,8 +50,17 @@ class VideoUploadController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function start(Request $request, VideoUploadService $uploads): array
+    protected function start(Request $request, VideoUploadService $uploads, VideoUploadGuard $guard): array
     {
+        $ip = (string) $request->ip();
+        $state = $guard->inspectStart($ip);
+
+        if (! $state['allowed']) {
+            throw ValidationException::withMessages([
+                'file' => $state['message'],
+            ])->status(429);
+        }
+
         $data = $request->validate([
             'filename' => ['required', 'string', 'max:180'],
             'size' => ['required', 'integer', 'min:1'],
@@ -59,15 +69,32 @@ class VideoUploadController extends Controller
             'size' => '文件大小',
         ]);
 
-        // 扩展名与处理接口共用同一份白名单，避免上传通过、处理时才报错
-        return $uploads->start($data['filename'], (int) $data['size'], VideoToolController::EXTENSIONS);
+        $result = $uploads->start(
+            $data['filename'],
+            (int) $data['size'],
+            VideoToolController::EXTENSIONS,
+            $ip,
+        );
+
+        $guard->recordStart($ip, (string) $result['id']);
+
+        return $result;
     }
 
     /**
      * @return array<string, mixed>
      */
-    protected function chunk(Request $request, VideoUploadService $uploads): array
+    protected function chunk(Request $request, VideoUploadService $uploads, VideoUploadGuard $guard): array
     {
+        $ip = (string) $request->ip();
+        $state = $guard->inspectChunk($ip);
+
+        if (! $state['allowed']) {
+            throw ValidationException::withMessages([
+                'file' => $state['message'],
+            ])->status(429);
+        }
+
         $request->validate([
             'upload_id' => ['required', 'string'],
             'index' => ['required', 'integer', 'min:0'],
@@ -76,10 +103,12 @@ class VideoUploadController extends Controller
             'chunk' => '分片',
         ]);
 
+        $uploadId = (string) $request->input('upload_id');
         $chunk = $request->file('chunk');
         $contents = (string) file_get_contents((string) $chunk?->getRealPath());
 
-        $uploads->chunk((string) $request->input('upload_id'), (int) $request->input('index'), $contents);
+        $uploads->chunk($uploadId, (int) $request->input('index'), $contents, $ip);
+        $guard->recordChunk($ip);
 
         return ['ok' => true];
     }
@@ -87,17 +116,24 @@ class VideoUploadController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function finish(Request $request, VideoUploadService $uploads): array
+    protected function finish(Request $request, VideoUploadService $uploads, VideoUploadGuard $guard): array
     {
+        $ip = (string) $request->ip();
+
         $data = $request->validate([
             'upload_id' => ['required', 'string'],
             'chunks' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 
+        $uploadId = (string) $data['upload_id'];
+
         $token = $uploads->finish(
-            (string) $data['upload_id'],
+            $uploadId,
             isset($data['chunks']) ? (int) $data['chunks'] : null,
+            $ip,
         );
+
+        $guard->release($ip, $uploadId);
 
         return ['token' => $token];
     }
@@ -105,11 +141,13 @@ class VideoUploadController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function abort(Request $request, VideoUploadService $uploads): array
+    protected function abort(Request $request, VideoUploadService $uploads, VideoUploadGuard $guard): array
     {
-        $request->validate(['upload_id' => ['required', 'string']]);
+        $ip = (string) $request->ip();
+        $uploadId = (string) $request->validate(['upload_id' => ['required', 'string']])['upload_id'];
 
-        $uploads->abort((string) $request->input('upload_id'));
+        $uploads->abort($uploadId, $ip);
+        $guard->release($ip, $uploadId);
 
         return ['ok' => true];
     }

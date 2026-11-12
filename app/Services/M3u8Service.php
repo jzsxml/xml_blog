@@ -526,9 +526,7 @@ class M3u8Service
             $options[CURLOPT_NOBODY] = true;
         }
 
-        if ($guard['ip'] !== null && defined('CURLOPT_RESOLVE')) {
-            $options[CURLOPT_RESOLVE] = [sprintf('%s:%d:%s', $guard['host'], $guard['port'], $guard['ip'])];
-        }
+        $options = $this->guard->applyCurlResolve($guard, $options);
 
         curl_setopt_array($ch, $options);
         curl_exec($ch);

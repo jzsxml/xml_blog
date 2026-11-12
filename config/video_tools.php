@@ -51,4 +51,16 @@ return [
     // 临时文件保留时间（秒）；正常下载后会立即删除，这里只是兜底清理
     'temp_ttl' => (int) env('VIDEO_TOOLS_TEMP_TTL', 1800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | 分片上传限流（按访客 IP）
+    |--------------------------------------------------------------------------
+    */
+    'upload_limits' => [
+        'starts_per_minute' => max(1, (int) env('VIDEO_UPLOAD_STARTS_PER_MINUTE', 3)),
+        'starts_per_day' => max(1, (int) env('VIDEO_UPLOAD_STARTS_PER_DAY', 15)),
+        'chunks_per_minute' => max(10, (int) env('VIDEO_UPLOAD_CHUNKS_PER_MINUTE', 180)),
+        'active_per_ip' => max(1, (int) env('VIDEO_UPLOAD_ACTIVE_PER_IP', 2)),
+    ],
+
 ];

@@ -89,7 +89,9 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
         ->name('api.tools.video-process');
 
     // 视频分片上传：start / chunk / finish / abort，合并后拿到 upload_token 交给上面的处理接口
-    Route::post('video-process/upload', VideoUploadController::class)->name('api.tools.video-process.upload');
+    Route::post('video-process/upload', VideoUploadController::class)
+        ->middleware('throttle:90,1')
+        ->name('api.tools.video-process.upload');
 
     // 网页抓取：服务端代访（已做内网/保留地址拦截），配额收紧到 20 次/分钟
     Route::post('web-fetch', WebFetchController::class)

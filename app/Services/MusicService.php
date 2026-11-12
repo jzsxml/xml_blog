@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\PublicUrlGuard;
 use App\Services\Music\MetingClient;
 use App\Services\Music\MetingException;
 use Illuminate\Support\Facades\Cache;
@@ -209,14 +210,7 @@ class MusicService
             return false;
         }
 
-        $host = (string) $parts['host'];
-
-        // 域名交给 DNS，这里只挡掉直接写成内网 IP 的情况
-        if (filter_var($host, FILTER_VALIDATE_IP) === false) {
-            return true;
-        }
-
-        return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        return (new PublicUrlGuard([]))->allows($url);
     }
 
     protected function streamSignature(string $url, int $expires): string

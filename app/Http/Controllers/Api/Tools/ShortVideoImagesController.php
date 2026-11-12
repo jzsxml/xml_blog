@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Tools;
 
 use App\Http\Controllers\Controller;
 use App\Services\ShortVideoService;
+use App\Support\PinnedHttpClient;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use ZipArchive;
@@ -76,7 +77,7 @@ class ShortVideoImagesController extends Controller
                 break;
             }
 
-            $binary = $this->fetch($url, min(self::MAX_BYTES_PER_IMAGE, $remaining));
+            $binary = $this->fetch($url, min(self::MAX_BYTES_PER_IMAGE, $remaining), $service);
 
             if ($binary === null) {
                 continue;
@@ -122,46 +123,26 @@ class ShortVideoImagesController extends Controller
     /**
      * 抓一张图片；失败、非图片、超限都返回 null。
      */
-    protected function fetch(string $url, int $limit): ?string
+    protected function fetch(string $url, int $limit, ShortVideoService $service): ?string
     {
-        $buffer = '';
+        $client = PinnedHttpClient::openInternet();
+        $headers = [
+            'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Accept: image/*,*/*;q=0.8',
+            'Accept-Encoding: identity',
+        ];
 
-        $ch = curl_init($url);
+        $buffer = $client->fetchBody(
+            $url,
+            $headers,
+            $limit,
+            8,
+            30,
+            5,
+            static fn (string $candidate): bool => $service->isStreamableUrl($candidate),
+        );
 
-        curl_setopt_array($ch, [
-            // 不带 Referer：平台图片 CDN 对第三方 Referer 会返回 403
-            CURLOPT_HTTPHEADER => [
-                'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Accept: image/*,*/*;q=0.8',
-                'Accept-Encoding: identity',
-            ],
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS => 5,
-            CURLOPT_CONNECTTIMEOUT => 8,
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_WRITEFUNCTION => function ($ch, string $chunk) use (&$buffer, $limit): int {
-                if (strlen($buffer) + strlen($chunk) > $limit) {
-                    return -1;
-                }
-
-                $buffer .= $chunk;
-
-                return strlen($chunk);
-            },
-        ]);
-
-        $ok = curl_exec($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($ok === false || $status < 200 || $status >= 300 || $buffer === '') {
-            return null;
-        }
-
-        // 直链过期时平台会返回 XML / HTML 错误页，必须确认拿到的是图片
-        if (! str_starts_with($this->mime($buffer), 'image/')) {
+        if ($buffer === null || ! str_starts_with($this->mime($buffer), 'image/')) {
             return null;
         }
 

@@ -53,7 +53,7 @@ class VideoUploadService
      * @param  array<int, string>|null  $extensions  允许的扩展名，null 表示不校验
      * @return array{id: string, chunk_bytes: int}
      */
-    public function start(string $filename, int $size, ?array $extensions = null): array
+    public function start(string $filename, int $size, ?array $extensions = null, ?string $ownerIp = null): array
     {
         $filename = $this->safeName($filename);
 
@@ -84,6 +84,7 @@ class VideoUploadService
             'filename' => $filename,
             'extension' => $extension,
             'size' => $size,
+            'owner_ip' => $ownerIp !== null ? $ownerIp : '',
             'created_at' => now()->timestamp,
             'merged' => false,
         ]);
@@ -94,7 +95,7 @@ class VideoUploadService
     /**
      * 保存一个分片（按索引命名，合并时按索引顺序拼接）。
      */
-    public function chunk(string $id, int $index, string $contents): void
+    public function chunk(string $id, int $index, string $contents, ?string $ownerIp = null): void
     {
         if ($index < 0 || $index > 100000) {
             throw new RuntimeException('分片序号不合法。');
@@ -110,6 +111,8 @@ class VideoUploadService
             throw new RuntimeException('上传已失效，请重新选择文件。');
         }
 
+        $this->assertOwner($meta, $ownerIp);
+
         $disk = Storage::disk('local');
         $path = $this->directory($id).'/'.$index.'.part';
 
@@ -124,13 +127,15 @@ class VideoUploadService
     /**
      * 合并分片：按索引顺序拼接成 source.{ext}，返回上传号。
      */
-    public function finish(string $id, ?int $expectedChunks = null): string
+    public function finish(string $id, ?int $expectedChunks = null, ?string $ownerIp = null): string
     {
         $meta = $this->meta($id);
 
         if ($meta === null) {
             throw new RuntimeException('上传已失效，请重新选择文件。');
         }
+
+        $this->assertOwner($meta, $ownerIp);
 
         $disk = Storage::disk('local');
         $directory = $this->directory($id);
@@ -187,10 +192,16 @@ class VideoUploadService
     /**
      * 取消上传并删除已上传的分片。
      */
-    public function abort(string $id): void
+    public function abort(string $id, ?string $ownerIp = null): void
     {
         if (! $this->validId($id)) {
             return;
+        }
+
+        $meta = $this->meta($id);
+
+        if ($meta !== null) {
+            $this->assertOwner($meta, $ownerIp);
         }
 
         try {
@@ -287,6 +298,22 @@ class VideoUploadService
     protected function directory(string $id): string
     {
         return self::ROOT.'/'.$id;
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     */
+    protected function assertOwner(array $meta, ?string $ownerIp): void
+    {
+        $stored = trim((string) ($meta['owner_ip'] ?? ''));
+
+        if ($stored === '' || $ownerIp === null) {
+            return;
+        }
+
+        if ($stored !== $ownerIp) {
+            throw new RuntimeException('无权操作该上传任务。');
+        }
     }
 
     /**

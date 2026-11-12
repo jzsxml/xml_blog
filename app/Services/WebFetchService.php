@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\PublicUrlGuard;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -21,6 +22,8 @@ use Throwable;
  */
 final class WebFetchService
 {
+    private ?PublicUrlGuard $urlGuard = null;
+
     /**
      * 常见 User-Agent 预设，模拟不同爬虫 / 客户端的访问效果。
      */
@@ -134,7 +137,7 @@ final class WebFetchService
         for ($hop = 0; $hop <= $maxRedirects; $hop++) {
             // 返回校验通过的 host/port/IP，用于把连接钉到已校验的公网 IP，
             // 避免「校验时解析到公网、连接时重新解析到内网」的 DNS 重绑定攻击。
-            $guard = $this->assertFetchableUrl($current);
+            $guard = $this->urlGuard()->assert($current);
 
             $startedAt = microtime(true);
 
@@ -142,18 +145,13 @@ final class WebFetchService
                 'allow_redirects' => false,
                 'http_errors' => false,
                 'verify' => true,
+                'stream' => true,
             ];
 
-            // 注意：Guzzle 在 allow_url_fopen=On 时会把 stream => true 的请求交给 StreamHandler，
-            // 而 StreamHandler 不接受 curl 选项，会直接抛
-            // 「Passing the "curl" request option to the stream handler is not supported」。
-            // 所以「钉 IP 的 curl 选项」与「stream 流式读取」只能二选一，优先保证 SSRF 防护。
-            if ($guard['ip'] !== null && defined('CURLOPT_RESOLVE')) {
+            if ($guard['resolve'] !== [] && defined('CURLOPT_RESOLVE')) {
                 $options['curl'] = [
-                    CURLOPT_RESOLVE => [sprintf('%s:%d:%s', $guard['host'], $guard['port'], $guard['ip'])],
+                    CURLOPT_RESOLVE => $guard['resolve'],
                 ];
-            } else {
-                $options['stream'] = true;
             }
 
             // 非流式读取时响应体会整段落进内存，这里在拿到响应头时先按 Content-Length 拦一道，
@@ -190,7 +188,7 @@ final class WebFetchService
             if ($follow && $location !== '' && in_array($status, [301, 302, 303, 307, 308], true)) {
                 $this->closeStream($response);
 
-                $next = $this->absoluteUrl($current, $location);
+                $next = $this->urlGuard()->absolute($current, $location);
                 $redirects[] = ['status' => $status, 'from' => $current, 'to' => $next];
                 $current = $next;
 
@@ -333,129 +331,9 @@ final class WebFetchService
         return $url;
     }
 
-    /**
-     * 校验目标地址：协议、端口与解析出的 IP 是否可访问。
-     *
-     * @return array{host: string, port: int, ip: ?string} 已校验的 host / 端口 / 可钉住的公网 IPv4
-     */
-    private function assertFetchableUrl(string $url): array
+    private function urlGuard(): PublicUrlGuard
     {
-        $parts = parse_url($url);
-
-        if ($parts === false || ! isset($parts['host'])) {
-            throw new InvalidArgumentException('网址格式不正确，请检查后重试。');
-        }
-
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-
-        if (! in_array($scheme, ['http', 'https'], true)) {
-            throw new InvalidArgumentException('只支持 http 与 https 协议的地址。');
-        }
-
-        // IPv6 字面量会带方括号（[::1]），去掉后再按 IP 校验
-        $host = trim((string) $parts['host'], '[]');
-        $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
-
-        $allowedPorts = (array) config('tool_fetch.allowed_ports', []);
-
-        if ($allowedPorts !== [] && ! in_array($port, $allowedPorts, true)) {
-            throw new InvalidArgumentException(sprintf(
-                '端口 %d 不在允许范围内（可访问端口：%s）。',
-                $port,
-                implode('、', $allowedPorts),
-            ));
-        }
-
-        $ips = $this->resolveIps($host);
-
-        foreach ($ips as $ip) {
-            if (! $this->isPublicIp($ip)) {
-                throw new InvalidArgumentException('出于安全考虑，不能抓取内网、回环或保留地址（'.$host.' → '.$ip.'）。');
-            }
-        }
-
-        // host 本身就是 IP 时无需再钉；域名则优先钉一个已校验的 IPv4，
-        // 让 curl 直接连接该 IP，避免第二次 DNS 解析被重绑定到内网。
-        $pin = null;
-
-        if (! filter_var($host, FILTER_VALIDATE_IP)) {
-            foreach ($ips as $ip) {
-                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-                    $pin = $ip;
-
-                    break;
-                }
-            }
-        }
-
-        return ['host' => $host, 'port' => $port, 'ip' => $pin];
-    }
-
-    /**
-     * 解析域名对应的 IP（同时尝试 IPv4 与 IPv6）。
-     *
-     * @return array<int, string>
-     */
-    private function resolveIps(string $host): array
-    {
-        if (filter_var($host, FILTER_VALIDATE_IP)) {
-            return [$host];
-        }
-
-        $ips = [];
-
-        $ipv4 = gethostbynamel($host);
-
-        if (is_array($ipv4)) {
-            $ips = $ipv4;
-        }
-
-        if (function_exists('dns_get_record') && defined('DNS_AAAA')) {
-            $records = @dns_get_record($host, DNS_AAAA);
-
-            if (is_array($records)) {
-                foreach ($records as $record) {
-                    if (! empty($record['ipv6'])) {
-                        $ips[] = $record['ipv6'];
-                    }
-                }
-            }
-        }
-
-        $ips = array_values(array_unique(array_filter($ips)));
-
-        if ($ips === []) {
-            throw new InvalidArgumentException('无法解析域名 '.$host.'，请确认地址是否正确。');
-        }
-
-        return $ips;
-    }
-
-    /**
-     * 是否公网地址（内网、回环、链路本地、保留段一律拒绝）。
-     */
-    private function isPublicIp(string $ip): bool
-    {
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
-            return false;
-        }
-
-        // 100.64.0.0/10（运营商级 NAT）与 0.0.0.0/8 也不允许
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            $long = ip2long($ip);
-
-            if ($long === false) {
-                return false;
-            }
-
-            foreach ([['100.64.0.0', '100.127.255.255'], ['0.0.0.0', '0.255.255.255'], ['192.0.0.0', '192.0.0.255']] as [$from, $to]) {
-                if ($long >= ip2long($from) && $long <= ip2long($to)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return $this->urlGuard ??= PublicUrlGuard::fromConfig('tool_fetch');
     }
 
     /**
@@ -631,31 +509,6 @@ final class WebFetchService
         }
 
         return $pairs;
-    }
-
-    private function absoluteUrl(string $base, string $location): string
-    {
-        if (preg_match('#^https?://#i', $location)) {
-            return $location;
-        }
-
-        $parts = parse_url($base) ?: [];
-        $scheme = $parts['scheme'] ?? 'https';
-        $host = $parts['host'] ?? '';
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
-
-        if (str_starts_with($location, '//')) {
-            return $scheme.':'.$location;
-        }
-
-        if (str_starts_with($location, '/')) {
-            return $scheme.'://'.$host.$port.$location;
-        }
-
-        $path = $parts['path'] ?? '/';
-        $directory = substr($path, 0, (int) strrpos($path, '/') + 1);
-
-        return $scheme.'://'.$host.$port.$directory.$location;
     }
 
     private function closeStream(Response $response): void

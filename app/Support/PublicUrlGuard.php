@@ -47,9 +47,23 @@ final class PublicUrlGuard
     }
 
     /**
+     * 校验地址是否可安全出站访问（不抛异常时返回 true）。
+     */
+    public function allows(string $url): bool
+    {
+        try {
+            $this->assert($url);
+
+            return true;
+        } catch (InvalidArgumentException) {
+            return false;
+        }
+    }
+
+    /**
      * 校验地址并返回可钉住的 host / 端口 / 公网 IP。
      *
-     * @return array{host: string, port: int, ip: ?string}
+     * @return array{host: string, port: int, ip: ?string, resolve: array<int, string>}
      */
     public function assert(string $url): array
     {
@@ -84,19 +98,40 @@ final class PublicUrlGuard
             }
         }
 
+        $resolve = [];
         $pin = null;
 
         if (! filter_var($host, FILTER_VALIDATE_IP)) {
             foreach ($ips as $ip) {
-                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-                    $pin = $ip;
+                $resolve[] = sprintf('%s:%d:%s', $host, $port, $ip);
 
-                    break;
+                if ($pin === null) {
+                    $pin = $ip;
                 }
+            }
+
+            if ($resolve === []) {
+                throw new InvalidArgumentException('无法钉住域名 '.$host.' 的解析结果。');
             }
         }
 
-        return ['host' => $host, 'port' => $port, 'ip' => $pin];
+        return ['host' => $host, 'port' => $port, 'ip' => $pin, 'resolve' => $resolve];
+    }
+
+    /**
+     * 将 assert 结果应用到 curl 选项（钉住已校验的解析记录）。
+     *
+     * @param  array{host: string, port: int, ip: ?string, resolve: array<int, string>}  $guard
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    public function applyCurlResolve(array $guard, array $options): array
+    {
+        if ($guard['resolve'] !== [] && defined('CURLOPT_RESOLVE')) {
+            $options[CURLOPT_RESOLVE] = $guard['resolve'];
+        }
+
+        return $options;
     }
 
     /**
