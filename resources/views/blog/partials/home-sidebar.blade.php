@@ -4,9 +4,25 @@
     {{-- 精简资料卡：头像与昵称已在首页顶部展示，这里只留社交图标与统计 --}}
     @include('blog.partials.profile-card', ['compact' => true])
 
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 lg:hidden">
+        <h2 class="text-sm font-semibold text-slate-900">快捷入口</h2>
+        <ul class="mt-3 grid grid-cols-2 gap-2 text-sm">
+            <li><a href="{{ route('hot.index') }}" class="block rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-center font-medium text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600">热榜</a></li>
+            <li><a href="{{ route('tools.index') }}" class="block rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-center font-medium text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600">工具箱</a></li>
+            <li><a href="{{ route('resources.index') }}" class="block rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-center font-medium text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600">资源</a></li>
+            <li><a href="{{ route('bookmarks.index') }}" class="block rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-center font-medium text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600">收藏</a></li>
+            @if (\App\Providers\AppServiceProvider::hasMusic())
+                <li class="col-span-2"><a href="{{ route('music.index') }}" class="block rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-center font-medium text-indigo-700 transition hover:bg-indigo-100">音乐盒</a></li>
+            @endif
+        </ul>
+    </section>
+
     @if ($hotPosts->isNotEmpty())
         <section class="rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">热门文章</h2>
+            <h2 class="flex items-center justify-between text-sm font-semibold text-slate-900">
+                <span>热门文章</span>
+                <span class="text-[11px] font-normal uppercase tracking-wider text-slate-400">Top 6</span>
+            </h2>
 
             <ol class="mt-4 space-y-3.5">
                 @foreach ($hotPosts as $index => $item)

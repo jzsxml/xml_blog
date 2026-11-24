@@ -32,7 +32,7 @@ const START_DELAY = 600;
  * pjax 每次换页都会重新注入并执行本脚本，而 pjax:navigate 监听只绑一次，
  * 所以清理句柄放在 window 上，保证收掉的是「最新一次」挂载，而不是首个模块实例的。
  */
-const state = (window.__homeEffects ??= { particle: null, typing: null });
+const state = (window.__homeEffects ??= { particle: null, typing: null, searchShortcut: null });
 
 /**
  * 挂载打字机，返回清理函数（没有可用的文案时返回 null）。
@@ -96,8 +96,38 @@ function mountTypewriter(root) {
 function teardown() {
     state.particle?.();
     state.typing?.();
+    state.searchShortcut?.();
     state.particle = null;
     state.typing = null;
+    state.searchShortcut = null;
+}
+
+function bindSearchShortcut() {
+    const input = document.querySelector('[data-home-search]');
+
+    if (! (input instanceof HTMLInputElement)) {
+        return null;
+    }
+
+    const onKeyDown = (event) => {
+        const tag = (event.target?.tagName || '').toLowerCase();
+
+        if (event.key !== '/' || tag === 'input' || tag === 'textarea' || tag === 'select' || event.target?.isContentEditable) {
+            return;
+        }
+
+        if (! window.location.pathname.match(/^\/?$/)) {
+            return;
+        }
+
+        event.preventDefault();
+        input.focus();
+        input.select?.();
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => document.removeEventListener('keydown', onKeyDown);
 }
 
 function boot() {
@@ -120,6 +150,7 @@ function boot() {
     }
 
     state.typing = mountTypewriter(document.querySelector('[data-hero-typing]'));
+    state.searchShortcut = bindSearchShortcut();
 }
 
 if (typeof document !== 'undefined') {

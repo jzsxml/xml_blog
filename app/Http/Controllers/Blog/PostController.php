@@ -86,6 +86,7 @@ class PostController extends Controller
             // 头部的打字机开场白：每次请求随机取几句（公有领域诗句 + 自撰短句），前端逐字打出
             'heroVerses' => HomeVerses::pick(6),
             'profile' => SiteSettings::profile(),
+            'hasMusic' => AppServiceProvider::hasMusic(),
         ]);
     }
 
