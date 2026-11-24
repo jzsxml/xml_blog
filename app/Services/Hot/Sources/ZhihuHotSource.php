@@ -3,7 +3,9 @@
 namespace App\Services\Hot\Sources;
 
 use App\Services\Hot\AbstractHotSource;
+use App\Support\ZhihuSessionCookie;
 use RuntimeException;
+use Throwable;
 
 /**
  * 知乎热榜：接口需要登录态，需要在 .env 配置 Cookie。
@@ -25,34 +27,25 @@ class ZhihuHotSource extends AbstractHotSource
 
     public function ready(): bool
     {
-        return filled(config('hot.cookies.zhihu'));
+        return ZhihuSessionCookie::readinessMessage() === null;
     }
 
     public function reason(): ?string
     {
-        return $this->ready() ? null : '未配置 HOT_COOKIE_ZHIHU（知乎热榜需要登录 Cookie）';
+        return ZhihuSessionCookie::readinessMessage();
     }
 
     public function fetch(): array
     {
+        $cookie = ZhihuSessionCookie::fromConfig();
+
         $headers = [
             'Referer' => 'https://www.zhihu.com/hot',
             'x-requested-with' => 'XMLHttpRequest',
-            'Cookie' => (string) config('hot.cookies.zhihu'),
+            'Cookie' => $cookie,
         ];
 
         $response = $this->request(self::API, $headers);
-
-        // 401/403 基本就是 Cookie 里的登录票据失效（知乎返回 ERR_TICKET_NOT_EXIST）。
-        // 此时页面回退也拿不到 hotList，直接抛出可读原因，避免定时日志只显示「empty」。
-        if (in_array($response->status(), [401, 403], true)) {
-            $message = (string) ($response->json('error.message') ?? $response->json('error.name') ?? '');
-
-            throw new RuntimeException(
-                '知乎 Cookie 已失效（HTTP '.$response->status().($message !== '' ? '，'.$message : '').'），'
-                .'请重新登录知乎后更新 HOT_COOKIE_ZHIHU。',
-            );
-        }
 
         if ($response->successful()) {
             $items = $this->parseApi($response->json());
@@ -62,8 +55,25 @@ class ZhihuHotSource extends AbstractHotSource
             }
         }
 
+        if (in_array($response->status(), [401, 403], true)) {
+            try {
+                $items = $this->parsePage($cookie);
+
+                if ($items !== []) {
+                    return $items;
+                }
+            } catch (Throwable) {
+                // 接口与页面均失败时，回落到下方可读错误
+            }
+
+            throw new RuntimeException(
+                '知乎热榜采集失败（HTTP '.$response->status().'）：'
+                .ZhihuSessionCookie::authErrorHint($response->json()),
+            );
+        }
+
         // 接口不可用时回退解析页面内嵌数据
-        return $this->parsePage();
+        return $this->parsePage($cookie);
     }
 
     /**
@@ -122,11 +132,11 @@ class ZhihuHotSource extends AbstractHotSource
      *
      * @return array<int, array<string, mixed>>
      */
-    protected function parsePage(): array
+    protected function parsePage(string $cookie): array
     {
         $response = $this->request(self::PAGE, [
             'Accept' => 'text/html,application/xhtml+xml',
-            'Cookie' => (string) config('hot.cookies.zhihu'),
+            'Cookie' => $cookie,
         ]);
 
         if (! $response->successful()) {

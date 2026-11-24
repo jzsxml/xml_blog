@@ -31,12 +31,7 @@ class CnblogsHotSource extends AbstractHotSource
 
     public function fetch(): array
     {
-        $url = trim((string) config('hot.cnblogs.api'));
-
-        // .env 里留空时 env('...', default) 会得到空字符串，这里显式回退到默认地址
-        if ($url === '') {
-            $url = self::FEED;
-        }
+        $url = $this->resolvedConfigUrl((string) config('hot.cnblogs.api'), self::FEED);
 
         $response = $this->request($url, [
             'Accept' => 'application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.8',

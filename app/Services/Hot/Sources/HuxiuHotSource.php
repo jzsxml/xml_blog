@@ -21,7 +21,7 @@ class HuxiuHotSource extends AbstractHotSource
 
     public function fetch(): array
     {
-        $url = (string) config('hot.huxiu.api', self::ENDPOINT);
+        $url = $this->resolvedConfigUrl((string) config('hot.huxiu.api', self::ENDPOINT), self::ENDPOINT);
         $url .= (str_contains($url, '?') ? '&' : '?').'platform=www&pagesize=22&page=1';
 
         $response = $this->request($url, ['Referer' => 'https://www.huxiu.com/']);

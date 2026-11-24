@@ -22,7 +22,7 @@ class JuejinHotSource extends AbstractHotSource
 
     public function fetch(): array
     {
-        $url = (string) config('hot.juejin.api', self::ENDPOINT);
+        $url = $this->resolvedConfigUrl((string) config('hot.juejin.api', self::ENDPOINT), self::ENDPOINT);
         $sortType = (int) config('hot.juejin.sort_type', 3);
 
         $response = $this->postJson($url, [

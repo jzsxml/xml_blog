@@ -53,12 +53,7 @@ class SegmentFaultHotSource extends AbstractHotSource
 
     public function fetch(): array
     {
-        $url = trim((string) config('hot.segmentfault.api'));
-
-        // .env 里留空时 env('...', default) 会得到空字符串，这里显式回退到默认地址
-        if ($url === '') {
-            $url = self::PAGE;
-        }
+        $url = $this->resolvedConfigUrl((string) config('hot.segmentfault.api'), self::PAGE);
 
         $response = $this->request($url, [
             'Accept' => 'text/html,application/xhtml+xml',

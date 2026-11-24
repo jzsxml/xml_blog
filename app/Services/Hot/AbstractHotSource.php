@@ -3,9 +3,12 @@
 namespace App\Services\Hot;
 
 use App\Services\Hot\Contracts\HotSource;
+use App\Support\HotOutboundGuard;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -47,19 +50,48 @@ abstract class AbstractHotSource implements HotSource
     }
 
     /**
-     * 带浏览器请求头发起 GET：不少平台对 UA / Referer 有校验。
+     * 响应体上限，避免异常页面把 CLI 内存吃光。
      */
-    protected function request(string $url, array $headers = []): Response
+    protected function maxResponseBytes(): int
+    {
+        return max(512_000, (int) config('hot.max_response_bytes', 8_388_608));
+    }
+
+    /**
+     * 校验并返回可采集的配置 URL（快手聚合、思否等）。
+     */
+    protected function resolvedConfigUrl(string $url, string $fallback): string
+    {
+        $url = trim($url);
+
+        if ($url === '') {
+            $url = $fallback;
+        }
+
+        return HotOutboundGuard::assert($url);
+    }
+
+    protected function httpClient(array $headers = []): PendingRequest
     {
         return Http::withHeaders(array_merge([
-            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
             'Accept' => 'application/json, text/plain, */*',
             'Accept-Language' => 'zh-CN,zh;q=0.9',
         ], $headers))
             ->timeout($this->timeout())
-            // 只对连接/超时类错误重试：4xx（风控、改版）重试也没用，纯属多发请求
-            ->retry($this->attempts(), 300, fn (Throwable $error): bool => $error instanceof ConnectionException, throw: false)
-            ->get($url);
+            ->retry($this->attempts(), 300, fn (Throwable $error): bool => $error instanceof ConnectionException, throw: false);
+    }
+
+    /**
+     * 带浏览器请求头发起 GET：不少平台对 UA / Referer 有校验。
+     */
+    protected function request(string $url, array $headers = []): Response
+    {
+        $url = HotOutboundGuard::assert($url);
+        $response = $this->httpClient($headers)->get($url);
+        $this->guardResponseSize($response);
+
+        return $response;
     }
 
     /**
@@ -70,15 +102,23 @@ abstract class AbstractHotSource implements HotSource
      */
     protected function postJson(string $url, array $data = [], array $headers = []): Response
     {
-        return Http::withHeaders(array_merge([
-            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
-            'Accept' => 'application/json, text/plain, */*',
-            'Accept-Language' => 'zh-CN,zh;q=0.9',
+        $url = HotOutboundGuard::assert($url);
+        $response = $this->httpClient(array_merge($headers, [
             'Content-Type' => 'application/json',
-        ], $headers))
-            ->timeout($this->timeout())
-            ->retry($this->attempts(), 300, fn (Throwable $error): bool => $error instanceof ConnectionException, throw: false)
-            ->post($url, $data);
+        ]))->post($url, $data);
+        $this->guardResponseSize($response);
+
+        return $response;
+    }
+
+    protected function guardResponseSize(Response $response): void
+    {
+        $max = $this->maxResponseBytes();
+        $size = strlen($response->body());
+
+        if ($size > $max) {
+            throw new RuntimeException('响应体积 '.$size.' 字节超过上限 '.$max.'，已中止解析。');
+        }
     }
 
     /**

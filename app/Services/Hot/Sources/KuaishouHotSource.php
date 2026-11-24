@@ -30,12 +30,13 @@ class KuaishouHotSource extends AbstractHotSource
 
     public function fetch(): array
     {
-        $url = (string) config('hot.kuaishou.api');
+        $configured = trim((string) config('hot.kuaishou.api'));
 
-        if ($url === '') {
+        if ($configured === '') {
             throw new RuntimeException('未配置 HOT_KUAISHOU_API');
         }
 
+        $url = $this->resolvedConfigUrl($configured, $configured);
         $response = $this->request($url, ['Accept' => 'application/json']);
 
         if (! $response->successful()) {

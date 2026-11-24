@@ -4,6 +4,7 @@ namespace App\Services\Hot;
 
 use App\Models\HotItem;
 use App\Models\HotPlatform;
+use App\Support\HotItemUrl;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -183,7 +184,7 @@ class HotFetcher
                 'external_id' => (string) $externalId,
                 'rank' => $index + 1,
                 'title' => (string) $item['title'],
-                'url' => $item['url'] ?? null,
+                'url' => HotItemUrl::sanitize(isset($item['url']) ? (string) $item['url'] : null),
                 'hot_value' => $item['hot_value'] ?? null,
                 'label' => $item['label'] ?? null,
                 'description' => $item['description'] ?? null,

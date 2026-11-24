@@ -21,7 +21,7 @@ class SspaiHotSource extends AbstractHotSource
 
     public function fetch(): array
     {
-        $url = (string) config('hot.sspai.api', self::ENDPOINT);
+        $url = $this->resolvedConfigUrl((string) config('hot.sspai.api', self::ENDPOINT), self::ENDPOINT);
 
         $response = $this->request($url, ['Accept' => 'application/json', 'Referer' => 'https://sspai.com/']);
 
