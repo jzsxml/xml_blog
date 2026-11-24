@@ -124,11 +124,14 @@
                 </article>
             @endif
 
-            <div class="mb-4 flex items-baseline justify-between gap-3 border-b border-slate-200 pb-3">
-                <h2 class="text-lg font-semibold text-slate-900">最新文章</h2>
-                <a href="{{ route('posts.index') }}" class="shrink-0 text-sm font-medium text-indigo-600 transition hover:text-indigo-700">
-                    进入文章栏目 →
-                </a>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                    <h2 class="text-lg font-semibold text-slate-900">最新文章</h2>
+                    <a href="{{ route('posts.index') }}" class="text-sm font-medium text-indigo-600 transition hover:text-indigo-700">
+                        进入文章栏目 →
+                    </a>
+                </div>
+                @include('blog.partials.post-list-view-toggle')
             </div>
 
             @if ($latestPosts->isEmpty())
@@ -136,11 +139,7 @@
                     还没有发布文章。
                 </small>
             @else
-                <div class="space-y-3">
-                    @foreach ($latestPosts as $post)
-                        @include('blog.partials.post-row', ['post' => $post])
-                    @endforeach
-                </div>
+                @include('blog.partials.post-list-dual', ['posts' => $latestPosts, 'showCategory' => true])
 
                 <p class="mt-6 text-center">
                     <a href="{{ route('posts.index') }}"

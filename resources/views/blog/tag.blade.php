@@ -41,11 +41,15 @@
             <a href="{{ route('posts.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">去看看其他文章</a>
         </div>
     @else
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($posts as $post)
-                @include('blog.partials.post-card', ['post' => $post])
-            @endforeach
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div class="min-w-0">
+                <h2 class="text-lg font-semibold text-slate-900">相关文章</h2>
+                <p class="mt-0.5 text-sm tabular-nums text-slate-400">共 {{ $posts->total() }} 篇</p>
+            </div>
+            @include('blog.partials.post-list-view-toggle')
         </div>
+
+        @include('blog.partials.post-list-dual', ['posts' => $posts, 'showCategory' => true])
 
         <div class="mt-10">
             {{ $posts->links() }}

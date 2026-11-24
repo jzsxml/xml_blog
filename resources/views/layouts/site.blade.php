@@ -169,6 +169,16 @@
             } catch (error) {
                 /* 隐私模式下读取失败时按白天处理 */
             }
+
+            try {
+                var postListView = localStorage.getItem('blog.postListView');
+
+                if (postListView === 'grid' || postListView === 'list') {
+                    document.documentElement.dataset.postListView = postListView;
+                }
+            } catch (error) {
+                /* 忽略 */
+            }
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

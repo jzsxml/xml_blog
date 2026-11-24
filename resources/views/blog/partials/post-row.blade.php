@@ -1,15 +1,21 @@
-{{-- 首页文章列表单条 --}}
+@php
+    $showCategory = $showCategory ?? true;
+@endphp
+
+{{-- 文章列表行模式单条 --}}
 <article class="group rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:shadow-sm sm:p-5">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                @if ($post->category)
-                    <a href="{{ route('categories.show', $post->category) }}"
-                       class="font-semibold uppercase tracking-wider text-indigo-600 transition hover:text-indigo-700">
-                        {{ $post->category->name }}
-                    </a>
-                @else
-                    <span class="font-semibold uppercase tracking-wider text-slate-400">未分类</span>
+                @if ($showCategory)
+                    @if ($post->category)
+                        <a href="{{ route('categories.show', $post->category) }}"
+                           class="font-semibold uppercase tracking-wider text-indigo-600 transition hover:text-indigo-700">
+                            {{ $post->category->name }}
+                        </a>
+                    @else
+                        <span class="font-semibold uppercase tracking-wider text-slate-400">未分类</span>
+                    @endif
                 @endif
 
                 <time datetime="{{ $post->published_at?->toDateString() }}" class="text-slate-400">

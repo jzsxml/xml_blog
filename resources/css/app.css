@@ -1775,6 +1775,32 @@ html.is-page-loading-slow .page-loading-veil {
     }
 }
 
+/* 文章列表：列表 / 网格（html[data-post-list-view] 由内联脚本与 blog-post-view.js 同步） */
+[data-post-list-panel='grid'],
+[data-post-list-panel='list'] {
+    display: none;
+}
+
+html[data-post-list-view='list'] [data-post-list-panel='list'],
+html:not([data-post-list-view]) [data-post-list-panel='list'] {
+    display: flex;
+}
+
+html[data-post-list-view='grid'] [data-post-list-panel='grid'] {
+    display: grid;
+}
+
+.post-list-mode-btn[aria-pressed='true'] {
+    background-color: #fff;
+    color: rgb(79 70 229);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+:where(.dark) .post-list-mode-btn[aria-pressed='true'] {
+    background-color: rgb(30 41 59);
+    color: rgb(165 180 252);
+}
+
 /* 在线记分板 */
 .sb-stage {
     position: relative;

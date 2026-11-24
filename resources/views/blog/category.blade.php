@@ -91,18 +91,17 @@
             </div>
         </div>
     @else
-        <div class="mb-5 flex items-baseline justify-between gap-3 border-b border-slate-200 pb-3">
-            <h2 class="text-lg font-semibold text-slate-900">文章列表</h2>
-            <span class="shrink-0 text-sm tabular-nums text-slate-400">
-                第 {{ $posts->firstItem() }}–{{ $posts->lastItem() }} 篇，共 {{ $posts->total() }} 篇
-            </span>
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div class="min-w-0">
+                <h2 class="text-lg font-semibold text-slate-900">文章列表</h2>
+                <p class="mt-0.5 text-sm tabular-nums text-slate-400">
+                    第 {{ $posts->firstItem() }}–{{ $posts->lastItem() }} 篇，共 {{ $posts->total() }} 篇
+                </p>
+            </div>
+            @include('blog.partials.post-list-view-toggle')
         </div>
 
-        <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            @foreach ($posts as $post)
-                @include('blog.partials.post-card', ['post' => $post, 'showCategory' => false])
-            @endforeach
-        </div>
+        @include('blog.partials.post-list-dual', ['posts' => $posts, 'showCategory' => false])
 
         <div class="mt-10">
             {{ $posts->links() }}

@@ -1,5 +1,6 @@
 // 无刷新页面切换（让按需加载的播放器跨页继续播放）
 import './pjax.js';
+import { initPostListView } from './blog-post-view.js';
 // 跳转加载提示：普通整页跳转与 pjax 无刷新切换都会出现顶部进度条
 import './page-loading.js';
 // 音乐盒播放器改为「按需加载」：这里不再静态引入，
@@ -430,6 +431,7 @@ if (typeof document !== 'undefined') {
             initMusicBox();
             initBackToTop();
             initThemeToggle();
+            initPostListView();
         });
     } else {
         initCopyText();
@@ -438,5 +440,6 @@ if (typeof document !== 'undefined') {
         initMusicBox();
         initBackToTop();
         initThemeToggle();
+        initPostListView();
     }
 }

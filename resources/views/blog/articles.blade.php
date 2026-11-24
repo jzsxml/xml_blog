@@ -92,15 +92,18 @@
                 </article>
             @endif
 
-            <div class="mb-4 flex items-baseline justify-between gap-3 border-b border-slate-200 pb-3">
-                <h2 class="text-lg font-semibold text-slate-900">
-                    @if ($search !== '')
-                        “{{ $search }}” 的搜索结果
-                    @else
-                        全部文章
-                    @endif
-                </h2>
-                <span class="shrink-0 text-sm tabular-nums text-slate-400">共 {{ $totalCount }} 篇</span>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div class="min-w-0">
+                    <h2 class="text-lg font-semibold text-slate-900">
+                        @if ($search !== '')
+                            “{{ $search }}” 的搜索结果
+                        @else
+                            全部文章
+                        @endif
+                    </h2>
+                    <p class="mt-0.5 text-sm tabular-nums text-slate-400">共 {{ $totalCount }} 篇</p>
+                </div>
+                @include('blog.partials.post-list-view-toggle')
             </div>
 
             @if ($posts->isEmpty())
@@ -110,11 +113,7 @@
                     <a href="{{ route('posts.index') }}" class="mt-4 inline-flex rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700">浏览全部文章</a>
                 </div>
             @else
-                <div class="space-y-3">
-                    @foreach ($posts as $post)
-                        @include('blog.partials.post-row', ['post' => $post])
-                    @endforeach
-                </div>
+                @include('blog.partials.post-list-dual', ['posts' => $posts, 'showCategory' => true])
 
                 <div class="mt-10">
                     {{ $posts->links() }}
