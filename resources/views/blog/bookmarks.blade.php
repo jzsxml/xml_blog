@@ -36,7 +36,7 @@
 
             <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
                 平时常看的网站、文档与工具都收在这里，当前共 {{ $bookmarks->total() }} 条，累计访问 {{ $totalClicks }} 次。
-                点击卡片标题或「访问站点」会在新窗口打开对应站点。
+                点击后会先进入本站中转页，确认后再前往外部站点。
             </p>
 
             <form action="{{ route('bookmarks.index') }}" method="GET" class="mt-8 flex max-w-xl gap-2">
@@ -97,7 +97,7 @@
 
                         <div class="min-w-0 flex-1">
                             <h2 class="text-base font-semibold leading-snug text-slate-900">
-                                <a href="{{ $bookmark->goUrl() }}" target="_blank" rel="noopener nofollow"
+                                <a href="{{ $bookmark->goUrl() }}" rel="noopener nofollow"
                                    class="transition hover:text-indigo-600">{{ $bookmark->title }}</a>
                             </h2>
                             <p class="mt-0.5 truncate font-mono text-xs text-slate-400">{{ $bookmark->host() }}</p>
@@ -121,7 +121,7 @@
 
                     <div class="mt-4 flex items-center justify-between gap-3">
                         <span class="text-xs text-slate-400">{{ $bookmark->clicks }} 次访问</span>
-                        <a href="{{ $bookmark->goUrl() }}" target="_blank" rel="noopener nofollow" class="tool-btn-ghost">访问站点 ↗</a>
+                        <a href="{{ $bookmark->goUrl() }}" rel="noopener nofollow" class="tool-btn-ghost">访问站点 ↗</a>
                     </div>
                 </article>
             @endforeach
@@ -135,7 +135,7 @@
     <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-500">
         <h2 class="text-base font-semibold text-slate-900">关于收藏夹</h2>
         <ul class="mt-3 space-y-1.5">
-            <li>· 点击后会先经过本站跳转地址，仅用于统计访问次数，不会收集其他信息。</li>
+            <li>· 点击后先进入中转页查看目标地址与安全提示，确认跳转后才离开本站并统计访问次数。</li>
             <li>· 外部站点的内容由对应网站提供，请自行甄别，涉及账号与付费操作时请注意安全。</li>
         </ul>
     </section>

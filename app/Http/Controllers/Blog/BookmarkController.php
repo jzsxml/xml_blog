@@ -8,6 +8,7 @@ use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 class BookmarkController extends Controller
 {
@@ -39,18 +40,37 @@ class BookmarkController extends Controller
     }
 
     /**
-     * 跳转外部链接，并记录一次点击。
+     * 外链中转：默认展示确认页，带 signed confirm 参数时才出站并记一次点击。
      */
-    public function go(Bookmark $bookmark): RedirectResponse
+    public function go(Request $request, Bookmark $bookmark): View|RedirectResponse
     {
         abort_unless($bookmark->isPublished(), 404);
 
-        $scheme = parse_url((string) $bookmark->url, PHP_URL_SCHEME);
+        $url = $this->validatedOutboundUrl($bookmark);
+
+        if ($request->boolean('confirm') && $request->hasValidSignature()) {
+            $bookmark->increment('clicks');
+
+            return redirect()->away($url);
+        }
+
+        return view('blog.bookmark-go', [
+            'bookmark' => $bookmark,
+            'targetUrl' => $url,
+            'confirmUrl' => URL::signedRoute('bookmarks.go', [
+                'bookmark' => $bookmark,
+                'confirm' => 1,
+            ]),
+        ]);
+    }
+
+    protected function validatedOutboundUrl(Bookmark $bookmark): string
+    {
+        $url = trim((string) $bookmark->url);
+        $scheme = parse_url($url, PHP_URL_SCHEME);
 
         abort_unless(in_array($scheme, ['http', 'https'], true), 404, '该收藏的链接地址无效。');
 
-        $bookmark->increment('clicks');
-
-        return redirect()->away($bookmark->url);
+        return $url;
     }
 }
