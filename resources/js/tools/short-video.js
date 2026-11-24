@@ -35,6 +35,7 @@ function init() {
     const platform = find('sv-platform');
     const status = find('sv-status');
     const empty = find('sv-empty');
+    const wechatPanel = find('sv-wechat-channels');
     const result = find('sv-result');
     const player = find('sv-player');
     const runButton = find('sv-run');
@@ -47,6 +48,56 @@ function init() {
     let payload = null;
     let sequence = 0;
     let playerFallbackTried = false;
+
+    const hideWechatChannels = () => {
+        wechatPanel?.classList.add('hidden');
+    };
+
+    const showWechatChannels = (contact = {}) => {
+        if (! wechatPanel) {
+            return;
+        }
+
+        const title = wechatPanel.querySelector('[data-wechat-title]');
+        const message = wechatPanel.querySelector('[data-wechat-message]');
+        const idRow = wechatPanel.querySelector('[data-wechat-id]');
+        const qr = wechatPanel.querySelector('[data-wechat-qr]');
+
+        if (title) {
+            title.textContent = contact.title || '联系博主微信';
+        }
+
+        if (message) {
+            const detail = contact.message || '';
+
+            message.textContent = detail;
+            message.classList.toggle('hidden', detail === '');
+        }
+
+        if (idRow) {
+            const wechatId = (contact.wechat_id || '').trim();
+
+            idRow.textContent = wechatId !== '' ? `微信号：${wechatId}` : '';
+            idRow.classList.toggle('hidden', wechatId === '');
+        }
+
+        if (qr) {
+            const src = (contact.wechat_qr || '').trim();
+
+            if (src !== '') {
+                qr.src = src;
+                qr.alt = contact.title || '博主微信二维码';
+                qr.classList.remove('hidden');
+            } else {
+                qr.removeAttribute('src');
+                qr.classList.add('hidden');
+            }
+        }
+
+        wechatPanel.classList.remove('hidden');
+        empty.classList.add('hidden');
+        result.classList.add('hidden');
+    };
 
     const badge = (text, tone = 'slate') => {
         const tones = {
@@ -279,6 +330,7 @@ function init() {
 
     const render = (data) => {
         payload = data;
+        hideWechatChannels();
 
         const cover = find('sv-cover');
 
@@ -459,6 +511,7 @@ function init() {
 
         runButton.disabled = true;
         runButton.textContent = '解析中…';
+        hideWechatChannels();
         showFeedback(status, '正在请求平台接口，通常 1-3 秒完成…', 'ok');
 
         try {
@@ -489,8 +542,15 @@ function init() {
 
             payload = null;
             result.classList.add('hidden');
-            empty.classList.remove('hidden');
-            showFeedback(status, error.message);
+
+            if (error.payload?.code === 'wechat_channels') {
+                showWechatChannels(error.payload.contact);
+                showFeedback(status, error.message);
+            } else {
+                hideWechatChannels();
+                empty.classList.remove('hidden');
+                showFeedback(status, error.message);
+            }
 
             await guard.handleError(error);
         } finally {
@@ -541,6 +601,7 @@ function init() {
         input.value = '';
         result.classList.add('hidden');
         empty.classList.remove('hidden');
+        hideWechatChannels();
         status.classList.add('hidden');
         player.removeAttribute('src');
         input.focus();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Tools;
 
+use App\Exceptions\WechatChannelsLinkException;
 use App\Http\Controllers\Controller;
 use App\Models\ToolRecord;
 use App\Services\ShortVideoService;
@@ -71,10 +72,27 @@ class ShortVideoController extends Controller
             }
         }
 
+        if ($parser->isWechatChannelsShare($data['url'])) {
+            return response()->json([
+                'message' => (string) config(
+                    'short_video.wechat_channels.message',
+                    '检测到微信视频号链接，暂不支持在线自动去水印，请添加博主微信并发送链接，人工协助处理。',
+                ),
+                'code' => 'wechat_channels',
+                'contact' => $parser->wechatChannelsContact(),
+            ], 422);
+        }
+
         $guard->record($ip);
 
         try {
             $result = $parser->parse($data['url'], $data['platform'] ?? null);
+        } catch (WechatChannelsLinkException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'code' => 'wechat_channels',
+                'contact' => $exception->contact(),
+            ], 422);
         } catch (InvalidArgumentException $exception) {
             throw ValidationException::withMessages(['url' => $exception->getMessage()]);
         } catch (RuntimeException $exception) {

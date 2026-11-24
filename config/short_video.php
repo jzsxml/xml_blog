@@ -44,6 +44,31 @@ return [
 
     'stream_ttl' => (int) env('SHORT_VIDEO_STREAM_TTL', 21600),
 
+    /*
+    |--------------------------------------------------------------------------
+    | 微信视频号（weixin.qq.com/sph/）
+    |--------------------------------------------------------------------------
+    |
+    | 视频号暂无法做稳定的自动去水印，识别到此类链接时提示访客联系博主微信。
+    | 二维码默认使用 public/images/wechat-contact-qr.png，也可在后台「打赏 → 微信收款码」
+    | 上传后留空 qr 自动回落；或设置 SHORT_VIDEO_CHANNELS_QR 为站内路径 / URL。
+    |
+    */
+
+    'wechat_channels' => [
+        'message' => env(
+            'SHORT_VIDEO_CHANNELS_MESSAGE',
+            '检测到微信视频号链接，暂不支持在线自动去水印，请添加博主微信并发送链接，人工协助处理。',
+        ),
+        'title' => env('SHORT_VIDEO_CHANNELS_CONTACT_TITLE', '扫码添加博主微信'),
+        'detail' => env(
+            'SHORT_VIDEO_CHANNELS_DETAIL',
+            '长按或扫码识别下方二维码，把视频号分享链接发给博主即可。',
+        ),
+        'qr' => env('SHORT_VIDEO_CHANNELS_QR', '/images/wechat-contact-qr.png'),
+        'wechat_id' => env('SHORT_VIDEO_CHANNELS_WECHAT_ID', ''),
+    ],
+
     'stream_hosts' => [
         // 抖音系
         'douyin.com', 'iesdouyin.com', 'douyinvod.com', 'douyinpic.com', 'douyinstatic.com',

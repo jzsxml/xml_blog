@@ -66,6 +66,8 @@
                     请粘贴 App 里「分享 → 复制链接」得到的原始链接，示例按钮只演示格式，需替换成真实链接。
                     <span class="text-amber-600">小红书必须是带 <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">xsec_token</code>
                     的分享链接，浏览器地址栏的 <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">/explore/xxx</code> 直链解析不出内容。</span>
+                    <span class="text-slate-500">微信视频号（<code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">weixin.qq.com/sph/</code>）
+                    暂不支持自动解析，提交后会提示扫码联系博主微信。</span>
                 </p>
 
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -121,6 +123,20 @@
                 </div>
                 <div id="sv-history" class="mt-3 flex flex-wrap gap-2"></div>
                 <p class="tool-hint">点击历史项可直接载入当时的解析结果；平台直链存在时效，失效后重新解析即可。</p>
+            </section>
+
+            {{-- 微信视频号：联系博主 --}}
+            <section id="sv-wechat-channels" class="tool-card hidden border border-emerald-200 bg-emerald-50/50">
+                <h2 class="text-base font-semibold text-emerald-900" data-wechat-title>联系博主微信</h2>
+                <p class="mt-2 text-sm leading-relaxed text-emerald-800" data-wechat-message></p>
+                <p class="mt-1 hidden text-sm font-medium text-emerald-900" data-wechat-id></p>
+                <div class="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+                    <img data-wechat-qr src="" alt="博主微信二维码" width="168" height="168"
+                         class="hidden size-[168px] shrink-0 rounded-xl border border-white bg-white object-contain shadow-sm">
+                    <p class="max-w-md text-xs leading-relaxed text-emerald-700/90">
+                        请使用微信「扫一扫」识别二维码，将视频号分享链接或口令发给博主，人工协助去水印。
+                    </p>
+                </div>
             </section>
 
             {{-- 空态 --}}

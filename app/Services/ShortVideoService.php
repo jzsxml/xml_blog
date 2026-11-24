@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\WechatChannelsLinkException;
 use App\Support\ShortVideo\Upstream\Douyin\DouyinParser;
 use App\Support\ShortVideo\Upstream\Kuaishou\KuaishouSpider;
 use App\Support\ShortVideo\Upstream\Xiaohongshu\XiaohongshuParser;
@@ -124,6 +125,7 @@ class ShortVideoService
     public function parse(string $url, ?string $platform = null): array
     {
         $url = $this->normalizeUrl($url);
+        $this->assertNotWechatChannels($url);
 
         $key = $platform !== null && isset(self::PLATFORMS[$platform])
             ? $platform
@@ -193,6 +195,76 @@ class ShortVideoService
         }
 
         throw new InvalidArgumentException('链接地址与所选平台不匹配，请粘贴该平台的分享链接。');
+    }
+
+    /**
+     * 是否为微信视频号分享（weixin.qq.com/sph/…）。
+     */
+    public function isWechatChannelsShare(string $input): bool
+    {
+        try {
+            $url = $this->normalizeUrl($input);
+        } catch (InvalidArgumentException) {
+            return preg_match('#(?:https?://)?weixin\.qq\.com/sph/[\w-]+#iu', $input) === 1;
+        }
+
+        return $this->isWechatChannelsUrl($url);
+    }
+
+    /**
+     * @return array{title: string, message: string, wechat_qr: string, wechat_id: string}
+     */
+    public function wechatChannelsContact(): array
+    {
+        $qr = trim((string) config('short_video.wechat_channels.qr', ''));
+
+        if ($qr === '') {
+            $qr = SiteSettings::mediaUrl((string) SiteSettings::get('donate_wechat_qr'));
+        }
+
+        if ($qr !== '' && ! preg_match('#^https?://#i', $qr)) {
+            $qr = '/'.ltrim($qr, '/');
+        }
+
+        return [
+            'title' => trim((string) config('short_video.wechat_channels.title', '扫码添加博主微信')),
+            'message' => trim((string) config('short_video.wechat_channels.detail', '')),
+            'wechat_qr' => $qr,
+            'wechat_id' => trim((string) config('short_video.wechat_channels.wechat_id', '')),
+        ];
+    }
+
+    protected function assertNotWechatChannels(string $url): void
+    {
+        if (! $this->isWechatChannelsUrl($url)) {
+            return;
+        }
+
+        throw new WechatChannelsLinkException(
+            (string) config(
+                'short_video.wechat_channels.message',
+                '检测到微信视频号链接，暂不支持在线自动去水印，请添加博主微信并发送链接，人工协助处理。',
+            ),
+            $this->wechatChannelsContact(),
+        );
+    }
+
+    protected function isWechatChannelsUrl(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        if ($host === '') {
+            return false;
+        }
+
+        $isWeixin = $host === 'weixin.qq.com' || str_ends_with($host, '.weixin.qq.com');
+
+        if (! $isWeixin) {
+            return false;
+        }
+
+        return preg_match('#^/sph/[\w-]+#i', $path) === 1;
     }
 
     /**
