@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\PublicUrlGuard;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -573,6 +574,10 @@ final class WechatArticleService
      */
     private function downloadImage(string $url, string $directory, int $index): ?array
     {
+        if (! $this->isImageUrl($url) || ! (new PublicUrlGuard([]))->allows($url)) {
+            return null;
+        }
+
         try {
             $response = Http::withHeaders([
                 'User-Agent' => self::USER_AGENT,

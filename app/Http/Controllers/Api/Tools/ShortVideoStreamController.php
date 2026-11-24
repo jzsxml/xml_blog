@@ -72,12 +72,11 @@ class ShortVideoStreamController extends Controller
         return response()->stream(function () use ($client, $streamUrl, $headers, $allow): void {
             ignore_user_abort(true);
 
-            $client->stream(
+            $client->streamResolved(
                 $streamUrl,
                 $headers,
                 10,
                 120,
-                5,
                 $allow,
                 function (string $chunk): int {
                     echo $chunk;

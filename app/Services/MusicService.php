@@ -19,6 +19,8 @@ use Illuminate\Support\Number;
  */
 class MusicService
 {
+    private static ?PublicUrlGuard $streamGuard = null;
+
     public function __construct(protected MetingClient $client) {}
 
     public function isEnabled(): bool
@@ -210,7 +212,12 @@ class MusicService
             return false;
         }
 
-        return (new PublicUrlGuard([]))->allows($url);
+        return $this->streamGuard()->allows($url);
+    }
+
+    private function streamGuard(): PublicUrlGuard
+    {
+        return self::$streamGuard ??= new PublicUrlGuard([]);
     }
 
     protected function streamSignature(string $url, int $expires): string

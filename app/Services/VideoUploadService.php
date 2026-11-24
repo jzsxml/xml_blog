@@ -105,6 +105,12 @@ class VideoUploadService
             throw new RuntimeException('分片内容为空。');
         }
 
+        $maxChunk = $this->chunkBytes() + (64 * 1024);
+
+        if (strlen($contents) > $maxChunk) {
+            throw new RuntimeException('单片体积超过允许上限，请按页面提示的分片大小上传。');
+        }
+
         $meta = $this->meta($id);
 
         if ($meta === null) {

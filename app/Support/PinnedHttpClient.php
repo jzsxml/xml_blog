@@ -132,6 +132,43 @@ final class PinnedHttpClient
     }
 
     /**
+     * 流式转发（$url 须已是 resolveFinalUrl / probe 得到的最终地址，避免重复跟跳）。
+     *
+     * @param  callable(string): bool|null  $allowUrl
+     */
+    public function streamResolved(
+        string $url,
+        array $requestHeaders,
+        int $connectTimeout,
+        int $timeout,
+        ?callable $allowUrl,
+        callable $writeChunk,
+        int $lowSpeedLimit = 1024,
+        int $lowSpeedTime = 30,
+    ): void {
+        $url = trim($url);
+
+        if ($url === '') {
+            throw new InvalidArgumentException('地址为空。');
+        }
+
+        $this->assertAllowed($url, $allowUrl);
+        $guard = $this->guard->assert($url);
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, $this->baseOptions($requestHeaders, $connectTimeout, $timeout, $guard, [
+            CURLOPT_LOW_SPEED_LIMIT => $lowSpeedLimit,
+            CURLOPT_LOW_SPEED_TIME => $lowSpeedTime,
+            CURLOPT_WRITEFUNCTION => function ($ch, string $chunk) use ($writeChunk): int {
+                return $writeChunk($chunk);
+            },
+        ]));
+
+        curl_exec($ch);
+        curl_close($ch);
+    }
+
+    /**
      * 抓取有限字节（不跟随自动重定向之外的额外逻辑）。
      *
      * @param  callable(string): bool|null  $allowUrl
