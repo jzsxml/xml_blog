@@ -19,7 +19,7 @@ class CategoryController extends Controller
             ->with(['category', 'tags'])
             ->inCategories($category->descendantIds())
             ->latest('published_at')
-            ->paginate(6);
+            ->paginate(9);
 
         return view('blog.category', [
             'category' => $category,
