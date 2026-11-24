@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ValidatesBulkIds;
 use App\Http\Controllers\Controller;
 use App\Models\Resource;
 use App\Models\Tag;
 use App\Services\ResourceUploadService;
+use App\Support\AdminResourceCover;
+use App\Support\SafeHttpUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\RedirectResponse as HttpRedirectResponse;
@@ -19,6 +22,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResourceController extends Controller
 {
+    use ValidatesBulkIds;
     /**
      * 单个文件上限兜底值（KB）：默认 60 MB，可在 config/resources.php 覆盖。
      */
@@ -227,15 +231,11 @@ class ResourceController extends Controller
      */
     protected function selectedIds(Request $request): array
     {
-        $ids = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer'],
-        ], [
-            'ids.required' => '请先勾选要操作的资源。',
-            'ids.min' => '请先勾选要操作的资源。',
-        ], [
-            'ids' => '资源',
-        ])['ids'];
+        $ids = $request->validate(
+            $this->bulkIdRules('资源'),
+            $this->bulkIdMessages('资源'),
+            ['ids' => '资源'],
+        )['ids'];
 
         return Resource::query()
             ->whereIn('id', $ids)
@@ -254,7 +254,7 @@ class ResourceController extends Controller
         $uploadId = trim((string) $request->input('upload_id', ''));
 
         if ($uploadId !== '') {
-            return $this->uploads->consume($uploadId);
+            return $this->uploads->consume($uploadId, $request->user()?->id);
         }
 
         if ($request->hasFile('file')) {
@@ -345,7 +345,7 @@ class ResourceController extends Controller
                 'string',
                 Rule::in(array_keys(Resource::NETDISK_PROVIDERS)),
             ],
-            'netdisk_url' => [$isNetdisk ? 'required' : 'nullable', 'string', 'max:500', 'url'],
+            'netdisk_url' => [$isNetdisk ? 'required' : 'nullable', 'string', 'max:500', 'url', SafeHttpUrl::validationRule()],
             'netdisk_code' => ['nullable', 'string', 'max:50'],
             'netdisk_tip' => ['nullable', 'string', 'max:255'],
             'upload_id' => [
@@ -431,7 +431,7 @@ class ResourceController extends Controller
 
         // 表单里的封面要么是已有路径，要么留空表示不设置
         if (array_key_exists('cover_image', $data)) {
-            $data['cover_image'] = filled($data['cover_image']) ? $data['cover_image'] : null;
+            $data['cover_image'] = AdminResourceCover::normalize($data['cover_image'] ?? null);
         }
 
         $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $resource?->id);

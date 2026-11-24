@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ValidatesBulkIds;
 use App\Http\Controllers\Controller;
 use App\Models\Tag;
 use Illuminate\Contracts\View\View;
@@ -10,6 +11,8 @@ use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
+    use ValidatesBulkIds;
+
     /**
      * 标签列表。
      */
@@ -126,15 +129,11 @@ class TagController extends Controller
      */
     protected function selectedIds(Request $request): array
     {
-        $ids = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer'],
-        ], [
-            'ids.required' => '请先勾选要操作的标签。',
-            'ids.min' => '请先勾选要操作的标签。',
-        ], [
-            'ids' => '标签',
-        ])['ids'];
+        $ids = $request->validate(
+            $this->bulkIdRules('标签'),
+            $this->bulkIdMessages('标签'),
+            ['ids' => '标签'],
+        )['ids'];
 
         return Tag::query()
             ->whereIn('id', $ids)

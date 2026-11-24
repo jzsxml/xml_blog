@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HotPlatform;
+use App\Support\SafeHttpUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -102,7 +103,7 @@ class HotPlatformController extends Controller
             ],
             'icon' => ['nullable', 'string', 'max:20'],
             'color' => ['nullable', 'string', Rule::in(array_keys(HotPlatform::COLORS))],
-            'source_url' => ['nullable', 'string', 'max:500', 'url'],
+            'source_url' => ['nullable', 'string', 'max:500', 'url', SafeHttpUrl::validationRule()],
             'description' => ['nullable', 'string', 'max:255'],
             'is_enabled' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
@@ -123,6 +124,10 @@ class HotPlatformController extends Controller
 
         $data['is_enabled'] = $request->boolean('is_enabled');
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+
+        if (filled($data['source_url'] ?? null)) {
+            $data['source_url'] = SafeHttpUrl::sanitize((string) $data['source_url']);
+        }
 
         return $data;
     }

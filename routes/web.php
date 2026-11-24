@@ -214,7 +214,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         ->middleware('throttle:10,1')
         ->name('login.attempt');
 
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'admin.user'])->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -237,10 +237,12 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         Route::patch('resources/bulk/status', [AdminResourceController::class, 'updateStatus'])->name('resources.bulk-status');
 
         // 资源文件分片上传：路径都在 resources/uploads*，必须声明在 resource 之前
-        Route::post('resources/uploads', [AdminResourceUploadController::class, 'store'])->name('resources.uploads.store');
-        Route::post('resources/uploads/{upload}/chunks', [AdminResourceUploadController::class, 'chunk'])->name('resources.uploads.chunks');
-        Route::post('resources/uploads/{upload}/complete', [AdminResourceUploadController::class, 'complete'])->name('resources.uploads.complete');
-        Route::delete('resources/uploads/{upload}', [AdminResourceUploadController::class, 'destroy'])->name('resources.uploads.destroy');
+        Route::middleware('throttle:90,1')->group(function () {
+            Route::post('resources/uploads', [AdminResourceUploadController::class, 'store'])->name('resources.uploads.store');
+            Route::post('resources/uploads/{upload}/chunks', [AdminResourceUploadController::class, 'chunk'])->name('resources.uploads.chunks');
+            Route::post('resources/uploads/{upload}/complete', [AdminResourceUploadController::class, 'complete'])->name('resources.uploads.complete');
+            Route::delete('resources/uploads/{upload}', [AdminResourceUploadController::class, 'destroy'])->name('resources.uploads.destroy');
+        });
 
         Route::resource('resources', AdminResourceController::class)->except('show');
 
@@ -252,7 +254,9 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
 
         // 访客记录：由 RecordVisit 中间件写入，后台只读并支持清空
         Route::get('visits', [AdminVisitController::class, 'index'])->name('visits.index');
-        Route::delete('visits', [AdminVisitController::class, 'destroy'])->name('visits.clear');
+        Route::delete('visits', [AdminVisitController::class, 'destroy'])
+            ->middleware('throttle:10,1')
+            ->name('visits.clear');
 
         // 工具记录：IP 查询 / B 站解析 / 短视频去水印的使用记录（含返回结果）
         Route::delete('tool-records', [AdminToolRecordController::class, 'clear'])->name('tool-records.clear');

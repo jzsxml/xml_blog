@@ -27,13 +27,26 @@ class SiteMediaController extends Controller
         $path = ltrim(str_replace('\\', '/', (string) $request->query('path', '')), '/');
 
         abort_if(
-            ! str_starts_with($path, self::DIRECTORY) || str_contains($path, '..'),
+            str_contains($path, "\0")
+            || ! str_starts_with($path, self::DIRECTORY)
+            || str_contains($path, '..'),
             404,
         );
 
         $disk = Storage::disk('local');
 
         abort_unless($disk->exists($path), 404);
+
+        $full = $disk->path($path);
+        $root = realpath($disk->path('site'));
+
+        if ($root !== false) {
+            $resolved = realpath($full);
+
+            if ($resolved === false || ! str_starts_with($resolved, $root.DIRECTORY_SEPARATOR)) {
+                abort(404);
+            }
+        }
 
         $headers = [
             // 图片内容由后台维护，浏览器缓存一天，减少重复请求

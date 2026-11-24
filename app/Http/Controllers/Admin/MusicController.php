@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ValidatesBulkIds;
 use App\Http\Controllers\Controller;
+use App\Support\SafeHttpUrl;
 use App\Models\MusicTrack;
 use Closure;
 use Illuminate\Contracts\View\View;
@@ -17,6 +19,7 @@ use Illuminate\Validation\Rule;
  */
 class MusicController extends Controller
 {
+    use ValidatesBulkIds;
     /**
      * 音频上传体积上限（KB）。受 php.ini 的 post_max_size（默认 8M）限制，
      * 更大的文件建议改用「音频外链」放到对象存储 / CDN。
@@ -124,15 +127,11 @@ class MusicController extends Controller
      */
     protected function selectedIds(Request $request): array
     {
-        $ids = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer'],
-        ], [
-            'ids.required' => '请先勾选要操作的曲目。',
-            'ids.min' => '请先勾选要操作的曲目。',
-        ], [
-            'ids' => '曲目',
-        ])['ids'];
+        $ids = $request->validate(
+            $this->bulkIdRules('曲目'),
+            $this->bulkIdMessages('曲目'),
+            ['ids' => '曲目'],
+        )['ids'];
 
         return MusicTrack::query()
             ->whereIn('id', $ids)
@@ -169,9 +168,9 @@ class MusicController extends Controller
                 'sort_order' => ['nullable', 'integer', 'min:0', 'max:99999'],
                 'is_published' => ['nullable', 'boolean'],
                 'audio_file' => $audioFileRules,
-                'audio_url' => ['nullable', 'string', 'max:500', 'url'],
+                'audio_url' => ['nullable', 'string', 'max:500', 'url', SafeHttpUrl::validationRule()],
                 'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
-                'cover_url' => ['nullable', 'string', 'max:500', 'url'],
+                'cover_url' => ['nullable', 'string', 'max:500', 'url', SafeHttpUrl::validationRule()],
                 'remove_cover' => ['nullable', 'boolean'],
             ],
             [
@@ -227,10 +226,10 @@ class MusicController extends Controller
             $track->original_name = $file->getClientOriginalName();
             $track->file_size = (int) $file->getSize();
             $track->mime_type = MusicTrack::AUDIO_MIME_TYPES[$extension] ?? $file->getMimeType();
-        } elseif (trim((string) ($data['audio_url'] ?? '')) !== '') {
+        } elseif (SafeHttpUrl::sanitize((string) ($data['audio_url'] ?? '')) !== null) {
             $this->deleteLocalFile($track->audio);
 
-            $track->audio = trim((string) $data['audio_url']);
+            $track->audio = SafeHttpUrl::sanitize((string) $data['audio_url']);
             $track->original_name = null;
             $track->file_size = 0;
             $track->mime_type = null;
@@ -243,9 +242,9 @@ class MusicController extends Controller
         } elseif ($request->hasFile('cover_file')) {
             $this->deleteLocalFile($track->cover);
             $track->cover = (string) $request->file('cover_file')->store(MusicTrack::COVER_DIRECTORY, 'local');
-        } elseif (trim((string) ($data['cover_url'] ?? '')) !== '') {
+        } elseif (SafeHttpUrl::sanitize((string) ($data['cover_url'] ?? '')) !== null) {
             $this->deleteLocalFile($track->cover);
-            $track->cover = trim((string) $data['cover_url']);
+            $track->cover = SafeHttpUrl::sanitize((string) $data['cover_url']);
         }
 
         $track->save();

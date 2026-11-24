@@ -37,7 +37,11 @@ class ResourceUploadController extends Controller
         ]);
 
         try {
-            $start = $this->uploads->start((string) $data['filename'], (int) $data['size']);
+            $start = $this->uploads->start(
+                (string) $data['filename'],
+                (int) $data['size'],
+                $request->user()?->id,
+            );
         } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
@@ -64,7 +68,7 @@ class ResourceUploadController extends Controller
         ]);
 
         try {
-            $this->uploads->chunk($upload, (int) $data['index'], $request->file('chunk'));
+            $this->uploads->chunk($upload, (int) $data['index'], $request->file('chunk'), $request->user()?->id);
         } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
@@ -82,7 +86,11 @@ class ResourceUploadController extends Controller
         ], [], ['chunks' => '分片数量']);
 
         try {
-            $meta = $this->uploads->finish($upload, isset($data['chunks']) ? (int) $data['chunks'] : null);
+            $meta = $this->uploads->finish(
+                $upload,
+                isset($data['chunks']) ? (int) $data['chunks'] : null,
+                $request->user()?->id,
+            );
         } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
@@ -93,9 +101,9 @@ class ResourceUploadController extends Controller
     /**
      * 取消上传，清掉已上传的分片。
      */
-    public function destroy(string $upload): JsonResponse
+    public function destroy(Request $request, string $upload): JsonResponse
     {
-        $this->uploads->abort($upload);
+        $this->uploads->abort($upload, $request->user()?->id);
 
         return response()->json(['ok' => true]);
     }

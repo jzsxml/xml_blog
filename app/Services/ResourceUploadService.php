@@ -51,7 +51,7 @@ class ResourceUploadService
      *
      * @return array{id: string, chunk_bytes: int, max_bytes: int}
      */
-    public function start(string $filename, int $size): array
+    public function start(string $filename, int $size, ?int $ownerUserId = null): array
     {
         $filename = $this->safeName($filename);
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
@@ -86,6 +86,7 @@ class ResourceUploadService
             'filename' => $filename,
             'extension' => $extension,
             'size' => $size,
+            'owner_user_id' => $ownerUserId,
             'created_at' => now()->timestamp,
             'merged' => false,
         ]);
@@ -101,7 +102,7 @@ class ResourceUploadService
     /**
      * 保存一个分片。分片按序号命名，合并时顺序拼接。
      */
-    public function chunk(string $id, int $index, UploadedFile $file): void
+    public function chunk(string $id, int $index, UploadedFile $file, ?int $ownerUserId = null): void
     {
         if ($index < 0 || $index > 100000) {
             throw new RuntimeException('分片序号不合法。');
@@ -112,6 +113,8 @@ class ResourceUploadService
         if ($meta === null) {
             throw new RuntimeException('上传已失效，请重新选择文件。');
         }
+
+        $this->assertOwner($meta, $ownerUserId);
 
         $contents = @file_get_contents($file->getRealPath());
 
@@ -137,13 +140,15 @@ class ResourceUploadService
      *
      * @return array{upload_id: string, filename: string, size: int, extension: string}
      */
-    public function finish(string $id, ?int $expectedChunks = null): array
+    public function finish(string $id, ?int $expectedChunks = null, ?int $ownerUserId = null): array
     {
         $meta = $this->meta($id);
 
         if ($meta === null) {
             throw new RuntimeException('上传已失效，请重新选择文件。');
         }
+
+        $this->assertOwner($meta, $ownerUserId);
 
         // 合并完成后浏览器重试 complete 时直接返回结果，避免前端因为重复请求报错
         if (($meta['merged'] ?? false) === true && $this->ready($id)) {
@@ -253,13 +258,14 @@ class ResourceUploadService
      *
      * @return array{file_path: string, original_name: string, file_size: int, mime_type: string, extension: string}
      */
-    public function consume(string $id): array
+    public function consume(string $id, ?int $ownerUserId = null): array
     {
         if (! $this->ready($id)) {
             throw new RuntimeException('文件尚未上传完成，请重新上传。');
         }
 
         $meta = $this->meta($id) ?? [];
+        $this->assertOwner($meta, $ownerUserId);
         $disk = Storage::disk('local');
         $extension = (string) ($meta['extension'] ?? '');
         $source = $disk->path($this->directory($id).'/source.'.$extension);
@@ -293,16 +299,42 @@ class ResourceUploadService
     /**
      * 取消上传，删除已收到的分片。
      */
-    public function abort(string $id): void
+    public function abort(string $id, ?int $ownerUserId = null): void
     {
         if (! $this->validId($id)) {
             return;
+        }
+
+        $meta = $this->meta($id);
+
+        if ($meta !== null) {
+            try {
+                $this->assertOwner($meta, $ownerUserId);
+            } catch (RuntimeException) {
+                return;
+            }
         }
 
         try {
             Storage::disk('local')->deleteDirectory($this->directory($id));
         } catch (Throwable) {
             /* 删不掉就留给兜底清理 */
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     */
+    protected function assertOwner(array $meta, ?int $ownerUserId): void
+    {
+        $expected = $meta['owner_user_id'] ?? null;
+
+        if ($expected === null) {
+            return;
+        }
+
+        if ($ownerUserId === null || (int) $expected !== (int) $ownerUserId) {
+            throw new RuntimeException('无权操作该上传任务。');
         }
     }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminUser;
 use App\Http\Middleware\EnsureSiteIsOpen;
 use App\Http\Middleware\LogToolApiCall;
 use App\Http\Middleware\RecordVisit;
@@ -20,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
+
+        $middleware->alias([
+            'admin.user' => EnsureAdminUser::class,
+        ]);
 
         // 仅在显式配置 TRUSTED_PROXIES 时才信任反向代理，
         // 避免默认信任 X-Forwarded-For 导致访客 IP / 限流被伪造。

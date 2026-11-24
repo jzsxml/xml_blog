@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ValidatesBulkIds;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Post;
@@ -14,6 +15,7 @@ use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
+    use ValidatesBulkIds;
     /**
      * 文章列表。
      */
@@ -162,15 +164,11 @@ class PostController extends Controller
      */
     protected function selectedIds(Request $request): array
     {
-        $ids = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer'],
-        ], [
-            'ids.required' => '请先勾选要操作的文章。',
-            'ids.min' => '请先勾选要操作的文章。',
-        ], [
-            'ids' => '文章',
-        ])['ids'];
+        $ids = $request->validate(
+            $this->bulkIdRules('文章'),
+            $this->bulkIdMessages('文章'),
+            ['ids' => '文章'],
+        )['ids'];
 
         return Post::query()
             ->whereIn('id', $ids)

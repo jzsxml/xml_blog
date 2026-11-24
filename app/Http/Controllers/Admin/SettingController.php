@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\SiteSettings;
 use App\Services\SvgSanitizer;
+use App\Support\SafeHttpUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ class SettingController extends Controller
                     'mimes:'.implode(',', $formats),
                     'max:'.(int) ($field['max'] ?? 1024),
                 ];
-                $rules["{$key}_url"] = ['nullable', 'string', 'max:500', 'url'];
+                $rules["{$key}_url"] = ['nullable', 'string', 'max:500', 'url', SafeHttpUrl::validationRule()];
                 $rules["{$key}_remove"] = ['nullable', 'boolean'];
 
                 $attributes["{$key}_file"] = $label;
@@ -177,9 +178,19 @@ class SettingController extends Controller
         $url = trim((string) $request->input("{$key}_url", ''));
 
         if ($url !== '') {
+            $safe = SafeHttpUrl::publicHttp($url);
+
+            if ($safe === null) {
+                $label = (string) (SiteSettings::fields()[$key]['label'] ?? $key);
+
+                throw ValidationException::withMessages([
+                    "{$key}_url" => "{$label}的图片地址须为可访问的公网 http(s) 链接。",
+                ]);
+            }
+
             SiteSettings::deleteMedia($current);
 
-            return $url;
+            return $safe;
         }
 
         return $current;

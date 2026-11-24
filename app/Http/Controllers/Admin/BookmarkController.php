@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ValidatesBulkIds;
 use App\Http\Controllers\Controller;
+use App\Support\SafeHttpUrl;
 use App\Models\Bookmark;
 use App\Models\Tag;
 use Illuminate\Contracts\View\View;
@@ -13,6 +15,7 @@ use Illuminate\Validation\Rule;
 
 class BookmarkController extends Controller
 {
+    use ValidatesBulkIds;
     /**
      * 收藏列表。
      */
@@ -138,15 +141,11 @@ class BookmarkController extends Controller
      */
     protected function selectedIds(Request $request): array
     {
-        $ids = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer'],
-        ], [
-            'ids.required' => '请先勾选要操作的收藏。',
-            'ids.min' => '请先勾选要操作的收藏。',
-        ], [
-            'ids' => '收藏',
-        ])['ids'];
+        $ids = $request->validate(
+            $this->bulkIdRules('收藏'),
+            $this->bulkIdMessages('收藏'),
+            ['ids' => '收藏'],
+        )['ids'];
 
         return Bookmark::query()
             ->whereIn('id', $ids)
@@ -164,7 +163,7 @@ class BookmarkController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:100'],
-            'url' => ['required', 'string', 'max:500', 'url'],
+            'url' => ['required', 'string', 'max:500', 'url', SafeHttpUrl::validationRule()],
             'description' => ['nullable', 'string', 'max:500'],
             'icon' => ['nullable', 'string', 'max:20'],
             'tags' => ['nullable', 'string', 'max:500'],
