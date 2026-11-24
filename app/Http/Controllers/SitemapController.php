@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\Resource;
 use App\Models\Tag;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
@@ -42,7 +43,7 @@ class SitemapController extends Controller
         // 固定入口
         $urls[] = $this->url(route('home'), now(), 'daily', '1.0');
 
-        foreach (['resources.index', 'hot.index', 'bookmarks.index', 'music.index', 'tools.index'] as $name) {
+        foreach (['posts.index', 'resources.index', 'hot.index', 'bookmarks.index', 'music.index', 'tools.index'] as $name) {
             if (Route::has($name)) {
                 $urls[] = $this->url(route($name), null, 'weekly', '0.7');
             }
@@ -101,7 +102,7 @@ class SitemapController extends Controller
         $entry = '  <url><loc>'.e($loc).'</loc>';
 
         if ($lastmod !== null) {
-            $entry .= '<lastmod>'.e(\Illuminate\Support\Carbon::parse($lastmod)->toAtomString()).'</lastmod>';
+            $entry .= '<lastmod>'.e(Carbon::parse($lastmod)->toAtomString()).'</lastmod>';
         }
 
         return $entry.'<changefreq>'.$changefreq.'</changefreq><priority>'.$priority.'</priority></url>'."\n";

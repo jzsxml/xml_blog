@@ -8,9 +8,10 @@
         <article class="min-w-0">
             <x-seo.breadcrumbs :items="array_filter([
                 ['name' => '首页', 'url' => route('home')],
+                ['name' => '文章栏目', 'url' => route('posts.index')],
                 $post->category
                     ? ['name' => $post->category->name, 'url' => route('categories.show', $post->category)]
-                    : ['name' => '未分类'],
+                    : null,
                 ['name' => $post->title],
             ])" />
 
@@ -57,7 +58,7 @@
             <x-blocks position="post_bottom" class="mt-10 space-y-4" />
 
             <div class="mt-10 flex items-center justify-between border-t border-slate-200 pt-6">
-                <a href="{{ route('home') }}" class="text-sm font-medium text-indigo-600 hover:underline">← 返回文章列表</a>
+                <a href="{{ route('posts.index') }}" class="text-sm font-medium text-indigo-600 hover:underline">← 返回文章栏目</a>
             </div>
         </article>
 

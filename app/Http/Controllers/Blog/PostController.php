@@ -10,6 +10,7 @@ use App\Providers\AppServiceProvider;
 use App\Services\SiteSettings;
 use App\Support\HomeVerses;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -17,26 +18,73 @@ use Throwable;
 class PostController extends Controller
 {
     /**
-     * 前台首页：左侧文章流 + 右侧栏（热门文章 / 分类统计 / 标签云）。
+     * 站点首页：个人门户（精选 + 最新预览），完整列表见 posts.index。
      */
-    public function index(Request $request): View
+    public function home(Request $request): View|RedirectResponse
     {
-        $search = trim((string) $request->query('q', ''));
+        if (filled($request->query('q')) || (int) $request->query('page', 1) > 1) {
+            return redirect()->route('posts.index', array_filter([
+                'q' => $request->query('q'),
+                'page' => $request->query('page'),
+            ]));
+        }
+
         $categoryId = $request->integer('category') ?: null;
-        $categoryIds = null;
-        $activeCategory = null;
 
         if ($categoryId !== null) {
-            $activeCategory = Category::find($categoryId);
+            $category = Category::find($categoryId);
 
-            // 选中父分类时，同时展示其子分类下的文章；分类不存在时列表为空
-            $categoryIds = $activeCategory?->descendantIds() ?? [];
+            if ($category !== null) {
+                return redirect()->route('categories.show', $category);
+            }
         }
 
         $stats = AppServiceProvider::homeStats();
 
-        // 有搜索词或分类筛选时不做精选：此时列表本身就是用户要看的内容，Hero 只留标识与搜索框
-        $filtered = $search !== '' || $categoryId !== null;
+        $featured = Post::query()
+            ->published()
+            ->with(['category', 'tags'])
+            ->latest('published_at')
+            ->first();
+
+        $latestPosts = Post::query()
+            ->published()
+            ->with(['category', 'tags'])
+            ->when($featured !== null, fn ($query) => $query->whereKeyNot($featured->getKey()))
+            ->latest('published_at')
+            ->take(6)
+            ->get();
+
+        $hotPosts = Post::query()
+            ->published()
+            ->with('category')
+            ->orderByDesc('views')
+            ->latest('published_at')
+            ->take(6)
+            ->get(['id', 'title', 'slug', 'category_id', 'views']);
+
+        return view('blog.home', [
+            'featured' => $featured,
+            'latestPosts' => $latestPosts,
+            'categories' => Category::rootsWithCounts(),
+            'hotPosts' => $hotPosts,
+            'hotTags' => Tag::cloud(24),
+            'stats' => $stats,
+            'siteName' => SiteSettings::siteName(),
+            'heroVerses' => HomeVerses::pick(6),
+            'profile' => SiteSettings::profile(),
+            'hasMusic' => AppServiceProvider::hasMusic(),
+        ]);
+    }
+
+    /**
+     * 文章栏目：分页列表、站内搜索；按分类筛选请走各分类独立页。
+     */
+    public function index(Request $request): View
+    {
+        $search = trim((string) $request->query('q', ''));
+        $stats = AppServiceProvider::homeStats();
+        $filtered = $search !== '';
 
         $featured = $filtered ? null : Post::query()
             ->published()
@@ -48,45 +96,28 @@ class PostController extends Controller
             ->published()
             ->with(['category', 'tags'])
             ->search($search)
-            ->when($categoryIds !== null, fn ($query) => $query->inCategories($categoryIds))
             ->when($featured !== null, fn ($query) => $query->whereKeyNot($featured->getKey()))
             ->latest('published_at')
-            ->paginate(8)
+            ->paginate(10)
             ->withQueryString();
 
-        // 侧栏：热门文章按阅读量排序（阅读量相同则新的在前），只带分类，标签用不到；
-        // 只取列表展示用到的字段，不拉正文 content，省内存
         $hotPosts = Post::query()
             ->published()
             ->with('category')
             ->orderByDesc('views')
             ->latest('published_at')
-            ->take(6)
-            // 路由是 posts/{post:slug}，必须带 slug，否则 route() 生成链接会缺参数
+            ->take(5)
             ->get(['id', 'title', 'slug', 'category_id', 'views']);
 
-        return view('blog.index', [
+        return view('blog.articles', [
             'posts' => $posts,
-            // Hero 上的精选文章（最新一篇）。只在未筛选时出现，并从下方列表里排除，避免同一篇显示两次；
-            // 有搜索词或分类筛选时列表本身就是用户要的内容，Hero 只保留站点标识与搜索框。
             'featured' => $featured,
-            // 列表标题右侧的篇数：默认态用缓存里的全站已发布数（此时列表已排除精选那篇），
-            // 筛选态用分页器的 total
-            'totalCount' => $featured !== null ? $stats['posts'] : $posts->total(),
+            'totalCount' => $featured !== null && $search === '' ? $stats['posts'] : $posts->total(),
             'categories' => Category::rootsWithCounts(),
-            'activeCategory' => $categoryId,
-            'activeCategoryName' => $activeCategory?->name,
             'search' => $search,
             'hotPosts' => $hotPosts,
-            'hotTags' => Tag::cloud(24),
+            'hotTags' => Tag::cloud(20),
             'stats' => $stats,
-            // 头部区块的站点名称：$site 只注入到布局视图，子视图里取不到，
-            // 这里直接读配置（单请求内只解析一次，不会多查库）
-            'siteName' => SiteSettings::siteName(),
-            // 头部的打字机开场白：每次请求随机取几句（公有领域诗句 + 自撰短句），前端逐字打出
-            'heroVerses' => HomeVerses::pick(6),
-            'profile' => SiteSettings::profile(),
-            'hasMusic' => AppServiceProvider::hasMusic(),
         ]);
     }
 

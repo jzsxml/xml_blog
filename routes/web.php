@@ -27,8 +27,8 @@ use App\Http\Controllers\Blog\ResourceController;
 use App\Http\Controllers\Blog\TagController;
 use App\Http\Controllers\MusicAudioController;
 use App\Http\Controllers\MusicCoverController;
-use App\Http\Controllers\SiteMediaController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SiteMediaController;
 use App\Services\IpLookupService;
 use App\Services\QWeatherService;
 use App\Services\SiteIndexService;
@@ -43,7 +43,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', [PostController::class, 'index'])->name('home');
+Route::get('/', [PostController::class, 'home'])->name('home');
+Route::get('/articles', [PostController::class, 'index'])->name('posts.index');
 Route::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
 Route::get('/tags/{tag:slug}', [TagController::class, 'show'])->name('tags.show');

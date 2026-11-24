@@ -8,6 +8,7 @@
 
     <x-seo.breadcrumbs :items="[
         ['name' => '首页', 'url' => route('home')],
+        ['name' => '文章栏目', 'url' => route('posts.index')],
         ['name' => '标签'],
         ['name' => $tag->name],
     ]" />
@@ -37,7 +38,7 @@
     @if ($posts->isEmpty())
         <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <p class="text-slate-500">该标签下还没有文章。</p>
-            <a href="{{ route('home') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">去看看其他文章</a>
+            <a href="{{ route('posts.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">去看看其他文章</a>
         </div>
     @else
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

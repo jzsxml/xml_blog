@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-3iuruAMj.css",
+    "file": "assets/app-ANvVoD1S.css",
     "name": "app",
     "names": [
       "app.css"
@@ -118,6 +118,15 @@
     ],
     "dynamicImports": [
       "resources/js/music-player.js"
+    ]
+  },
+  "resources/js/blog-articles.js": {
+    "file": "assets/blog-articles-C57DIvKr.js",
+    "name": "blog-articles",
+    "src": "resources/js/blog-articles.js",
+    "isEntry": true,
+    "imports": [
+      "_particles-VjjnPEZ-.js"
     ]
   },
   "resources/js/blog-bookmarks.js": {

@@ -67,6 +67,7 @@ export default defineConfig({
                 'resources/js/blog-resources.js',
                 'resources/js/blog-tools.js',
                 'resources/js/blog-home.js',
+                'resources/js/blog-articles.js',
                 'resources/js/blog-music.js',
             ],
             // 开发服务器的标记文件默认写在 public/hot，会被当作静态文件直接返回，

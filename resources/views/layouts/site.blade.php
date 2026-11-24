@@ -152,7 +152,7 @@
                 'inLanguage' => 'zh-CN',
                 'potentialAction' => [
                     '@type' => 'SearchAction',
-                    'target' => ['@type' => 'EntryPoint', 'urlTemplate' => url('/').'?q={search_term_string}'],
+                    'target' => ['@type' => 'EntryPoint', 'urlTemplate' => route('posts.index').'?q={search_term_string}'],
                     'query-input' => 'required name=search_term_string',
                 ],
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
@@ -313,11 +313,11 @@
             // 导航项集中定义：桌面端与移动端菜单共用，避免两处维护。
             // 带 mega / children 的项会渲染出二级（mega 为三级）：桌面端浮层、窄屏折成手风琴。
             $navItems = [
-                ['url' => route('home'), 'label' => '首页', 'active' => request()->routeIs('home', 'posts.*')],
+                ['url' => route('home'), 'label' => '首页', 'active' => request()->routeIs('home')],
                 [
-                    'url' => route('home'),
+                    'url' => route('posts.index'),
                     'label' => '文章',
-                    'active' => request()->routeIs('categories.*', 'tags.*'),
+                    'active' => request()->routeIs('posts.index', 'posts.show', 'categories.*', 'tags.*'),
                     'children' => $articleLinks ?: null,
                     'more_label' => '查看全部文章',
                 ],

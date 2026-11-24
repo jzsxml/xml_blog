@@ -1,5 +1,5 @@
 {{-- 首页右侧栏：热门文章 / 分类统计 / 热门标签 / 后台区块插槽。
-     数据由 PostController@index 一并传入（$hotPosts / $categories / $hotTags / $stats）。 --}}
+     数据由 PostController@home 一并传入（$hotPosts / $categories / $hotTags / $stats）。 --}}
 <aside class="space-y-5 lg:sticky lg:top-24">
     {{-- 精简资料卡：头像与昵称已在首页顶部展示，这里只留社交图标与统计 --}}
     @include('blog.partials.profile-card', ['compact' => true])
@@ -54,8 +54,8 @@
             <ul class="mt-4 space-y-0.5 text-sm">
                 @foreach ($categories as $node)
                     <li>
-                        <a href="{{ route('home', ['category' => $node['category']->id]) }}"
-                           class="flex items-center justify-between rounded-lg px-2.5 py-2 text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600 {{ (int) $activeCategory === $node['category']->id ? 'bg-indigo-50 font-medium text-indigo-600' : '' }}">
+                        <a href="{{ route('categories.show', $node['category']) }}"
+                           class="flex items-center justify-between rounded-lg px-2.5 py-2 text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600">
                             <span class="min-w-0 truncate">{{ $node['category']->name }}</span>
                             <span class="shrink-0 text-xs text-slate-400">{{ $node['posts_total'] }}</span>
                         </a>

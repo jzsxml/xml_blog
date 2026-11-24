@@ -8,6 +8,7 @@
 
     <x-seo.breadcrumbs :items="collect([
         ['name' => '首页', 'url' => route('home')],
+        ['name' => '文章栏目', 'url' => route('posts.index')],
     ])->concat($ancestors->map(fn ($ancestor) => [
         'name' => $ancestor->name,
         'url' => route('categories.show', $ancestor),
@@ -47,7 +48,7 @@
     @if ($posts->isEmpty())
         <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <p class="text-slate-500">该分类下还没有文章。</p>
-            <a href="{{ route('home') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">去看看其他文章</a>
+            <a href="{{ route('posts.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">去看看其他文章</a>
         </div>
     @else
         {{-- 卡片标题是 h3，这里补一个语义层的 h2，避免 h1 → h3 跳级 --}}
