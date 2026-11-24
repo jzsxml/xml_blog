@@ -125,20 +125,6 @@
                 <p class="tool-hint">点击历史项可直接载入当时的解析结果；平台直链存在时效，失效后重新解析即可。</p>
             </section>
 
-            {{-- 微信视频号：联系博主 --}}
-            <section id="sv-wechat-channels" class="tool-card hidden border border-emerald-200 bg-emerald-50/50">
-                <h2 class="text-base font-semibold text-emerald-900" data-wechat-title>联系博主微信</h2>
-                <p class="mt-2 text-sm leading-relaxed text-emerald-800" data-wechat-message></p>
-                <p class="mt-1 hidden text-sm font-medium text-emerald-900" data-wechat-id></p>
-                <div class="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-                    <img data-wechat-qr src="" alt="博主微信二维码" width="168" height="168"
-                         class="hidden size-[168px] shrink-0 rounded-xl border border-white bg-white object-contain shadow-sm">
-                    <p class="max-w-md text-xs leading-relaxed text-emerald-700/90">
-                        请使用微信「扫一扫」识别二维码，将视频号分享链接或口令发给博主，人工协助去水印。
-                    </p>
-                </div>
-            </section>
-
             {{-- 空态 --}}
             <section id="sv-empty" class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
                 <p class="text-sm text-slate-500">粘贴分享链接后点击「解析去水印」即可。</p>
@@ -235,6 +221,38 @@
                     请勿用于去除他人作品标识后二次发布或任何商业用途。
                 </p>
             </section>
+
+            {{-- 微信视频号：联系博主（弹窗） --}}
+            <div id="sv-wechat-channels" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="sv-wechat-title">
+                <div data-wechat-backdrop class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm"></div>
+
+                <div class="absolute inset-x-4 top-1/2 mx-auto w-full max-w-sm -translate-y-1/2 rounded-2xl bg-white p-6 shadow-2xl">
+                    <div class="flex items-start justify-between gap-3">
+                        <h2 id="sv-wechat-title" class="text-base font-semibold text-slate-900" data-wechat-title>扫码添加博主微信</h2>
+                        <button type="button" data-wechat-close aria-label="关闭"
+                                class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600" data-wechat-message></p>
+                    <p class="mt-2 hidden text-sm font-medium text-emerald-700" data-wechat-id></p>
+
+                    <div class="mt-5 flex flex-col items-center gap-3">
+                        <img data-wechat-qr src="" alt="博主微信二维码" width="200" height="200"
+                             class="hidden size-[200px] rounded-xl border border-slate-100 bg-slate-50 object-contain shadow-sm">
+                        <p class="text-center text-xs leading-relaxed text-slate-500">
+                            请使用微信「扫一扫」识别二维码，将视频号分享链接发给博主，人工协助去水印。
+                        </p>
+                    </div>
+
+                    <button type="button" data-wechat-close class="tool-btn mt-5 w-full">
+                        我知道了
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 @endsection

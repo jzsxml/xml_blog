@@ -50,7 +50,12 @@ function init() {
     let playerFallbackTried = false;
 
     const hideWechatChannels = () => {
-        wechatPanel?.classList.add('hidden');
+        if (! wechatPanel) {
+            return;
+        }
+
+        wechatPanel.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
     };
 
     const showWechatChannels = (contact = {}) => {
@@ -64,7 +69,7 @@ function init() {
         const qr = wechatPanel.querySelector('[data-wechat-qr]');
 
         if (title) {
-            title.textContent = contact.title || '联系博主微信';
+            title.textContent = contact.title || '扫码添加博主微信';
         }
 
         if (message) {
@@ -95,9 +100,20 @@ function init() {
         }
 
         wechatPanel.classList.remove('hidden');
-        empty.classList.add('hidden');
-        result.classList.add('hidden');
+        document.body.classList.add('overflow-hidden');
     };
+
+    wechatPanel?.querySelectorAll('[data-wechat-close]').forEach((button) => {
+        button.addEventListener('click', hideWechatChannels);
+    });
+
+    wechatPanel?.querySelector('[data-wechat-backdrop]')?.addEventListener('click', hideWechatChannels);
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && wechatPanel && ! wechatPanel.classList.contains('hidden')) {
+            hideWechatChannels();
+        }
+    });
 
     const badge = (text, tone = 'slate') => {
         const tones = {
@@ -544,6 +560,7 @@ function init() {
             result.classList.add('hidden');
 
             if (error.payload?.code === 'wechat_channels') {
+                empty.classList.remove('hidden');
                 showWechatChannels(error.payload.contact);
                 showFeedback(status, error.message);
             } else {
