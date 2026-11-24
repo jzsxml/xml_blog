@@ -31,6 +31,7 @@ class MusicController extends Controller
         return view('blog.music', [
             'tracks' => $tracks,
             'totalDuration' => $tracks->sum('duration'),
+            'totalPlays' => (int) $tracks->sum('play_count'),
             'search' => $search,
             'tag' => $tag,
             'tags' => MusicTrack::tagCounts(),

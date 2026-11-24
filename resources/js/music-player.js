@@ -240,7 +240,44 @@ function initMusicPlayer() {
         const playing = !audio.paused && !audio.ended;
 
         document.querySelectorAll('[data-music-row]').forEach((row) => {
-            row.classList.toggle('bg-indigo-50/70', track !== null && String(row.dataset.musicRow) === String(track.id));
+            const active = track !== null && String(row.dataset.musicRow) === String(track.id);
+
+            row.classList.toggle('border-indigo-300', active);
+            row.classList.toggle('bg-indigo-50/60', active);
+            row.classList.toggle('shadow-md', active && playing);
+
+            const badge = row.querySelector('[data-music-badge]');
+
+            if (badge) {
+                badge.classList.toggle('hidden', !(active && playing));
+                badge.classList.toggle('inline-flex', active && playing);
+            }
+        });
+
+        document.querySelectorAll('[data-music-cover]').forEach((button) => {
+            const active = track !== null && String(button.dataset.musicPlay) === String(track.id);
+
+            button.classList.toggle('ring-2', active);
+            button.classList.toggle('ring-indigo-500', active);
+
+            const nowPlaying = button.querySelector('[data-music-now-playing]');
+            const overlay = button.querySelector('[data-music-cover-overlay]');
+            const iconPlay = button.querySelector('[data-music-icon-play]');
+            const iconPause = button.querySelector('[data-music-icon-pause]');
+
+            if (nowPlaying) {
+                nowPlaying.classList.toggle('hidden', !(active && playing));
+                nowPlaying.classList.toggle('flex', active && playing);
+            }
+
+            if (overlay && iconPlay && iconPause) {
+                const showPause = active && playing;
+
+                overlay.classList.toggle('opacity-100', showPause);
+                overlay.classList.toggle('opacity-0', !showPause);
+                iconPlay.classList.toggle('hidden', showPause);
+                iconPause.classList.toggle('hidden', !showPause);
+            }
         });
 
         document.querySelectorAll('[data-music-play]').forEach((button) => {
@@ -255,6 +292,7 @@ function initMusicPlayer() {
             label.textContent = active && playing ? '暂停' : '播放';
             button.classList.toggle('border-indigo-300', active);
             button.classList.toggle('text-indigo-600', active);
+            button.classList.toggle('bg-indigo-50', active);
         });
     }
 

@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-W0Ps3gX6.css",
+    "file": "assets/app-ZTJC2Esf.css",
     "name": "app",
     "names": [
       "app.css"
@@ -109,7 +109,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-C-m06ZZC.js",
+    "file": "assets/app-D_G4Ma-M.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -187,7 +187,7 @@
     ]
   },
   "resources/js/music-player.js": {
-    "file": "assets/music-player-FKCqsDLU.js",
+    "file": "assets/music-player-pgu9WT6u.js",
     "name": "music-player",
     "src": "resources/js/music-player.js",
     "isDynamicEntry": true
