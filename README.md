@@ -1,11 +1,14 @@
 # 小茉莉知识学习站（apixml.top）
 
-一个基于 **Laravel 13** 的博客 + 在线工具箱项目（站点域名 `apixml.top`，备案名称「小茉莉知识学习站」）。前台是可自由维护的博客站点（文章、分类、标签、单页、资源下载、收藏夹），后台是完整的内容管理系统，`/tools` 下另有 17 个开发与日常效率工具。
+基于 **Laravel 13** 的个人知识站（域名 `apixml.top`，备案名「小茉莉知识学习站」）：**博客内容** + **在线工具箱** + **资源 / 收藏 / 热榜** 等模块，后台统一管理。
 
-- 前台：文章列表 / 关键词搜索 / 分类筛选 / 详情与相关推荐 / 单页 / 资源下载
-- 后台：仪表盘 + 文章、分类、标签、单页、区块（广告位）、资源六类内容管理
-- 工具：JSON 格式化、代码压缩、加密编码、二维码、汉字拼音、简繁转换、金额大写、IP 查询、B 站解析、短视频去水印等 14 个
-- 接口：`/api/tools/*` 可直接复用，返回 JSON，带限流与人机验证
+| 模块 | 说明 |
+| --- | --- |
+| 前台 | 首页门户、文章栏目、分类 / 标签、单页、资源下载、收藏夹、热榜、音乐盒、在线工具（数量以 `config/tools.php` 的 `catalog` 为准，当前六十余个） |
+| 后台 | 文章 / 分类 / 标签 / 单页 / 区块 / 资源 / 收藏 / 热榜 / 访客与工具记录等 |
+| 接口 | `/api/tools/*` 供部分工具与第三方复用，JSON 响应，带限流与人机验证 |
+
+**文档速览**： [环境要求](#环境要求) · [快速开始](#快速开始) · [功能一览](#功能一览) · [目录结构](#目录结构) · [可选配置](#可选配置env) · [常用命令](#常用命令) · [上线部署](#上线部署apixmltop) · [常见问题](#常见问题)
 
 ## 技术栈
 
@@ -105,9 +108,11 @@ php artisan optimize        # 缓存配置与路由，可选
 | 入口 | 地址 |
 | --- | --- |
 | 前台首页 | http://127.0.0.1:8000/ |
+| 文章栏目 | http://127.0.0.1:8000/articles |
+| 关于本站 | http://127.0.0.1:8000/about（同 `/p/about`） |
 | 在线工具 | http://127.0.0.1:8000/tools |
 | 资源下载 | http://127.0.0.1:8000/resources |
-| 后台管理 | http://127.0.0.1:8000/admin |
+| 后台管理 | http://127.0.0.1:8000/admin（生产可在 `.env` 设置 `ADMIN_PATH` 改前缀） |
 | 健康检查 | http://127.0.0.1:8000/up |
 
 演示账号（由 `DatabaseSeeder` 创建）：**admin@example.com** / **password**
@@ -118,17 +123,20 @@ php artisan optimize        # 缓存配置与路由，可选
 
 | 功能 | 地址 | 说明 |
 | --- | --- | --- |
-| 文章列表 | `/` | 顶部为居中的站点标识（头像 + 昵称 + 标语 + 搜索框），其下是「最新一篇」的精选卡（分类 / 日期 / 标题 / 摘要 / 标签，该篇已从列表中排除），再下方为「左侧文章流 + 右侧栏」双栏（文章流每页 8 篇，右侧栏依次是社交与统计、热门文章 Top6、分类统计、热门标签、区块插槽）；支持关键词搜索与分类筛选（选中父分类会包含子分类），有筛选条件时不再显示精选卡，并保留查询条件 |
-| 博主资料 | `/`（后台配置） | 后台「网站配置 → 博主资料」维护头像、昵称、签名与社交链接（每行 `图标\|名称\|地址`，图标可选 code / mail / rss / music / image / chart / chat / globe / link，支持站内路径）；头像与昵称显示在首页顶部，侧栏只保留社交图标与文章 / 分类 / 标签统计（自动统计，无需填写），昵称留空回落站点名称、头像留空显示昵称首字 |
-| 文章详情 | `/posts/{slug}` | 阅读量自增、相关文章推荐（同分类）、标签云、分类树、区块广告位 |
-| 分类页 | `/categories/{slug}` | 按分类浏览文章 |
-| 标签页 | `/tags/{slug}` | 按标签浏览文章 |
-| 单页 | `/p/{slug}`、`/about` | 内容全部由后台「单页管理」维护，可勾选是否显示在导航 |
-| 资源下载 | `/resources` | 搜索、按类型筛选（PDF / 压缩包 / 安装程序 / 办公文档 / 文本 / 媒体 / 网盘资源）、按标签筛选、分页 |
-| 资源详情 | `/resources/{slug}` | 本地文件附件下载或跳转网盘（含提取码与注意事项），记录获取次数，展示标签并可点击筛选 |
-| 收藏夹 | `/bookmarks` | 常用网站、文档与工具链接的卡片墙，支持搜索与按标签筛选，点击记录访问次数后跳转外部站点 |
-| 热榜 | `/hot`、`/hot/{平台标识}` | 百度、知乎、抖音、B 站、微博等平台榜单聚合，另有腾讯新闻、网易新闻、新浪新闻、凤凰网、InfoQ、澎湃新闻等新闻 / 技术热榜，以及贴吧热议、豆瓣小组精选等社区热榜，每个平台预览前 8 条，点进平台查看完整榜单（均支持定时自动采集，见「热榜自动采集」） |
-| 在线工具 | `/tools` | 34 个工具，支持关键词搜索（可分享 `?q=` 链接）与「最近使用」记录（保存在浏览器本地，最多 8 条，可清空），见下表 |
+| 首页 | `/` | **门户**：Hero（头像 / 昵称 / 打字机文案 / 站点统计 / 快捷入口）、站长精选一篇、最新文章预览 6 条、右侧栏；搜索框提交到文章栏目。旧链接 `/?q=`、`/?page=` 会重定向到 `/articles` |
+| 文章栏目 | `/articles` | 全站文章归档：搜索、分类 Chip（进入各分类页）、分页（默认每页 10 篇）、右侧阅读榜与标签；**列表 / 网格**切换（偏好存在浏览器 `localStorage`，全站共用） |
+| 博主资料 | 后台配置 | 「网站配置 → 博主资料」：头像、昵称、签名、社交链接（每行 `图标\|名称\|地址`）。首页顶栏与关于页、侧栏资料卡读取同一份数据 |
+| 文章详情 | `/posts/{slug}` | 阅读统计、相关文章、标签、分类树、区块插槽；面包屑含「文章栏目」 |
+| 分类页 | `/categories/{slug}` | 渐变顶栏 + **卡片网格**（可与列表切换），含子分类与子树文章；每页 9 篇 |
+| 标签页 | `/tags/{slug}` | 标签下文章，支持列表 / 网格切换 |
+| 单页 | `/p/{slug}` | 通用单页模板；可勾选加入导航 |
+| 关于本站 | `/about`、`/p/about` | **专用模板**（`slug=about`）：站务说明、栏目入口、隐私处理、技术与维护；后台单页正文显示在「站长补充」。执行 `AboutPageSeeder` 可重置简介与补充段 |
+| 资源下载 | `/resources` | 搜索、按类型 / 标签筛选、分页 |
+| 资源详情 | `/resources/{slug}` | 本地下载或网盘跳转，获取计数 |
+| 收藏夹 | `/bookmarks` | 外链卡片墙，标签筛选 |
+| 热榜 | `/hot`、`/hot/{slug}` | 多平台榜单聚合，定时采集（见「热榜自动采集」） |
+| 音乐盒 | `/music` | 曲目列表；播放器按需加载，跨页不中断播放 |
+| 在线工具 | `/tools` | 全部分组与工具见 `config/tools.php`；支持 `?q=` 搜索与浏览器内「最近使用」（最多 8 条） |
 
 ### 后台（`/admin`，需登录）
 
@@ -148,7 +156,20 @@ php artisan optimize        # 缓存配置与路由，可选
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
-### 在线工具（37 个，下表为早期清单，完整工具见 `/tools`）
+### 文章列表视图
+
+首页「最新文章」、文章栏目、分类页、标签页标题旁提供 **列表 / 网格** 切换：
+
+- 逻辑：`resources/js/blog-post-view.js`，挂载于全局 `app.js`
+- 偏好键：`blog.postListView`（`list` | `grid`）
+- 首屏：`layouts/site.blade.php` 内联脚本读取偏好，减轻闪烁
+- 模板：`post-list-dual` 同时输出 `post-row` 与 `post-card`
+
+### 前台本地化
+
+默认语言 `zh_CN`（`.env` 的 `APP_LOCALE`，分页等文案见 `lang/zh_CN.json` 与 `lang/zh_CN/pagination.php`）。
+
+### 在线工具（节选，完整清单以 `/tools` 与 `config/tools.php` 为准）
 
 | 分组 | 工具 | 地址 | 运行位置 |
 | --- | --- | --- | --- |
@@ -230,8 +251,10 @@ music-service/       音乐搜索边车服务（Node + @meting/core，可选组�
 database/migrations/ 用户 / 缓存 / 队列 + 分类、文章、单页、区块、标签、资源、收藏夹、访客、热榜、工具记录、新闻 / 技术热榜平台共 18 个迁移
 database/seeders/    演示数据（含生成的示例资源文件）
 resources/js/tools/  各在线工具的前端脚本
-resources/views/     Blade 模板（layouts / blog / admin / tools）
-routes/              web.php 前台与后台、api.php 工具接口、console.php 命令
+resources/views/     Blade（`blog/home`、`blog/articles`、`blog/about` 等前台页；admin / tools）
+lang/                前台翻译（如 `zh_CN.json` 分页文案）
+routes/              web.php 前台与后台、api.php 工具接口、console.php 定时任务
+scripts/             `check-vite-input.mjs`（构建前校验 `@vite` 是否登记）
 ```
 
 ## 可选配置（`.env`）
@@ -239,8 +262,14 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | 变量 | 说明 |
 | --- | --- |
 | `APP_NAME` | 站点名称，显示在前台页头、页脚与后台侧栏 |
-| `APP_URL` | 站点地址，影响生成的链接 |
+| `APP_URL` | 站点地址，影响生成的链接与 sitemap |
+| `APP_LOCALE` | 前台默认语言，推荐 `zh_CN` |
+| `APP_TIMEZONE` | 默认 `Asia/Shanghai` |
+| `ADMIN_PATH` | 后台 URL 前缀（默认 `admin`），上线建议改为随机串；`robots.txt` 会 `Disallow` 该路径 |
+| `ADMIN_EMAIL` | 与管理员账号邮箱一致时，**仅该用户可登录后台**（留空则不额外限制） |
+| `ADMIN_INITIAL_PASSWORD` | `db:seed` / `blog:seed` 创建管理员时的初始密码（留空则随机打印到终端） |
 | `DB_CONNECTION` / `DB_*` | 默认 `sqlite`；改为 `mysql` 并填写主机、库名、账号即可切换 |
+| `VISIT_RECORDING` / `VISIT_MAX_PER_MINUTE` | 访客写库开关与每分钟上限 |
 | `BILIBILI_SESSDATA` | B 站登录 Cookie 中的 `SESSDATA`，填写后可解析 1080P 及以上清晰度（不填仅约 360P） |
 | `BILIBILI_TIMEOUT` | B 站接口超时秒数，默认 15 |
 | `SHORT_VIDEO_DOUYIN_COOKIE` / `SHORT_VIDEO_KUAISHOU_COOKIE` / `SHORT_VIDEO_XIAOHONGSHU_COOKIE` | 对应平台登录后的完整 Cookie，显著提高解析成功率 |
@@ -270,6 +299,7 @@ routes/              web.php 前台与后台、api.php 工具接口、console.ph
 | `php artisan migrate --seed` | 迁移并写入演示数据 |
 | `php artisan db:seed` | 仅写入演示数据（可重复执行） |
 | `php artisan blog:seed` | 首次部署补 20 篇技术文章（只在文章表为空时写入，`--force` 才覆盖已有文章） |
+| `php artisan db:seed --class=AboutPageSeeder` | 更新「关于本站」单页的 SEO 简介与站长补充正文（`slug=about`） |
 | `php artisan hot:fetch` | 采集各平台热榜（可加平台 slug 只采一个，`--dry-run` 只试运行不写库） |
 | `php artisan migrate:fresh --seed` | 重建数据库并填充数据（会清空现有数据） |
 | `composer run test` | 运行测试（`php artisan test`） |
@@ -522,8 +552,8 @@ cd music-service && npm update @meting/core && pm2 restart xml-blog-music
 
 ### 上线前检查清单
 
-- [ ] `.env`：`APP_ENV=production`、`APP_DEBUG=false`、`APP_URL=https://apixml.top`
-- [ ] 后台演示账号已改密（或删除），`/admin` 入口仅自己知晓
+- [ ] `.env`：`APP_ENV=production`、`APP_DEBUG=false`、`APP_URL=https://apixml.top`、`APP_LOCALE=zh_CN`
+- [ ] 后台：`ADMIN_PATH` 已改为非常规路径；`ADMIN_EMAIL` 已限制登录；演示账号已改密或删除
 - [ ] 后台「网站配置」已填**备案号**（页脚自动展示并可跳转工信部备案系统）
 - [ ] 「SEO 设置」关键词与描述确认；「允许搜索引擎收录」保持开启
 - [ ] `public/robots.txt` 已屏蔽 `/admin`、`/api`（仓库默认已配好）

@@ -139,10 +139,34 @@ function syncAssets(doc) {
     });
 }
 
-// 用 innerHTML 替换节点时内联脚本不会执行，这里重建一次
+const EXECUTABLE_SCRIPT_TYPES = new Set([
+    '',
+    'text/javascript',
+    'application/javascript',
+    'module',
+    'text/ecmascript',
+    'application/ecmascript',
+]);
+
+function isExecutableInlineScript(script) {
+    const type = (script.getAttribute('type') || '').trim().toLowerCase();
+
+    return EXECUTABLE_SCRIPT_TYPES.has(type);
+}
+
+// 用 innerHTML 替换节点时内联脚本不会执行，这里重建一次（仅 JavaScript；JSON-LD 等保留原节点）
 function runInlineScripts(shell) {
     shell.querySelectorAll('script:not([src])').forEach((old) => {
+        if (! isExecutableInlineScript(old)) {
+            return;
+        }
+
         const element = document.createElement('script');
+        const type = old.getAttribute('type');
+
+        if (type) {
+            element.type = type;
+        }
 
         element.textContent = old.textContent;
         old.replaceWith(element);
