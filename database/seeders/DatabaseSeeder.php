@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
         // 多级分类：父级需要排在其子级之前
         $categories = [
             ['name' => '技术分享', 'slug' => 'tech', 'parent' => null, 'description' => '框架、工具与工程实践的心得记录。'],
+            ['name' => '技术分析', 'slug' => 'tech-analysis', 'parent' => 'tech', 'description' => '漏洞复盘、基础设施安全与运维处置的深度拆解。'],
             ['name' => '后端开发', 'slug' => 'backend', 'parent' => 'tech', 'description' => '服务端语言、框架与数据库相关。'],
             ['name' => '前端开发', 'slug' => 'frontend', 'parent' => 'tech', 'description' => '浏览器、样式与交互实现。'],
             ['name' => 'Laravel', 'slug' => 'laravel', 'parent' => 'backend', 'description' => 'Laravel 框架使用与源码笔记。'],

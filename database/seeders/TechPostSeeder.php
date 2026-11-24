@@ -130,6 +130,7 @@ class TechPostSeeder extends Seeder
 
         $definitions = [
             'tech' => ['name' => '技术分享', 'parent' => null],
+            'tech-analysis' => ['name' => '技术分析', 'parent' => 'tech'],
             'backend' => ['name' => '后端开发', 'parent' => 'tech'],
             'frontend' => ['name' => '前端开发', 'parent' => 'tech'],
             'laravel' => ['name' => 'Laravel', 'parent' => 'backend'],

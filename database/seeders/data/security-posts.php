@@ -15,6 +15,104 @@
 
 return [
     [
+        'title' => 'NGINX HTTP/2 双漏洞应急：CVSS 9.2 未授权 RCE，纯静态站也可能被打穿',
+        'slug' => 'nginx-http2-cve-2026-rce-emergency',
+        'category' => 'tech-analysis',
+        'tags' => 'NGINX, HTTP/2, 安全, 运维, 漏洞修复, CVE',
+        'excerpt' => '2026 年 11 月 F5 披露 NGINX 两个严重漏洞 CVE-2026-123633、CVE-2026-123007（CVSS 9.2）：在开启客户端 HTTP/2 的前提下，攻击者无需登录即可造成内存破坏并在部分场景远程执行代码。本文按运维视角梳理影响面（含仅做静态托管的节点）、与 10 月补丁的关系、升级版本与临时关闭 HTTP/2 的取舍。',
+        'content' => <<<'HTML'
+<p>2026 年 11 月 18 日前后，F5 与多家安全团队集中披露 NGINX 的两个严重漏洞：<strong>CVE-2026-123633</strong> 与 <strong>CVE-2026-123007</strong>，CVSS 4.0 评分均为 <strong>9.2</strong>。在现有验证条件下，攻击者可在<strong>未登录、未经过业务代码</strong>的情况下，对存在漏洞的 NGINX 进程造成内存破坏，并在特定配置下实现远程代码执行（RCE）。</p>
+
+<p>风险落在 <strong>NGINX 本体</strong>，不是「某个 PHP 框架写错了」那种应用层问题。全球大量站点把 HTTPS 终结、反向代理与静态托管交给 NGINX；一旦边缘节点被拿下，后端应用再安全也可能一起沦陷。本文在公开技术信息与 F5 公告基础上整理处置清单，便于搜索与值班交接（关键词：<strong>NGINX 漏洞</strong>、<strong>HTTP/2 RCE</strong>、<strong>CVE-2026-123633</strong>、<strong>CVE-2026-123007</strong>）。</p>
+
+<blockquote><p>与 <a href="/posts/php2shell-php-rce-emergency-response">PHP2SHELL（CVE-2026-109618 / 619）</a> 类似，本次 NGINX 问题同样属于「基础设施先于业务代码被击穿」。两套补丁需要分别推进，不能互相替代。</p></blockquote>
+
+<h2>一分钟结论（给值班与负责人）</h2>
+
+<ul>
+    <li><strong>前提</strong>：NGINX 对<strong>客户端</strong>启用了 HTTP/2（常见在 <code>listen 443 ssl http2;</code>）。只检查「NGINX → 后端」的 HTTP/2 不够，客户端侧暴露才是这次的重点。</li>
+    <li><strong>危害</strong>：内存破坏 → 工作进程崩溃；在部分场景下 → 未授权 RCE，权限边界为 NGINX worker 用户。</li>
+    <li><strong>范围</strong>：反向代理会中；<strong>仅提供静态文件的站点也可能中招</strong>（CVE-2026-123007 已在无后端、无第三方模块的环境被验证）。</li>
+    <li><strong>修复</strong>：开源主线 <strong>1.31.9</strong>、稳定分支 <strong>1.30.7</strong> 起（以 F5 双 CVE 公告为准选包）；仅 <code>nginx -s reload</code> 不能换二进制，需按部署方式重启或换容器镜像。</li>
+    <li><strong>临时缓解</strong>：在受影响监听端口上关闭面向客户端的 HTTP/2，可降低暴露面，<strong>不能替代打补丁</strong>。</li>
+</ul>
+
+<h2>两个 CVE 对照</h2>
+
+<table>
+    <thead>
+        <tr><th>编号</th><th>类型与场景</th><th>备注</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>CVE-2026-123633</strong></td>
+            <td>释放后重用（UAF 类）；客户端 HTTP/2 + 反向代理到后端；工作进程可用连接不足时更易触发</td>
+            <td>可导致 worker 崩溃，特定条件下任意代码执行</td>
+        </tr>
+        <tr>
+            <td><strong>CVE-2026-123007</strong></td>
+            <td>影响面更广；追溯至 2015 年 1.9.5 之后的版本</td>
+            <td>Wiz 等团队已在<strong>仅静态文件</strong>的服务器上验证代码执行</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Netcraft 2026 年 9 月调查称全球逾 <strong>2.25 亿</strong>站点使用 NGINX。这是部署广度，不等于「2.25 亿台都要今晚打补丁」——真实风险取决于<strong>版本分支</strong>、是否对公网开启 HTTP/2，以及一台机器是否承载多个站点。</p>
+
+<h2>与 10 月、6 月 NGINX 安全更新无关</h2>
+
+<p>F5 在 2026 年 10 月曾发布另一批 NGINX 修复。<strong>已装 10 月补丁不等于覆盖 11 月这两个 CVE</strong>（例如主线 1.31.8 仍列在 CVE-2026-123633 影响范围内）。6 月修复的 HTTP/2 代理 / gRPC 相关问题依赖不同配置路径，排查时不要混成「HTTP/2 已经修过了」。</p>
+
+<h2>为什么「只做静态站」也要排班</h2>
+
+<p>传统认知里，静态站点「没有 PHP、没有 API」就相对安全。CVE-2026-123007 打破了这条经验：在<strong>没有后端应用、没有第三方模块</strong>的 NGINX 上，研究人员仍验证了代码执行。因此资产盘点不能只扫 API 网关和反代，<strong>对象存储 / 静态页 / 下载站</strong>若前面挂了带 HTTP/2 的 NGINX，同样要进清单。</p>
+
+<p>攻击成功后，在 worker 权限内可能：篡改页面、植入挖矿脚本、窃取 TLS 层能看到的流量元数据，或进一步横向移动——具体取决于进程用户与机器角色。</p>
+
+<h2>AI 辅助挖洞：处置节奏要按「小时」而不是「周」</h2>
+
+<p>本次披露前后，Ikotas Labs、Metnir、Rapid7、Xint 等团队使用 <strong>AI Agent</strong> 也参与了同类问题的发现。这不是说「AI 会自动打穿你家」，而是公开细节与 PoC 扎堆出现的概率在上升——与近期 PHP、Node、OpenSSH、Java 等基础组件接连被 AI 辅助披露的趋势一致。<strong>补丁窗口比平时更短</strong>，外网节点建议先升级再写长文复盘。</p>
+
+<h2>升级与验证：四个常见漏点</h2>
+
+<ol>
+    <li><strong>只 reload 配置</strong>：未替换 <code>nginx</code> 二进制时，漏洞仍在。容器场景要换镜像 tag 并滚动发布，不是改 ConfigMap 就完事。</li>
+    <li><strong>发行版包滞后</strong>：用 apt/yum 或云厂商镜像时，以<strong>供应商安全公告</strong>为准，核对是否同时修了两个 CVE。</li>
+    <li><strong>多实例版本不一致</strong>：灰度、蓝绿、边缘节点容易漏一台；用 <code>nginx -v</code> 或编排层镜像摘要做清单比对。</li>
+    <li><strong>Plus 与开源分支版本号不同</strong>：NGINX Plus 最低修复版本随 CVE 而异，需同时阅读 CVE-2026-123007 与 CVE-2026-123633 两份 F5 公告再选型。</li>
+</ol>
+
+<p>建议优先级：<strong>面向互联网的 443/80</strong> → 内网反代 → 纯静态与下载节点。升级后在客户端用 HTTP/2 探测工具或浏览器开发者工具确认协议栈，并做首页 / 核心 API 冒烟测试。</p>
+
+<h2>临时缓解：关闭客户端 HTTP/2</h2>
+
+<p>若短期内拿不到修复包，且业务能接受 HTTP/1.1 或 HTTP/3 之外的降级，可在受影响 <code>listen</code> 上移除 <code>http2</code> 标记（具体语法以你当前 NGINX 大版本文档为准）。改完后从<strong>客户端</strong>验证该端口不再协商 HTTP/2，同时确认站点与 API 仍可访问。</p>
+
+<p>再次强调：这是<strong>暴露面收敛</strong>，不是修复根因；补丁到位并验证版本后，再按需恢复 HTTP/2。</p>
+
+<h2>自查清单（可贴进工单）</h2>
+
+<ul>
+    <li>所有对公网 <code>listen</code> 是否含 <code>http2</code>？列出配置文件与 include 链。</li>
+    <li>每台边缘/反代实例实际运行的 <code>nginx -v</code> 与安装来源（源码 / 包管理 / 镜像）。</li>
+    <li>10 月 NGINX 安全更新是否已装？<strong>11 月两个 CVE 是否覆盖？</strong></li>
+    <li>是否存在「以为只是静态站」但未纳入漏洞管理的节点？</li>
+    <li>升级后是否重启/换镜像，而非仅 reload？</li>
+    <li>无法立即升级时，是否已评估关闭客户端 HTTP/2 的业务影响？</li>
+</ul>
+
+<h2>参考与原文地址</h2>
+
+<ul>
+    <li>F5 / NGINX 安全公告（CVE-2026-123633、CVE-2026-123007，以官网最新勘误为准）</li>
+    <li>FreeBuf 报道：《NGINX曝「断网级」漏洞，含十年未授权RCE缺陷》（整理背景与行业关注）</li>
+    <li>英文聚合：<a href="https://cybersecuritynews.com/nginx-http-2-vulnerabilities/" target="_blank" rel="noopener noreferrer">NGINX HTTP/2 flaws — Cybersecurity News</a></li>
+</ul>
+
+<blockquote><p>本文整理自公开报道与厂商公告，版本号、影响范围与修复分支请以 F5 当前发布的 CVE 原文为准。若你司通过 Linux 发行版或云 WAF/负载均衡产品间接使用 NGINX，请同步查阅<strong>供应商</strong>通告，不要只盯着 upstream 版本字符串。</p></blockquote>
+HTML,
+    ],
+    [
         'title' => 'PHP2SHELL 应急复盘：两个 CVSS 9.2 内存漏洞，官方说「升级是唯一安全选择」',
         'slug' => 'php2shell-php-rce-emergency-response',
         'category' => 'tech',
