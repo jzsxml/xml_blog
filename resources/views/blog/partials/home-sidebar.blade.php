@@ -82,5 +82,5 @@
     @endif
 
     {{-- 公告 / 广告位：由后台「区块管理 → 首页侧栏」维护 --}}
-    <x-blocks position="home_sidebar" class="space-y-4" />
+    <x-blocks position="home_sidebar" class="space-y-4 break-words [&_img]:h-auto [&_img]:max-w-full" />
 </aside>
