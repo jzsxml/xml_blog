@@ -6,7 +6,9 @@ use App\Exceptions\WechatChannelsLinkException;
 use App\Support\ShortVideo\Upstream\Douyin\DouyinParser;
 use App\Support\ShortVideo\Upstream\Kuaishou\KuaishouSpider;
 use App\Support\ShortVideo\Upstream\Xiaohongshu\XiaohongshuParser;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -19,6 +21,8 @@ use Throwable;
  */
 class ShortVideoService
 {
+    public const STREAM_CACHE_PREFIX = 'short-video-stream:';
+
     /**
      * 平台注册表。
      *
@@ -408,25 +412,88 @@ class ShortVideoService
     }
 
     /**
-     * 生成带签名与有效期的预览代理地址。
+     * 生成带签名与有效期的预览代理地址（短 token，避免超长直链挤掉 query 中的 e/sig）。
      */
     public function streamUrl(string $url, ?int $ttl = null): ?string
+    {
+        return $this->signedStreamRoute($url, [], $ttl);
+    }
+
+    /**
+     * @param  array<string, scalar|null>  $extraQuery
+     */
+    protected function signedStreamRoute(string $url, array $extraQuery = [], ?int $ttl = null): ?string
     {
         if (! $this->isStreamableUrl($url)) {
             return null;
         }
 
-        $expires = now()->addSeconds(max(60, $ttl ?? (int) config('short_video.stream_ttl', 21600)))->timestamp;
+        $ttlSeconds = max(60, $ttl ?? (int) config('short_video.stream_ttl', 21600));
+        $expires = now()->addSeconds($ttlSeconds)->timestamp;
+        $token = Str::random(40);
 
-        return route('api.tools.short-video.stream', [
-            'url' => $url,
+        Cache::put(self::STREAM_CACHE_PREFIX.$token, $url, $ttlSeconds);
+
+        return route('api.tools.short-video.stream', array_merge([
+            't' => $token,
             'e' => $expires,
-            'sig' => $this->streamSignature($url, $expires),
-        ]);
+            'sig' => $this->streamSignatureForToken($token, $expires),
+        ], $extraQuery));
     }
 
     /**
-     * 校验预览代理请求的签名与有效期。
+     * 从请求解析素材直链（token 或兼容旧版 url 参数）。
+     */
+    public function resolveStreamTarget(Request $request): ?string
+    {
+        $token = (string) $request->query('t', '');
+
+        if ($token !== '') {
+            $cached = Cache::get(self::STREAM_CACHE_PREFIX.$token);
+
+            return is_string($cached) && $cached !== '' ? $cached : null;
+        }
+
+        $url = (string) $request->query('url', '');
+
+        return $url !== '' ? $url : null;
+    }
+
+    /**
+     * 校验预览代理请求：优先 token，其次旧版 url 签名。
+     */
+    public function verifyStreamAccess(Request $request): bool
+    {
+        $expires = (int) $request->query('e', 0);
+        $signature = (string) $request->query('sig', '');
+        $token = (string) $request->query('t', '');
+
+        if ($token !== '') {
+            return $this->verifyStreamToken($token, $expires, $signature);
+        }
+
+        $url = (string) $request->query('url', '');
+
+        return $this->verifyStreamRequest($url, $expires, $signature);
+    }
+
+    public function verifyStreamToken(string $token, int $expires, string $signature): bool
+    {
+        if ($token === '' || $expires < now()->timestamp || $signature === '') {
+            return false;
+        }
+
+        $url = Cache::get(self::STREAM_CACHE_PREFIX.$token);
+
+        if (! is_string($url) || ! $this->isStreamableUrl($url)) {
+            return false;
+        }
+
+        return hash_equals($this->streamSignatureForToken($token, $expires), $signature);
+    }
+
+    /**
+     * 校验预览代理请求的签名与有效期（旧版：直链写在 query 里）。
      */
     public function verifyStreamRequest(string $url, int $expires, string $signature): bool
     {
@@ -434,6 +501,11 @@ class ShortVideoService
             && $expires >= now()->timestamp
             && $signature !== ''
             && hash_equals($this->streamSignature($url, $expires), $signature);
+    }
+
+    protected function streamSignatureForToken(string $token, int $expires): string
+    {
+        return substr(hash_hmac('sha256', $expires.'|t|'.$token, (string) config('app.key')), 0, 32);
     }
 
     protected function streamSignature(string $url, int $expires): string
@@ -779,12 +851,7 @@ class ShortVideoService
             return null;
         }
 
-        $expires = now()->addSeconds(max(60, (int) config('short_video.stream_ttl', 21600)))->timestamp;
-
-        return route('api.tools.short-video.stream', [
-            'url' => $url,
-            'e' => $expires,
-            'sig' => $this->streamSignature($url, $expires),
+        return $this->signedStreamRoute($url, [
             'dl' => 1,
             'fn' => $filename !== '' ? $filename : 'image.jpg',
         ]);

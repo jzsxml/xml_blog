@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * 短视频素材预览代理。
  *
- * GET /api/tools/short-video/stream?url=&e=&sig=
+ * GET /api/tools/short-video/stream?t=&e=&sig=（兼容旧版 url=&e=&sig=）
  *
  * 为什么要代理：平台 CDN（实测抖音 douyinvod 系）会校验 Referer，
  * 带第三方站点域名请求时直接返回 403，浏览器里的 <video> 因此无法播放；
@@ -25,12 +25,16 @@ class ShortVideoStreamController extends Controller
 {
     public function __invoke(Request $request, ShortVideoService $service): StreamedResponse
     {
-        $url = (string) $request->query('url', '');
-        $expires = (int) $request->query('e', 0);
-        $signature = (string) $request->query('sig', '');
-
         abort_unless(
-            $service->verifyStreamRequest($url, $expires, $signature),
+            $service->verifyStreamAccess($request),
+            403,
+            '播放地址已失效，请重新解析获取。',
+        );
+
+        $url = (string) $service->resolveStreamTarget($request);
+
+        abort_if(
+            $url === '' || ! $service->isStreamableUrl($url),
             403,
             '播放地址已失效，请重新解析获取。',
         );
