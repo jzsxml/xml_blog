@@ -183,11 +183,6 @@ function init() {
             container.append(linkRow('无水印视频', data.video_url));
         }
 
-        if (data.stream_url) {
-            // 平台 CDN 校验 Referer 时会拒绝直链，代理地址可稳定播放 / 另存（有有效期）
-            container.append(linkRow('代理地址（本站转发，可另存）', data.stream_url));
-        }
-
         (data.backup_urls ?? []).forEach((url, index) => {
             container.append(linkRow(`备用地址 ${index + 1}`, url));
         });
@@ -634,8 +629,7 @@ function init() {
         fallback.replaceChildren();
 
         const entries = [
-            ['代理地址', payload?.stream_url || player.dataset.stream],
-            ['平台直链', payload?.video_url || player.dataset.direct],
+            ['无水印视频', payload?.video_url || player.dataset.direct],
         ].filter(([, url]) => typeof url === 'string' && url !== '');
 
         if (entries.length === 0) {
