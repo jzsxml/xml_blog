@@ -247,6 +247,53 @@ export async function postJson(url, payload) {
 }
 
 /**
+ * 轮询短时异步任务（热榜刷新、B 站解析等）。
+ */
+export async function pollAsyncTask(pollUrl, { interval = 1500, maxAttempts = 90, onTick } = {}) {
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        let response;
+        let data;
+
+        try {
+            response = await fetch(pollUrl, {
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            data = await response.json();
+        } catch {
+            throw new Error('轮询失败，请检查网络后重试。');
+        }
+
+        if (typeof onTick === 'function') {
+            onTick(data, attempt);
+        }
+
+        if (data?.status === 'pending') {
+            await new Promise((resolve) => {
+                setTimeout(resolve, interval);
+            });
+
+            continue;
+        }
+
+        if (data?.status === 'failed' || data?.ok === false || (! response.ok && ! data?.title && data?.message)) {
+            const error = new Error(data?.message || '任务失败，请稍后重试。');
+
+            error.status = response.status;
+            error.payload = data;
+            throw error;
+        }
+
+        return data;
+    }
+
+    throw new Error('任务超时，请稍后再试。');
+}
+
+/**
  * 标签页切换：容器 [data-tabs]，按钮 data-tab="名称"，面板 data-panel="名称"。
  */
 export function initTabs() {

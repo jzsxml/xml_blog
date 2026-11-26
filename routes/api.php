@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\Tools\ShortVideoImagesController;
 use App\Http\Controllers\Api\Tools\ShortVideoStreamController;
 use App\Http\Controllers\Api\Tools\VideoCaptchaController;
 use App\Http\Controllers\Api\Tools\VideoController;
+use App\Http\Controllers\Api\Tools\VideoTaskController;
 use App\Http\Controllers\Api\Tools\VideoToolController;
 use App\Http\Controllers\Api\Tools\VideoUploadController;
 use App\Http\Controllers\Api\Tools\VipVideoController;
@@ -57,6 +58,9 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
     // 视频类解析（B 站 / 短视频）共用同一套配额与验证码
     Route::get('video/captcha', VideoCaptchaController::class)->name('api.tools.video.captcha');
     Route::post('video', VideoController::class)->name('api.tools.video');
+    Route::get('video/task/{task}', VideoTaskController::class)
+        ->middleware('throttle:60,1')
+        ->name('api.tools.video.task');
     Route::post('short-video', ShortVideoController::class)->name('api.tools.short-video');
 
     // m3u8 解析：一次只抓一个播放列表，配额收紧到 10 次/分

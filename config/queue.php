@@ -126,4 +126,7 @@ return [
         'table' => 'failed_jobs',
     ],
 
+    // 异步任务轮询结果在 Cache 中的保留时间（秒）
+    'async_task_result_ttl' => (int) env('QUEUE_ASYNC_TASK_TTL', 600),
+
 ];

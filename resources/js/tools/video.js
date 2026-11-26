@@ -1,5 +1,5 @@
 import { createParseGuard } from './parse-guard.js';
-import { copyText, initSamples, initToolkit, postJson, showFeedback, toast } from './shared.js';
+import { copyText, initSamples, initToolkit, pollAsyncTask, postJson, showFeedback, toast } from './shared.js';
 
 const SAMPLES = {
     链接: 'https://www.bilibili.com/video/BV1GJ411x7h7',
@@ -344,15 +344,30 @@ function init() {
 
         runButton.disabled = true;
         runButton.textContent = '解析中…';
-        showFeedback(status, '正在向 B 站请求播放地址，通常 1-3 秒完成…', 'ok');
+        showFeedback(status, '正在向 B 站请求播放地址…', 'ok');
 
         try {
-            const data = await postJson(endpoint, {
+            let data = await postJson(endpoint, {
                 url,
                 quality: Number(quality.value),
                 format: format.value,
                 ...guard.fields(),
             });
+
+            if (current !== sequence) {
+                return;
+            }
+
+            if (data.async && typeof data.poll_url === 'string') {
+                showFeedback(status, data.message || '已在队列中解析，请稍候…', 'ok');
+                data = await pollAsyncTask(data.poll_url, {
+                    onTick: () => {
+                        if (current === sequence) {
+                            showFeedback(status, '后台解析中，请稍候…', 'ok');
+                        }
+                    },
+                });
+            }
 
             if (current !== sequence) {
                 return;

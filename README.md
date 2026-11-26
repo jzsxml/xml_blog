@@ -549,6 +549,7 @@ cd music-service && npm update @meting/core && pm2 restart xml-blog-music
 - **手动执行**：`php artisan hot:fetch`（`php artisan hot:fetch douyin` 只采一个平台；`--dry-run` 只试运行不写库），输出会逐平台列出结果与条数
 - **写库策略**：按「平台 + 平台条目 ID」幂等更新排名、热度与标签，重复采集不会产生重复行；抓取成功后删除本轮未出现的旧条目（`HOT_REMOVE_MISSING=false` 可关闭）；抓取失败只记日志并**保留原榜单**，不会把页面清空
 - **扩展新平台**：在 `app/Services/Hot/Sources/` 下实现 `App\Services\Hot\Contracts\HotSource` 接口（`slug()` / `fetch()`，需要登录态时再实现 `ready()` 与 `reason()`），然后把「平台 slug => 驱动类」加进 `config/hot.php` 的 `drivers` 即可；后台「热榜管理」里平台的 slug 与之一致就会自动采集
+- **前台手动刷新 / B 站解析（队列）**：当 `QUEUE_CONNECTION` 不是 `sync` 且进程在跑 `php artisan queue:work`（或 `composer run dev` 自带的 `queue:listen`）时，热榜「刷新」与 `/api/tools/video` 解析会**先入队再返回**，前端轮询任务状态；`HOT_MANUAL_REFRESH_QUEUE` / `BILIBILI_PARSE_QUEUE` 可单独关掉。未启队列时行为与原先一致（HTTP 内同步执行）。
 
 ### 上线前检查清单
 
@@ -561,6 +562,7 @@ cd music-service && npm update @meting/core && pm2 restart xml-blog-music
 - [ ] 备份策略：SQLite 数据库文件（或 MySQL）+ `storage/app/private`（LOGO、收款码等上传图片）定期备份
 - [ ] 自检：`php artisan about` 无异常；`/`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
 - [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到各平台（含腾讯 / 网易 / 新浪 / 凤凰）的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
+- [ ] 队列：`QUEUE_CONNECTION=database`（或 redis）且线上有常驻 `php artisan queue:work --sleep=1 --tries=1`（宝塔 Supervisor）；否则热榜手动刷新与 B 站解析会退回同步模式
 - [ ] 性能：已执行 `php artisan optimize`；OPcache 已开启（`php -i | grep opcache`）；`public/vite.hot` 不存在；Nginx 已开 gzip 与 `/build/` 强缓存；`SESSION_DRIVER` / `CACHE_STORE` 不是 `database`
 - [ ] 本次新增过页面 / 工具的话：新的 JS 模块已登记进 `vite.config.js` 的 `input` 列表并重新执行过 `npm run build`（否则该页会报 `Unable to resolve asset resource`，见下）
 - [ ] 音乐搜索（可选组件）：`music-service` 已执行 `npm install --omit=dev` 并常驻，`TOOL_MUSIC_TOKEN` 与 `music-service/.env` 的 `METING_TOKEN` 一致；`curl http://127.0.0.1:18765/health` 返回 `"ok":true`，`/tools/music` 搜索能出结果且免费曲目可试听

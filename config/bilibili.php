@@ -59,6 +59,9 @@ return [
     |
     */
 
+    // B 站解析走队列（需 QUEUE_CONNECTION≠sync 且 queue:work/listen 在跑）
+    'parse_queue' => filter_var(env('BILIBILI_PARSE_QUEUE', true), FILTER_VALIDATE_BOOLEAN),
+
     'limits' => [
         // 同一 IP 每分钟最多请求次数（参数错误的请求也计入）
         'per_minute' => 10,

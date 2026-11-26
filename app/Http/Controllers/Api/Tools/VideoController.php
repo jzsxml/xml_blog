@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Api\Tools;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ParseBilibiliVideoJob;
 use App\Models\ToolRecord;
 use App\Services\BilibiliVideoService;
 use App\Services\VideoParseGuard;
+use App\Support\AsyncTaskStatus;
+use App\Support\UsesQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -77,11 +81,21 @@ class VideoController extends Controller
         // 从这里开始会真正请求 B 站，计入每日解析配额
         $guard->record($ip);
 
+        $payload = [
+            'url' => $data['url'],
+            'quality' => (int) ($data['quality'] ?? 64),
+            'format' => (string) ($data['format'] ?? 'mp4'),
+        ];
+
+        if ($this->shouldQueueParse()) {
+            return $this->queueParse($request, $payload, $ip, $guard);
+        }
+
         try {
             $result = $parser->parse(
-                $data['url'],
-                (int) ($data['quality'] ?? 64),
-                $data['format'] ?? 'mp4',
+                $payload['url'],
+                $payload['quality'],
+                $payload['format'],
             );
         } catch (InvalidArgumentException $exception) {
             throw ValidationException::withMessages(['url' => $exception->getMessage()]);
@@ -111,5 +125,39 @@ class VideoController extends Controller
             ...$result,
             'quota' => $guard->quota($ip),
         ]);
+    }
+
+    protected function shouldQueueParse(): bool
+    {
+        if (! config('bilibili.parse_queue', true)) {
+            return false;
+        }
+
+        return UsesQueue::available();
+    }
+
+    /**
+     * @param  array{url: string, quality: int, format: string}  $payload
+     */
+    protected function queueParse(Request $request, array $payload, string $ip, VideoParseGuard $guard): JsonResponse
+    {
+        $taskId = (string) Str::uuid();
+
+        AsyncTaskStatus::start($taskId, 'bilibili-video', sha1($ip), 900);
+
+        ParseBilibiliVideoJob::dispatch(
+            $taskId,
+            $payload,
+            $ip,
+            $request->user()?->id,
+        );
+
+        return response()->json([
+            'async' => true,
+            'task_id' => $taskId,
+            'poll_url' => route('api.tools.video.task', ['task' => $taskId]),
+            'message' => '已提交后台解析，请稍候…',
+            'quota' => $guard->quota($ip),
+        ], 202);
     }
 }

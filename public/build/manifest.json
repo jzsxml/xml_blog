@@ -65,8 +65,8 @@
     "file": "assets/rolldown-runtime-Dd_uD5pT.js",
     "name": "rolldown-runtime"
   },
-  "_shared-pVM0hZZn.js": {
-    "file": "assets/shared-pVM0hZZn.js",
+  "_shared-fcGPBbm8.js": {
+    "file": "assets/shared-fcGPBbm8.js",
     "name": "shared"
   },
   "node_modules/csso/lib/index.js": {
@@ -148,11 +148,12 @@
     ]
   },
   "resources/js/blog-hot.js": {
-    "file": "assets/blog-hot-BtyyBg8M.js",
+    "file": "assets/blog-hot-D6yaS-GZ.js",
     "name": "blog-hot",
     "src": "resources/js/blog-hot.js",
     "isEntry": true,
     "imports": [
+      "_shared-fcGPBbm8.js",
       "_particles-VjjnPEZ-.js"
     ]
   },
@@ -202,60 +203,60 @@
     "isDynamicEntry": true
   },
   "resources/js/tools/calendar.js": {
-    "file": "assets/calendar-C0XHCSBA.js",
+    "file": "assets/calendar-ZFJuG0ot.js",
     "name": "calendar",
     "src": "resources/js/tools/calendar.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_calendar-utils-BikLYdDr.js"
     ]
   },
   "resources/js/tools/cheer-text.js": {
-    "file": "assets/cheer-text-CxmR2o_t.js",
+    "file": "assets/cheer-text-DR6Z4Zj3.js",
     "name": "cheer-text",
     "src": "resources/js/tools/cheer-text.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/chinese.js": {
-    "file": "assets/chinese-CDJbIkrZ.js",
+    "file": "assets/chinese-DSpGWZMl.js",
     "name": "chinese",
     "src": "resources/js/tools/chinese.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/color.js": {
-    "file": "assets/color-D6eRyVhI.js",
+    "file": "assets/color-BJWYbU5Q.js",
     "name": "color",
     "src": "resources/js/tools/color.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/copybook.js": {
-    "file": "assets/copybook-CQfV_EwL.js",
+    "file": "assets/copybook-C713Dk0s.js",
     "name": "copybook",
     "src": "resources/js/tools/copybook.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/crypto-extra.js": {
-    "file": "assets/crypto-extra-hiMRMjqO.js",
+    "file": "assets/crypto-extra-W46aTm2V.js",
     "name": "crypto-extra",
     "src": "resources/js/tools/crypto-extra.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
       "_preload-helper-CwIXHf_L.js",
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_crypto-js-CVnec8Z5.js"
     ],
     "dynamicImports": [
@@ -263,66 +264,66 @@
     ]
   },
   "resources/js/tools/crypto.js": {
-    "file": "assets/crypto-Cd90Wn0z.js",
+    "file": "assets/crypto-BkHNMcJt.js",
     "name": "crypto",
     "src": "resources/js/tools/crypto.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_json-utils-D7LK_5Pv.js",
       "_crypto-js-CVnec8Z5.js"
     ]
   },
   "resources/js/tools/datetime.js": {
-    "file": "assets/datetime-CyNwqGFW.js",
+    "file": "assets/datetime-C2EgGgs2.js",
     "name": "datetime",
     "src": "resources/js/tools/datetime.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_calendar-utils-BikLYdDr.js"
     ]
   },
   "resources/js/tools/device.js": {
-    "file": "assets/device-DIfsR3Cf.js",
+    "file": "assets/device-Dp8JbfiP.js",
     "name": "device",
     "src": "resources/js/tools/device.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/exif.js": {
-    "file": "assets/exif-BYsCrij6.js",
+    "file": "assets/exif-gnsE7zvy.js",
     "name": "exif",
     "src": "resources/js/tools/exif.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
       "_preload-helper-CwIXHf_L.js",
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/favicon.js": {
-    "file": "assets/favicon-D0hdaMmG.js",
+    "file": "assets/favicon-DPn2KIfC.js",
     "name": "favicon",
     "src": "resources/js/tools/favicon.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/format.js": {
-    "file": "assets/format-BSd9XDKn.js",
+    "file": "assets/format-BKkLGJVW.js",
     "name": "format",
     "src": "resources/js/tools/format.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
       "_preload-helper-CwIXHf_L.js",
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_markup-utils-BbD3GTYp.js"
     ],
     "dynamicImports": [
@@ -340,352 +341,352 @@
     ]
   },
   "resources/js/tools/generate.js": {
-    "file": "assets/generate-BTo1VT5s.js",
+    "file": "assets/generate-CbXA4SGu.js",
     "name": "generate",
     "src": "resources/js/tools/generate.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/id-card.js": {
-    "file": "assets/id-card-vIWn5EGc.js",
+    "file": "assets/id-card-DUjfQxOz.js",
     "name": "id-card",
     "src": "resources/js/tools/id-card.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/image-extract.js": {
-    "file": "assets/image-extract-D4Y4kPL4.js",
+    "file": "assets/image-extract-uYfHGWkm.js",
     "name": "image-extract",
     "src": "resources/js/tools/image-extract.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/image-webp.js": {
-    "file": "assets/image-webp-CXbme1Zx.js",
+    "file": "assets/image-webp-C0fIFwNK.js",
     "name": "image-webp",
     "src": "resources/js/tools/image-webp.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/image.js": {
-    "file": "assets/image-D1j3o6zY.js",
+    "file": "assets/image-Cq1SPt19.js",
     "name": "image",
     "src": "resources/js/tools/image.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/index-check.js": {
-    "file": "assets/index-check-DQkom8w_.js",
+    "file": "assets/index-check-DQDDbb5W.js",
     "name": "index-check",
     "src": "resources/js/tools/index-check.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/index.js": {
-    "file": "assets/index-X3X0hgPi.js",
+    "file": "assets/index-CRdqNdDY.js",
     "name": "index",
     "src": "resources/js/tools/index.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/ip.js": {
-    "file": "assets/ip-Di--2arb.js",
+    "file": "assets/ip-DBIFhIvZ.js",
     "name": "ip",
     "src": "resources/js/tools/ip.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/json.js": {
-    "file": "assets/json-DxISHLWh.js",
+    "file": "assets/json-DDOdsmL-.js",
     "name": "json",
     "src": "resources/js/tools/json.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_json-utils-D7LK_5Pv.js"
     ]
   },
   "resources/js/tools/jwt.js": {
-    "file": "assets/jwt-g7rvPng4.js",
+    "file": "assets/jwt-Bw73-riH.js",
     "name": "jwt",
     "src": "resources/js/tools/jwt.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/m3u8.js": {
-    "file": "assets/m3u8-C4buR5bT.js",
+    "file": "assets/m3u8-BCFfHQNx.js",
     "name": "m3u8",
     "src": "resources/js/tools/m3u8.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/markup.js": {
-    "file": "assets/markup-DuHTfJjp.js",
+    "file": "assets/markup-Be70iQ3k.js",
     "name": "markup",
     "src": "resources/js/tools/markup.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_markup-utils-BbD3GTYp.js"
     ]
   },
   "resources/js/tools/math-drill.js": {
-    "file": "assets/math-drill-BcXmOGJy.js",
+    "file": "assets/math-drill-BNP_p_a-.js",
     "name": "math-drill",
     "src": "resources/js/tools/math-drill.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/maze.js": {
-    "file": "assets/maze-DXni6_LL.js",
+    "file": "assets/maze-Ex1dFpI4.js",
     "name": "maze",
     "src": "resources/js/tools/maze.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/music.js": {
-    "file": "assets/music-BRgjoPCz.js",
+    "file": "assets/music-CqqSibWq.js",
     "name": "music",
     "src": "resources/js/tools/music.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/ncm.js": {
-    "file": "assets/ncm-DSvqaFWe.js",
+    "file": "assets/ncm-D3z7DQ11.js",
     "name": "ncm",
     "src": "resources/js/tools/ncm.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_crypto-js-CVnec8Z5.js"
     ]
   },
   "resources/js/tools/number.js": {
-    "file": "assets/number-B6TYoV_3.js",
+    "file": "assets/number-CuMBmq3x.js",
     "name": "number",
     "src": "resources/js/tools/number.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/pdf.js": {
-    "file": "assets/pdf-5T1w6Es1.js",
+    "file": "assets/pdf-DoypTILn.js",
     "name": "pdf",
     "src": "resources/js/tools/pdf.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/periodic-table.js": {
-    "file": "assets/periodic-table-DBjBmC5G.js",
+    "file": "assets/periodic-table-DVlBf1ma.js",
     "name": "periodic-table",
     "src": "resources/js/tools/periodic-table.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/phone.js": {
-    "file": "assets/phone-D7-hgOsW.js",
+    "file": "assets/phone-BDzJDnKA.js",
     "name": "phone",
     "src": "resources/js/tools/phone.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/photo.js": {
-    "file": "assets/photo-BJrobeXJ.js",
+    "file": "assets/photo-BGp6wRZc.js",
     "name": "photo",
     "src": "resources/js/tools/photo.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/pinyin.js": {
-    "file": "assets/pinyin-vizSxfJF.js",
+    "file": "assets/pinyin-CRO4PGew.js",
     "name": "pinyin",
     "src": "resources/js/tools/pinyin.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/punycode.js": {
-    "file": "assets/punycode-Cp1jjYTL.js",
+    "file": "assets/punycode-dWknAwFW.js",
     "name": "punycode",
     "src": "resources/js/tools/punycode.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/qrcode.js": {
-    "file": "assets/qrcode-BSPhTVQt.js",
+    "file": "assets/qrcode-Bk2BhFie.js",
     "name": "qrcode",
     "src": "resources/js/tools/qrcode.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Dd_uD5pT.js",
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/random.js": {
-    "file": "assets/random-BkLM5u7H.js",
+    "file": "assets/random-C-k1c0V4.js",
     "name": "random",
     "src": "resources/js/tools/random.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/rmb.js": {
-    "file": "assets/rmb-CeiR7Sbm.js",
+    "file": "assets/rmb-B9G1N1q6.js",
     "name": "rmb",
     "src": "resources/js/tools/rmb.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/scoreboard.js": {
-    "file": "assets/scoreboard-e8iWvF2K.js",
+    "file": "assets/scoreboard-BJeh8BKo.js",
     "name": "scoreboard",
     "src": "resources/js/tools/scoreboard.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/short-video.js": {
-    "file": "assets/short-video-Bgey74PW.js",
+    "file": "assets/short-video-BvsBUm6d.js",
     "name": "short-video",
     "src": "resources/js/tools/short-video.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_parse-guard-CKiaoF9u.js"
     ]
   },
   "resources/js/tools/sudoku.js": {
-    "file": "assets/sudoku-C9b7GJ_5.js",
+    "file": "assets/sudoku-HVliF8I4.js",
     "name": "sudoku",
     "src": "resources/js/tools/sudoku.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/text-extra.js": {
-    "file": "assets/text-extra-DhOn67pG.js",
+    "file": "assets/text-extra-xgbNCLvf.js",
     "name": "text-extra",
     "src": "resources/js/tools/text-extra.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/text.js": {
-    "file": "assets/text-DCUFVnqW.js",
+    "file": "assets/text-zwzeLClI.js",
     "name": "text",
     "src": "resources/js/tools/text.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/video-process.js": {
-    "file": "assets/video-process-4XSk-YXv.js",
+    "file": "assets/video-process-Xh9k7z_S.js",
     "name": "video-process",
     "src": "resources/js/tools/video-process.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/video.js": {
-    "file": "assets/video-7DltlXO3.js",
+    "file": "assets/video-he7qdBnU.js",
     "name": "video",
     "src": "resources/js/tools/video.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js",
+      "_shared-fcGPBbm8.js",
       "_parse-guard-CKiaoF9u.js"
     ]
   },
   "resources/js/tools/vip-video.js": {
-    "file": "assets/vip-video-DlXv2_qP.js",
+    "file": "assets/vip-video-CMGvefJh.js",
     "name": "vip-video",
     "src": "resources/js/tools/vip-video.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/weather.js": {
-    "file": "assets/weather-CtCRIbpQ.js",
+    "file": "assets/weather-SlmG2ep5.js",
     "name": "weather",
     "src": "resources/js/tools/weather.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/web-codec.js": {
-    "file": "assets/web-codec-C5RJ2mlp.js",
+    "file": "assets/web-codec-CsDaK5hw.js",
     "name": "web-codec",
     "src": "resources/js/tools/web-codec.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/web-fetch.js": {
-    "file": "assets/web-fetch-De7XYwf2.js",
+    "file": "assets/web-fetch-Cv5BC9cO.js",
     "name": "web-fetch",
     "src": "resources/js/tools/web-fetch.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   },
   "resources/js/tools/wechat.js": {
-    "file": "assets/wechat-SlP4LO32.js",
+    "file": "assets/wechat--hib7cNF.js",
     "name": "wechat",
     "src": "resources/js/tools/wechat.js",
     "isEntry": true,
     "imports": [
-      "_shared-pVM0hZZn.js"
+      "_shared-fcGPBbm8.js"
     ]
   }
 }

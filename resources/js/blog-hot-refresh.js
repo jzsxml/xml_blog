@@ -2,6 +2,8 @@
  * 热榜「刷新」：AJAX 采集 + 轻提示 + pjax 换页更新列表（不整页跳转，音乐不中断）。
  */
 
+import { pollAsyncTask } from './tools/shared.js';
+
 const TOAST_BASE =
     'pointer-events-none fixed bottom-6 left-1/2 z-[60] max-w-[min(100vw-2rem,24rem)] -translate-x-1/2 rounded-xl px-4 py-2.5 text-center text-sm font-medium text-white shadow-lg transition-opacity duration-200';
 
@@ -79,6 +81,19 @@ async function handleRefreshSubmit(event) {
             data = await response.json();
         } catch {
             throw new Error('服务返回异常，请稍后重试。');
+        }
+
+        if (data.async && typeof data.poll_url === 'string') {
+            showToast(data.message || '正在后台刷新…', 'success');
+            data = await pollAsyncTask(data.poll_url);
+        } else if (! response.ok || data.ok === false) {
+            const failMessage = typeof data.message === 'string' && data.message !== ''
+                ? data.message
+                : '刷新失败，请稍后再试。';
+
+            showToast(failMessage, 'error');
+
+            return;
         }
 
         const message = typeof data.message === 'string' && data.message !== ''

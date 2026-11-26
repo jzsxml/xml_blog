@@ -3,14 +3,19 @@
 namespace App\Http\Controllers\Blog;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\FetchHotPlatformJob;
 use App\Models\HotItem;
 use App\Models\HotPlatform;
 use App\Services\Hot\HotFetcher;
+use App\Services\Hot\HotRefreshOutcome;
+use App\Support\AsyncTaskStatus;
+use App\Support\UsesQueue;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class HotController extends Controller
 {
@@ -105,60 +110,112 @@ class HotController extends Controller
             );
         }
 
+        if ($this->shouldQueueManualRefresh($request)) {
+            return $this->queueManualRefresh($request, $hotPlatform, $throttleKey);
+        }
+
+        return $this->runManualRefreshSync($request, $hotPlatform, $fetcher, $throttleKey);
+    }
+
+    /**
+     * 轮询手动刷新任务状态（JSON）。
+     */
+    public function refreshStatus(Request $request, HotPlatform $hotPlatform, string $task): JsonResponse
+    {
+        abort_unless($hotPlatform->is_enabled, 404);
+
+        $payload = AsyncTaskStatus::get($task);
+        $owner = sha1((string) $request->ip());
+
+        if (! AsyncTaskStatus::assertOwner($payload, $owner) || ($payload['slug'] ?? '') !== $hotPlatform->slug) {
+            return response()->json(['message' => '任务不存在或已过期。'], 404);
+        }
+
+        $status = (string) ($payload['status'] ?? AsyncTaskStatus::STATUS_PENDING);
+
+        if ($status === AsyncTaskStatus::STATUS_PENDING) {
+            return response()->json([
+                'status' => AsyncTaskStatus::STATUS_PENDING,
+                'async' => true,
+                'message' => '正在后台刷新榜单，请稍候…',
+            ]);
+        }
+
+        $ok = (bool) ($payload['ok'] ?? false);
+        $message = (string) ($payload['message'] ?? '');
+        $hotPlatform->refresh();
+        $hotPlatform->loadCount('items');
+        $result = is_array($payload['result'] ?? null) ? $payload['result'] : [];
+
+        return response()->json([
+            'ok' => $ok,
+            'async' => true,
+            'status' => $ok ? AsyncTaskStatus::STATUS_DONE : AsyncTaskStatus::STATUS_FAILED,
+            'message' => $message,
+            'reload_url' => $this->refreshReloadUrl($request, $hotPlatform),
+            'updated_at' => $result['updated_at'] ?? $hotPlatform->lastUpdatedAt()?->format('Y-m-d H:i'),
+            'items_count' => (int) ($result['items_count'] ?? $hotPlatform->items_count),
+        ], $ok ? 200 : 422);
+    }
+
+    protected function shouldQueueManualRefresh(Request $request): bool
+    {
+        if (! config('hot.manual_refresh_queue', true)) {
+            return false;
+        }
+
+        return UsesQueue::available();
+    }
+
+    protected function queueManualRefresh(Request $request, HotPlatform $hotPlatform, string $throttleKey): RedirectResponse|JsonResponse
+    {
+        $taskId = (string) Str::uuid();
+        $owner = sha1((string) $request->ip());
+
+        AsyncTaskStatus::start($taskId, 'hot-fetch', $owner, 900, [
+            'slug' => $hotPlatform->slug,
+        ]);
+
+        FetchHotPlatformJob::dispatch($hotPlatform->id, $taskId, $throttleKey);
+
+        $message = '已在后台刷新《'.$hotPlatform->name.'》，请稍候…';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'async' => true,
+                'task_id' => $taskId,
+                'poll_url' => route('hot.refresh.status', [
+                    'hotPlatform' => $hotPlatform,
+                    'task' => $taskId,
+                ]),
+                'message' => $message,
+                'reload_url' => $this->refreshReloadUrl($request, $hotPlatform),
+            ], 202);
+        }
+
+        return $this->refreshRedirect($request, $hotPlatform)
+            ->with('hot_refresh_success', $message);
+    }
+
+    protected function runManualRefreshSync(
+        Request $request,
+        HotPlatform $hotPlatform,
+        HotFetcher $fetcher,
+        string $throttleKey,
+    ): RedirectResponse|JsonResponse {
         @ini_set('memory_limit', (string) config('hot.memory_limit', '256M'));
         @set_time_limit(max(45, (int) config('hot.timeout', 15) + 30));
 
         $report = $fetcher->fetch($hotPlatform->slug);
         $result = $report[$hotPlatform->slug] ?? null;
+        $outcome = HotRefreshOutcome::fromFetchResult($result, $hotPlatform);
 
-        if ($result === null) {
+        if ($outcome['forget_throttle']) {
             Cache::forget($throttleKey);
-
-            return $this->respondRefresh(
-                $request,
-                $hotPlatform,
-                false,
-                '未找到该平台的采集配置，请在后台确认 slug 与 config/hot.php 驱动一致。',
-            );
         }
 
-        $message = trim((string) ($result['message'] ?? ''));
-
-        $status = (string) ($result['status'] ?? '');
-
-        if ($status === 'ok') {
-            return $this->respondRefresh(
-                $request,
-                $hotPlatform,
-                true,
-                "《{$hotPlatform->name}》已更新，共写入 {$result['count']} 条。",
-            );
-        }
-
-        if ($status === 'empty') {
-            return $this->respondRefresh(
-                $request,
-                $hotPlatform,
-                false,
-                $message !== '' ? $message : '未解析到新条目，已保留原榜单。',
-            );
-        }
-
-        if ($status === 'failed' || $status === 'skipped') {
-            Cache::forget($throttleKey);
-            $fallback = $status === 'skipped'
-                ? '暂未采集（驱动未就绪或未配置）'
-                : '采集失败，请稍后再试';
-
-            return $this->respondRefresh(
-                $request,
-                $hotPlatform,
-                false,
-                $message !== '' ? $message : $fallback,
-            );
-        }
-
-        return $this->respondRefresh($request, $hotPlatform, false, '更新未完成：'.$status);
+        return $this->respondRefresh($request, $hotPlatform, $outcome['ok'], $outcome['message']);
     }
 
     protected function respondRefresh(Request $request, HotPlatform $hotPlatform, bool $ok, string $message): RedirectResponse|JsonResponse
@@ -173,7 +230,7 @@ class HotController extends Controller
                 'reload_url' => $this->refreshReloadUrl($request, $hotPlatform),
                 'updated_at' => $hotPlatform->lastUpdatedAt()?->format('Y-m-d H:i'),
                 'items_count' => (int) $hotPlatform->items_count,
-            ]);
+            ], $ok ? 200 : 422);
         }
 
         $redirect = $this->refreshRedirect($request, $hotPlatform);

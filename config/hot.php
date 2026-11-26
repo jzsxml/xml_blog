@@ -188,4 +188,7 @@ return [
 
     // 前台「刷新榜单」：同一 IP 对同一平台的最小间隔（秒）
     'manual_refresh_cooldown' => (int) env('HOT_MANUAL_REFRESH_COOLDOWN', 120),
+
+    // 手动刷新走队列（需 QUEUE_CONNECTION≠sync 且 queue:work/listen 在跑）
+    'manual_refresh_queue' => filter_var(env('HOT_MANUAL_REFRESH_QUEUE', true), FILTER_VALIDATE_BOOLEAN),
 ];
