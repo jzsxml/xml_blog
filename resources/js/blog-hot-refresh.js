@@ -89,7 +89,14 @@ async function handleRefreshSubmit(event) {
 
         if (data.ok && typeof data.reload_url === 'string' && data.reload_url !== '') {
             if (window.Pjax?.navigate) {
-                window.Pjax.navigate(data.reload_url);
+                const current = new URL(window.location.href);
+                const next = new URL(data.reload_url, window.location.href);
+                const samePage = next.pathname === current.pathname && next.search === current.search;
+
+                window.Pjax.navigate(data.reload_url, {
+                    preserveScroll: true,
+                    push: ! samePage,
+                });
             } else {
                 window.location.assign(data.reload_url);
             }

@@ -173,10 +173,12 @@ function runInlineScripts(shell) {
     });
 }
 
-async function navigate(url, { push = true } = {}) {
+async function navigate(url, { push = true, preserveScroll = false } = {}) {
     if (navigating) {
         return;
     }
+
+    const savedScrollY = preserveScroll ? window.scrollY : null;
 
     navigating = true;
     document.documentElement.dataset.pjaxLoading = '1';
@@ -223,13 +225,17 @@ async function navigate(url, { push = true } = {}) {
 
         loadedUrl = window.location.href;
 
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (preserveScroll && savedScrollY !== null) {
+            window.scrollTo({ top: savedScrollY, behavior: 'auto' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'auto' });
 
-        // 跨页锚点（如 /tools#tool-group-3）：新内容上屏后滚到对应位置
-        const hash = new URL(url, window.location.href).hash;
+            // 跨页锚点（如 /tools#tool-group-3）：新内容上屏后滚到对应位置
+            const hash = new URL(url, window.location.href).hash;
 
-        if (hash !== '') {
-            document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+            if (hash !== '') {
+                document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+            }
         }
 
         document.dispatchEvent(new CustomEvent('pjax:navigate', { detail: { url } }));
