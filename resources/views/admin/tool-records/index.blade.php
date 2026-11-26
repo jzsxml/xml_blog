@@ -13,6 +13,26 @@
         </p>
     </div>
 
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        @include('admin.partials.trend-bars', [
+            'title' => '近 14 日工具调用',
+            'series' => $toolTrend,
+            'barClass' => 'from-sky-500 to-blue-400',
+        ])
+        @php
+            $usageRows = $toolUsage->map(fn ($row) => [
+                'label' => $tools[$row->tool] ?? $row->tool,
+                'value' => (int) $row->total,
+                'extra' => (int) $row->failed > 0 ? '失败 '.(int) $row->failed : null,
+            ]);
+        @endphp
+        @include('admin.partials.ranked-bars', [
+            'title' => '工具用量排行',
+            'rows' => $usageRows,
+            'suffix' => ' 次',
+        ])
+    </div>
+
     <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @php
             $cards = [
@@ -64,6 +84,11 @@
             @if ($search || $tool || $status)
                 <a href="{{ route('admin.tool-records.index') }}" class="text-sm text-slate-400 hover:text-slate-600">重置</a>
             @endif
+
+            <a href="{{ route('admin.tool-records.export', request()->query()) }}"
+               class="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100">
+                导出 CSV
+            </a>
         </form>
 
         @if ($summary['total'] > 0)

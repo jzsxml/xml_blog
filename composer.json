@@ -54,6 +54,10 @@
         "optimize": [
             "@php artisan optimize"
         ],
+        "preflight": [
+            "@php artisan site:check",
+            "npm run check:vite"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"

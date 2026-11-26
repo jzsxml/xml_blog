@@ -8,7 +8,7 @@
 | 后台 | 文章 / 分类 / 标签 / 单页 / 区块 / 资源 / 收藏 / 热榜 / 访客与工具记录等 |
 | 接口 | `/api/tools/*` 供部分工具与第三方复用，JSON 响应，带限流与人机验证 |
 
-**文档速览**： [环境要求](#环境要求) · [快速开始](#快速开始) · [功能一览](#功能一览) · [目录结构](#目录结构) · [可选配置](#可选配置env) · [常用命令](#常用命令) · [上线部署](#上线部署apixmltop) · [常见问题](#常见问题)
+**文档速览**： [环境要求](#环境要求) · [快速开始](#快速开始) · [功能一览](#功能一览) · [目录结构](#目录结构) · [可选配置](#可选配置env) · [常用命令](#常用命令) · [上线部署](#上线部署apixmltop) · [工程与体验](#工程与体验) · [常见问题](#常见问题)
 
 ## 技术栈
 
@@ -123,16 +123,17 @@ php artisan optimize        # 缓存配置与路由，可选
 
 | 功能 | 地址 | 说明 |
 | --- | --- | --- |
-| 首页 | `/` | **门户**：Hero（头像 / 昵称 / 打字机文案 / 站点统计 / 快捷入口）、站长精选一篇、最新文章预览 6 条、右侧栏；搜索框提交到文章栏目。旧链接 `/?q=`、`/?page=` 会重定向到 `/articles` |
+| 首页 | `/` | **门户**：Hero（头像 / 昵称 / 打字机文案 / 站点统计 / 快捷入口）、站长精选一篇、最新文章预览 6 条、右侧栏（含 **热榜 Top3** 预览）；搜索框提交到文章栏目。旧链接 `/?q=`、`/?page=` 会重定向到 `/articles` |
 | 文章栏目 | `/articles` | 全站文章归档：搜索、分类 Chip（进入各分类页）、分页（默认每页 10 篇）、右侧阅读榜与标签；**列表 / 网格**切换（偏好存在浏览器 `localStorage`，全站共用） |
 | 博主资料 | 后台配置 | 「网站配置 → 博主资料」：头像、昵称、签名、社交链接（每行 `图标\|名称\|地址`）。首页顶栏与关于页、侧栏资料卡读取同一份数据 |
+| 文章订阅 | `/feed` | Atom Feed，最近 30 篇已发布文章；全站 `<head>` 与文章栏目提供订阅入口 |
 | 文章详情 | `/posts/{slug}` | 阅读统计、相关文章、标签、分类树、区块插槽；面包屑含「文章栏目」 |
 | 分类页 | `/categories/{slug}` | 渐变顶栏 + **卡片网格**（可与列表切换），含子分类与子树文章；每页 9 篇 |
 | 标签页 | `/tags/{slug}` | 标签下文章，支持列表 / 网格切换 |
 | 单页 | `/p/{slug}` | 通用单页模板；可勾选加入导航 |
 | 关于本站 | `/about`、`/p/about` | **专用模板**（`slug=about`）：站务说明、栏目入口、隐私处理、技术与维护；后台单页正文显示在「站长补充」。执行 `AboutPageSeeder` 可重置简介与补充段 |
 | 资源下载 | `/resources` | 搜索、按类型 / 标签筛选、分页 |
-| 资源详情 | `/resources/{slug}` | 本地下载或网盘跳转，获取计数 |
+| 资源详情 | `/resources/{slug}` | 本地下载或网盘 **签名确认中转**（同收藏夹）后跳转，获取计数 |
 | 收藏夹 | `/bookmarks` | 外链卡片墙，标签筛选 |
 | 热榜 | `/hot`、`/hot/{slug}` | 多平台榜单聚合，定时采集（见「热榜自动采集」） |
 | 音乐盒 | `/music` | 曲目列表；播放器按需加载，跨页不中断播放 |
@@ -142,7 +143,7 @@ php artisan optimize        # 缓存配置与路由，可选
 
 | 模块 | 说明 |
 | --- | --- |
-| 仪表盘 | 文章总数 / 已发布 / 累计阅读 / 资源与下载量 / 分类 / 单页 / 区块统计，外加「最近更新」与「阅读排行」 |
+| 仪表盘 | 内容统计卡片 + **运营报表**（14 日访客/工具趋势、热门入口页、工具用量排行、热榜采集/待处理反馈提醒）+「最近更新」「阅读排行」 |
 | 文章管理 | 增删改查、草稿与发布、发布时间、封面图上传（自动替换与清理旧图）、标签、slug 自动生成并保证唯一、搜索与状态筛选 |
 | 分类管理 | 支持多级分类（`parent_id` + 后代 ID 聚合查询） |
 | 标签管理 | 可在文章表单中用逗号 / 空格批量输入，自动创建不存在的标签 |
@@ -150,9 +151,9 @@ php artisan optimize        # 缓存配置与路由，可选
 | 区块管理 | 广告代码 / 统计脚本 / 公告等片段，9 个插槽位置（全站顶部、页脚、首页底部、首页侧栏、文章顶部 / 底部 / 侧栏、单页底部、工具页顶部），支持 html 与纯文本两种类型、启用停用、排序 |
 | 资源管理 | 本地文件上传（单文件上限 8 MB，禁止上传 php / sh / py 等脚本后缀）或网盘链接（百度、阿里云、夸克、天翼、迅雷、蓝奏等），可为资源打标签（前台据此筛选），含下载计数与后台预览下载 |
 | 收藏夹管理 | 添加 / 编辑外部网址（名称、URL、简介、自定义图标），标签归类、状态（已发布 / 已隐藏）、排序，前台按标签筛选并统计访问次数 |
-| 访客记录 | 自动记录前台页面访问（IP、国家 / 省 / 市、运营商、访问页面、来源域名、设备与浏览器、是否爬虫），支持关键词 / 国家 / 时间范围 / 只看真人筛选，并可一键清空 |
+| 访客记录 | 自动记录前台页面访问；支持趋势图、热门路径、地区排行；**按当前筛选导出 CSV**（最多 5000 条）；可一键清空 |
 | 热榜管理 | 维护热榜平台（名称、标识、图标 / 配色、来源地址、启用、排序、同步时间）与榜单条目（排名、标题、链接、热度值、热度标签、摘要），条目可按平台筛选与搜索；支持定时自动采集（见「热榜自动采集」一节） |
-| 工具记录 | IP 查询 / 身份证解析 / 手机号归属地 / 天气查询 / B 站解析 / 短视频去水印的每次调用记录（输入内容、发起 IP、状态、完整返回结果 JSON），支持按工具 / 状态 / 关键词筛选、展开查看返回结果、删除单条或一键清空（身份证解析只记录脱敏号码，前 6 位 + 后 4 位） |
+| 工具记录 | 各工具接口调用记录（含失败原因）；**趋势与用量排行**；按筛选 **导出 CSV**；前台「最近解析」与后台列表同源（每 IP 每工具最多保留 20 条） |
 
 区块在前台通过 `<x-blocks position="post_bottom" />` 组件或 `@block('post-bottom-ad')` 指令渲染，渲染结果缓存 10 分钟，后台保存时自动清理缓存。
 
@@ -215,7 +216,7 @@ php artisan optimize        # 缓存配置与路由，可选
 | GET | `/api/tools/video/captcha` | — | 获取人机验证挑战（含配额状态） |
 | POST | `/api/tools/video` | `url`、`quality`、`format`、`captcha_challenge`、`captcha_code` | B 站视频解析 |
 | POST | `/api/tools/short-video` | `url`、`platform`、`captcha_challenge`、`captcha_code` | 短视频去水印解析 |
-| GET | `/api/tools/short-video/stream` | 签名参数 | 视频预览代理（透传 Range，供浏览器拖动进度条） |
+| GET | `/api/tools/short-video/stream` | `t` / `e` / `sig`（兼容旧版 `url` + `e` + `sig`） | 视频预览代理（短 token 避免超长直链截断 query；透传 Range） |
 | POST | `/api/tools/music/search` | `keyword`、`sites[]`（`kugou` / `tencent` / `netease`）、`page` | 跨平台搜歌：一次并行查多个平台，单平台失败不影响整体，原因在 `errors` 里返回 |
 | POST | `/api/tools/music/play` | `site`、`id` | 解析试听地址，返回站内签名代理链接（不暴露平台直链） |
 | GET | `/api/tools/music/stream` | 签名参数 | 试听代理（透传 Range，供浏览器拖动进度条） |
@@ -306,6 +307,8 @@ scripts/             `check-vite-input.mjs`（构建前校验 `@vite` 是否登�
 | `./vendor/bin/pint` | 代码风格格式化（Laravel Pint） |
 | `php artisan storage:link` | 建立封面图访问软链接 |
 | `php artisan optimize:clear` | 清理配置 / 路由 / 视图缓存 |
+| `php artisan site:check` | 上线前工程自检（`manifest.json`、调试模式、队列、残留 `vite.hot` 等） |
+| `composer run preflight` | `site:check` + `npm run check:vite` 一键预检 |
 
 ## 上线部署（apixml.top）
 
@@ -316,7 +319,8 @@ scripts/             `check-vite-input.mjs`（构建前校验 `@vite` 是否登�
 | LOGO（矢量 SVG） | `storage/app/private/site/logo.svg`，经 `/site-media/site/logo.svg` 输出，后台「网站配置 → LOGO 与图标」可随时替换 |
 | 浏览器标签图标 | 同 LOGO（现代浏览器支持 SVG favicon），未配置时回落 `public/favicon.ico` / `icon-192.png` / `apple-touch-icon.png` |
 | 分享图 og:image | `public/images/og.jpg`（1200×630，约 50KB），前台 head 已输出 OG / Twitter Card meta |
-| 收录入口 | `/sitemap.xml` 与 `/robots.txt` 由路由动态输出，域名变更无需改文件 |
+| 收录入口 | `/sitemap.xml`、`/feed`（Atom）、`/robots.txt` 由路由动态输出，域名变更无需改文件 |
+| PWA | `/site.webmanifest` 由应用输出（站名跟随后台配置）；`public/sw.js` 仅缓存 `/build/` 静态资源 |
 
 ### 部署步骤（Linux + Nginx 为例）
 
@@ -324,7 +328,7 @@ scripts/             `check-vite-input.mjs`（构建前校验 `@vite` 是否登�
 2. `cp .env.production.example .env`，按需修改（数据库 / SMTP / 各工具 Cookie），执行 `php artisan key:generate`
 3. `composer install --optimize-autoloader --no-dev`
 4. `php artisan migrate --force`；演示数据（`db:seed`）仅在全新库且需要时执行，上线后务必修改演示账号 `admin@example.com` 的密码
-5. `npm install && npm run build`
+5. `npm install && npm run build`（或部署前本地 `composer run preflight` 预检）
 6. **缓存加速（必做）**：`php artisan optimize`（等价于 `config:cache` + `route:cache` + `view:cache`，仓库也提供 `composer run optimize`）。**每次更新代码后都要重新执行**，否则可能继续读旧的配置 / 路由 / 视图缓存
 7. Nginx 站点根目录指向 `public/`，配置 `try_files $uri $uri/ /index.php?$query_string`；全站 HTTPS，并在 `.env` 开启 `SESSION_SECURE_COOKIE=true`
 8. 常驻进程与调度：
@@ -557,15 +561,40 @@ cd music-service && npm update @meting/core && pm2 restart xml-blog-music
 - [ ] 后台：`ADMIN_PATH` 已改为非常规路径；`ADMIN_EMAIL` 已限制登录；演示账号已改密或删除
 - [ ] 后台「网站配置」已填**备案号**（页脚自动展示并可跳转工信部备案系统）
 - [ ] 「SEO 设置」关键词与描述确认；「允许搜索引擎收录」保持开启
-- [ ] `public/robots.txt` 已屏蔽 `/admin`、`/api`（仓库默认已配好）
+- [ ] `php artisan site:check` 无错误项；`composer run preflight` 通过
+- [ ] 动态 `robots.txt` 已屏蔽 `/admin`、`/api`（`routes/web.php`，非静态文件）
 - [ ] 工具类接口限流 / 验证码配置符合预期（见 README「功能一览 → 接口」与 `config/app.php`）
 - [ ] 备份策略：SQLite 数据库文件（或 MySQL）+ `storage/app/private`（LOGO、收款码等上传图片）定期备份
-- [ ] 自检：`php artisan about` 无异常；`/`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
+- [ ] 自检：`php artisan about` 无异常；`/`、`/feed`、`/tools`、`/resources`、`/admin` 均可访问；页脚备案号与 LOGO 显示正常
+- [ ] PWA：`/site.webmanifest` 返回 JSON 且站名正确；HTTPS 下前台可注册 Service Worker（仅缓存 `public/build`）
 - [ ] 热榜采集：`php artisan hot:fetch --dry-run` 能看到各平台（含腾讯 / 网易 / 新浪 / 凤凰）的条数；cron 已配 `schedule:run`，`/hot` 页面的「更新于」时间会随之刷新
 - [ ] 队列：`QUEUE_CONNECTION=database`（或 redis）且线上有常驻 `php artisan queue:work --sleep=1 --tries=1`（宝塔 Supervisor）；否则热榜手动刷新与 B 站解析会退回同步模式
 - [ ] 性能：已执行 `php artisan optimize`；OPcache 已开启（`php -i | grep opcache`）；`public/vite.hot` 不存在；Nginx 已开 gzip 与 `/build/` 强缓存；`SESSION_DRIVER` / `CACHE_STORE` 不是 `database`
 - [ ] 本次新增过页面 / 工具的话：新的 JS 模块已登记进 `vite.config.js` 的 `input` 列表并重新执行过 `npm run build`（否则该页会报 `Unable to resolve asset resource`，见下）
 - [ ] 音乐搜索（可选组件）：`music-service` 已执行 `npm install --omit=dev` 并常驻，`TOOL_MUSIC_TOKEN` 与 `music-service/.env` 的 `METING_TOKEN` 一致；`curl http://127.0.0.1:18765/health` 返回 `"ok":true`，`/tools/music` 搜索能出结果且免费曲目可试听
+
+## 工程与体验
+
+### PWA（渐进式 Web 应用）
+
+- **Manifest**：`GET /site.webmanifest` 读取后台「网站配置」中的站名与描述，不再维护静态 JSON；前台 `<link rel="manifest">` 指向该路由。
+- **Service Worker**：`public/sw.js` 仅在 HTTPS 前台注册，**只缓存同源 `/build/` 产物**（工具页二次打开更快）；不缓存 HTML 与 API，避免脏数据。更新 SW 时递增 `sw.js` 内 `CACHE_VERSION`。
+- **添加到主屏幕**：依赖 `icon-192.png` / `icon-512.png`；自定义 favicon 不影响安装图标。
+
+### 前端构建守卫
+
+- `npm run build` 与 `npm run check:vite` 会校验 Blade 中所有 `@vite(...)` 是否登记在 `vite.config.js` 的 `input` 清单，漏登记时构建失败，避免线上 `Unable to locate file in Vite manifest`。
+- 新增工具 / 页面的标准流程见上文「功能一览 → 在线工具」与 [常见问题](#新加的页面--工具在本地正常部署到服务器就-500unable-to-locate-file-in-vite-manifest)。
+
+### 多语言
+
+- 前台默认 `zh_CN`（`.env` 的 `APP_LOCALE`），分页等文案在 `lang/zh_CN.json`。
+- 英文 UI 需另开内容 + 翻译项，当前未启用第二语言路由。
+
+### 文档与路由注释
+
+- 热榜、队列、采集健康等实现以 `README` 本节与 `routes/web.php`、`routes/console.php` 顶部注释为准；后台热榜页有「最近一轮采集」摘要（`HotFetchTelemetry`）。
+- 部署清单见 [上线前检查清单](#上线前检查清单)。
 
 ## 常见问题
 

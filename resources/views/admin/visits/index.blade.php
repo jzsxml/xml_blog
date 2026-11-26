@@ -27,6 +27,22 @@
         @endforeach
     </div>
 
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        @include('admin.partials.trend-bars', [
+            'title' => '近 14 日访问趋势（前台真人）',
+            'series' => $visitTrend,
+            'barClass' => 'from-indigo-500 to-violet-400',
+        ])
+        @php
+            $pathRows = $topPaths->map(fn ($row) => ['label' => $row->path, 'value' => (int) $row->hits]);
+        @endphp
+        @include('admin.partials.ranked-bars', [
+            'title' => '热门入口页 · 近 7 日',
+            'rows' => $pathRows,
+            'suffix' => ' 次',
+        ])
+    </div>
+
     @if ($topCountries->isNotEmpty())
         <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="flex items-center justify-between gap-3">
@@ -90,6 +106,11 @@
         @if ($search || $country || $humansOnly || $area !== 'all' || $range !== 'all')
             <a href="{{ route('admin.visits.index') }}" class="text-sm text-slate-400 hover:text-slate-600">重置</a>
         @endif
+
+        <a href="{{ route('admin.visits.export', request()->query()) }}"
+           class="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100">
+            导出 CSV
+        </a>
     </form>
 
     <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

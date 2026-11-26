@@ -29,6 +29,7 @@ use App\Http\Controllers\MusicAudioController;
 use App\Http\Controllers\MusicCoverController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\WebManifestController;
 use App\Http\Controllers\SiteMediaController;
 use App\Services\IpLookupService;
 use App\Services\QWeatherService;
@@ -54,6 +55,7 @@ Route::get('/tags/{tag:slug}', [TagController::class, 'show'])->name('tags.show'
 // robots.txt 也由这里输出，Sitemap 行跟着 APP_URL 自动变。
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/feed', FeedController::class)->name('feed');
+Route::get('/site.webmanifest', WebManifestController::class)->name('manifest');
 
 Route::get('/robots.txt', function (): Response {
     $lines = [
@@ -265,6 +267,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         Route::resource('bookmarks', AdminBookmarkController::class)->except('show');
 
         // 访客记录：由 RecordVisit 中间件写入，后台只读并支持清空
+        Route::get('visits/export', [AdminVisitController::class, 'export'])->name('visits.export');
         Route::get('visits', [AdminVisitController::class, 'index'])->name('visits.index');
         Route::delete('visits', [AdminVisitController::class, 'destroy'])
             ->middleware('throttle:10,1')
@@ -272,6 +275,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
 
         // 工具记录：IP 查询 / B 站解析 / 短视频去水印的使用记录（含返回结果）
         Route::delete('tool-records', [AdminToolRecordController::class, 'clear'])->name('tool-records.clear');
+        Route::get('tool-records/export', [AdminToolRecordController::class, 'export'])->name('tool-records.export');
         Route::get('tool-records', [AdminToolRecordController::class, 'index'])->name('tool-records.index');
         Route::delete('tool-records/{toolRecord}', [AdminToolRecordController::class, 'destroy'])->name('tool-records.destroy');
 

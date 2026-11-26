@@ -2,9 +2,25 @@
 
 @section('title', '仪表盘')
 @section('heading', '仪表盘')
-@section('subheading', '博客内容概览')
+@section('subheading', '内容概览 · 访客与工具运营报表')
 
 @section('content')
+    @if ($hotFetchAlert || $feedbackPending > 0)
+        <div class="mb-5 space-y-2">
+            @if ($hotFetchAlert)
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+                    <p>最近一轮热榜采集有 {{ (int) ($lastHotFetch['failed'] ?? 0) }} 个平台失败或空结果，请查看热榜管理或 <code class="rounded bg-white px-1 text-xs">storage/logs/hot-fetch.log</code>。</p>
+                    <a href="{{ route('admin.hot-platforms.index') }}" class="shrink-0 font-medium text-rose-700 underline">热榜管理 →</a>
+                </div>
+            @endif
+            @if ($feedbackPending > 0)
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                    <p>有 <strong>{{ $feedbackPending }}</strong> 条工具问题反馈待处理。</p>
+                    <a href="{{ route('admin.tool-feedbacks.index', ['status' => 'pending']) }}" class="shrink-0 font-medium text-amber-800 underline">去处理 →</a>
+                </div>
+            @endif
+        </div>
+    @endif
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @php
             $cards = [
@@ -29,6 +45,47 @@
                 <p class="mt-1 text-xs text-slate-400">{{ $card['hint'] }}</p>
             </div>
         @endforeach
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        @include('admin.partials.trend-bars', [
+            'title' => '前台访客 · 近 14 日（真人）',
+            'series' => $visitTrend,
+            'barClass' => 'from-emerald-500 to-teal-400',
+        ])
+        @include('admin.partials.trend-bars', [
+            'title' => '工具调用 · 近 14 日',
+            'series' => $toolTrend,
+            'barClass' => 'from-sky-500 to-indigo-400',
+        ])
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        @php
+            $pathRows = $topPaths->map(fn ($row) => ['label' => $row->path, 'value' => (int) $row->hits]);
+            $toolRows = $toolUsage->map(fn ($row) => [
+                'label' => \App\Models\ToolRecord::TOOLS[$row->tool] ?? $row->tool,
+                'value' => (int) $row->total,
+                'extra' => (int) $row->failed > 0 ? '失败 '.(int) $row->failed : null,
+            ]);
+        @endphp
+        @include('admin.partials.ranked-bars', [
+            'title' => '热门入口页 · 近 7 日',
+            'rows' => $pathRows,
+            'suffix' => ' 次',
+        ])
+        @include('admin.partials.ranked-bars', [
+            'title' => '工具调用排行 · 全量',
+            'rows' => $toolRows,
+            'suffix' => ' 次',
+        ])
+    </div>
+
+    <div class="mt-6 flex flex-wrap gap-2 text-sm">
+        <a href="{{ route('admin.visits.index') }}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600">访客明细 →</a>
+        <a href="{{ route('admin.visits.export') }}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600">导出访客 CSV</a>
+        <a href="{{ route('admin.tool-records.index') }}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600">工具记录 →</a>
+        <a href="{{ route('admin.tool-records.export') }}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600">导出工具记录 CSV</a>
     </div>
 
     <div class="mt-6 grid gap-6 xl:grid-cols-2">
