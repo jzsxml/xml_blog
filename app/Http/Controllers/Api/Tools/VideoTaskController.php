@@ -19,7 +19,9 @@ class VideoTaskController extends Controller
             return response()->json(['message' => '任务不存在或已过期。'], 404);
         }
 
-        if (($payload['kind'] ?? '') !== 'bilibili-video') {
+        $kind = (string) ($payload['kind'] ?? '');
+
+        if (! in_array($kind, ['bilibili-video', 'short-video'], true)) {
             return response()->json(['message' => '任务类型不匹配。'], 404);
         }
 
@@ -35,15 +37,16 @@ class VideoTaskController extends Controller
         $ok = (bool) ($payload['ok'] ?? false);
         $message = (string) ($payload['message'] ?? ($ok ? '完成' : '失败'));
 
+        $result = is_array($payload['result'] ?? null) ? $payload['result'] : [];
+
         if (! $ok) {
             return response()->json([
                 'status' => AsyncTaskStatus::STATUS_FAILED,
                 'message' => $message,
+                ...$result,
                 'quota' => $guard->quota((string) $request->ip()),
             ], 422);
         }
-
-        $result = is_array($payload['result'] ?? null) ? $payload['result'] : [];
 
         return response()->json([
             'status' => AsyncTaskStatus::STATUS_DONE,

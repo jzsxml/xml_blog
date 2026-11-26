@@ -62,6 +62,9 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
         ->middleware('throttle:60,1')
         ->name('api.tools.video.task');
     Route::post('short-video', ShortVideoController::class)->name('api.tools.short-video');
+    Route::get('short-video/task/{task}', VideoTaskController::class)
+        ->middleware('throttle:60,1')
+        ->name('api.tools.short-video.task');
 
     // m3u8 解析：一次只抓一个播放列表，配额收紧到 10 次/分
     Route::post('m3u8/parse', [M3u8Controller::class, 'parse'])

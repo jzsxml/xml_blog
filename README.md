@@ -549,7 +549,7 @@ cd music-service && npm update @meting/core && pm2 restart xml-blog-music
 - **手动执行**：`php artisan hot:fetch`（`php artisan hot:fetch douyin` 只采一个平台；`--dry-run` 只试运行不写库），输出会逐平台列出结果与条数
 - **写库策略**：按「平台 + 平台条目 ID」幂等更新排名、热度与标签，重复采集不会产生重复行；抓取成功后删除本轮未出现的旧条目（`HOT_REMOVE_MISSING=false` 可关闭）；抓取失败只记日志并**保留原榜单**，不会把页面清空
 - **扩展新平台**：在 `app/Services/Hot/Sources/` 下实现 `App\Services\Hot\Contracts\HotSource` 接口（`slug()` / `fetch()`，需要登录态时再实现 `ready()` 与 `reason()`），然后把「平台 slug => 驱动类」加进 `config/hot.php` 的 `drivers` 即可；后台「热榜管理」里平台的 slug 与之一致就会自动采集
-- **前台手动刷新 / B 站解析（队列）**：当 `QUEUE_CONNECTION` 不是 `sync` 且进程在跑 `php artisan queue:work`（或 `composer run dev` 自带的 `queue:listen`）时，热榜「刷新」与 `/api/tools/video` 解析会**先入队再返回**，前端轮询任务状态；`HOT_MANUAL_REFRESH_QUEUE` / `BILIBILI_PARSE_QUEUE` 可单独关掉。未启队列时行为与原先一致（HTTP 内同步执行）。
+- **热榜采集与刷新**：定时 `hot:fetch` 默认**入队**（`HOT_FETCH_QUEUE`），由 queue worker 执行，cron 只负责投递；前台点「刷新」默认**同步**等待结果（`HOT_MANUAL_REFRESH_QUEUE=false`）。B 站 / 短视频解析在队列可用时先入队再轮询（`BILIBILI_PARSE_QUEUE` / `SHORT_VIDEO_PARSE_QUEUE`）。
 
 ### 上线前检查清单
 

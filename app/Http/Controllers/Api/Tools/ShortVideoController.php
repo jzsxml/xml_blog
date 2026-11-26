@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Api\Tools;
 
 use App\Exceptions\WechatChannelsLinkException;
 use App\Http\Controllers\Controller;
+use App\Jobs\ParseShortVideoJob;
 use App\Models\ToolRecord;
 use App\Services\ShortVideoService;
 use App\Services\VideoParseGuard;
+use App\Support\AsyncTaskStatus;
+use App\Support\UsesQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -85,8 +89,17 @@ class ShortVideoController extends Controller
 
         $guard->record($ip);
 
+        $payload = [
+            'url' => $data['url'],
+            'platform' => $data['platform'] ?? null,
+        ];
+
+        if ($this->shouldQueueParse()) {
+            return $this->queueParse($request, $payload, $ip, $guard);
+        }
+
         try {
-            $result = $parser->parse($data['url'], $data['platform'] ?? null);
+            $result = $parser->parse($payload['url'], $payload['platform']);
         } catch (WechatChannelsLinkException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
@@ -120,5 +133,39 @@ class ShortVideoController extends Controller
             ...$result,
             'quota' => $guard->quota($ip),
         ]);
+    }
+
+    protected function shouldQueueParse(): bool
+    {
+        if (! config('short_video.parse_queue', true)) {
+            return false;
+        }
+
+        return UsesQueue::available();
+    }
+
+    /**
+     * @param  array{url: string, platform: string|null}  $payload
+     */
+    protected function queueParse(Request $request, array $payload, string $ip, VideoParseGuard $guard): JsonResponse
+    {
+        $taskId = (string) Str::uuid();
+
+        AsyncTaskStatus::start($taskId, 'short-video', sha1($ip), 900);
+
+        ParseShortVideoJob::dispatch(
+            $taskId,
+            $payload,
+            $ip,
+            $request->user()?->id,
+        );
+
+        return response()->json([
+            'async' => true,
+            'task_id' => $taskId,
+            'poll_url' => route('api.tools.short-video.task', ['task' => $taskId]),
+            'message' => '已提交后台解析，请稍候…',
+            'quota' => $guard->quota($ip),
+        ], 202);
     }
 }

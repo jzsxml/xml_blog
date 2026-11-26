@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\RunHotFetchJob;
 use App\Services\Hot\HotFetcher;
+use App\Support\UsesQueue;
 use Illuminate\Console\Command;
 
 /**
@@ -23,10 +25,21 @@ class FetchHotLists extends Command
         // 给个上限让它自己失败退出，而不是把 MySQL 和 web 进程一起拖垮。
         @ini_set('memory_limit', (string) config('hot.memory_limit', '256M'));
 
-        $slug = $this->argument('platform');
+        $slug = filled($this->argument('platform')) ? (string) $this->argument('platform') : null;
         $dryRun = (bool) $this->option('dry-run');
         $force = (bool) $this->option('force');
-        $report = $fetcher->fetch(filled($slug) ? (string) $slug : null, $dryRun, $force);
+
+        if ($this->shouldQueueFetch($dryRun)) {
+            RunHotFetchJob::dispatch($slug, false, $force);
+
+            $this->info($slug === null
+                ? '全平台采集已加入队列，由 queue worker 执行。'
+                : "平台「{$slug}」采集已加入队列，由 queue worker 执行。");
+
+            return self::SUCCESS;
+        }
+
+        $report = $fetcher->fetch($slug, $dryRun, $force);
 
         if ($report === []) {
             $this->warn('没有匹配的平台：请先在后台「热榜管理」里添加平台，并确认 slug 与 config/hot.php 的驱动对应。');
@@ -57,5 +70,18 @@ class FetchHotLists extends Command
         $this->line('峰值内存：'.round(memory_get_peak_usage(true) / 1048576).'MB');
 
         return self::SUCCESS;
+    }
+
+    protected function shouldQueueFetch(bool $dryRun): bool
+    {
+        if ($dryRun) {
+            return false;
+        }
+
+        if (! config('hot.fetch_queue', true)) {
+            return false;
+        }
+
+        return UsesQueue::available();
     }
 }

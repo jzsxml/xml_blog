@@ -27,6 +27,9 @@ return [
 
     'timeout' => (int) env('SHORT_VIDEO_TIMEOUT', 15),
 
+    // 解析是否走队列（需 QUEUE_CONNECTION≠sync 且 queue:work/listen 在跑）
+    'parse_queue' => filter_var(env('SHORT_VIDEO_PARSE_QUEUE', true), FILTER_VALIDATE_BOOLEAN),
+
     'cache_ttl' => (int) env('SHORT_VIDEO_CACHE_TTL', 600),
 
     /*
