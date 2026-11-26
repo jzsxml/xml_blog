@@ -5,6 +5,7 @@
 
 @section('content')
     @include('blog.partials.pagination-links', ['paginator' => $items])
+    @include('blog.partials.hot-flash')
 
     <x-seo.breadcrumbs :items="[
         ['name' => '首页', 'url' => route('home')],
@@ -21,7 +22,7 @@
             <div class="min-w-0 flex-1">
                 <h1 class="text-xl font-bold leading-snug text-slate-900 sm:text-2xl">{{ $platform->name }}</h1>
 
-                <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-400">
                     <span>共 {{ $items->total() }} 条</span>
                     <span>·</span>
                     <span>更新于 {{ $platform->lastUpdatedAt()?->format('Y-m-d H:i') ?? '—' }}</span>
@@ -30,7 +31,12 @@
                         <a href="{{ $platform->source_url }}" target="_blank" rel="noopener nofollow"
                            class="font-mono text-indigo-500 hover:underline">数据来源</a>
                     @endif
-                </p>
+                    <span class="hidden sm:inline">·</span>
+                    @include('blog.partials.hot-refresh-form', [
+                        'platform' => $platform,
+                        'manualRefreshCooldown' => $manualRefreshCooldown,
+                    ])
+                </div>
 
                 @if (filled($platform->description))
                     <p class="mt-3 text-sm leading-relaxed text-slate-500">{{ $platform->description }}</p>

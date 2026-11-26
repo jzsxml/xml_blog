@@ -185,4 +185,7 @@ return [
 
     // 抓取成功后，删除本轮未出现的旧条目（让榜单与平台保持一致）
     'remove_missing' => env('HOT_REMOVE_MISSING', true),
+
+    // 前台「刷新榜单」：同一 IP 对同一平台的最小间隔（秒）
+    'manual_refresh_cooldown' => (int) env('HOT_MANUAL_REFRESH_COOLDOWN', 120),
 ];

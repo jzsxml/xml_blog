@@ -8,6 +8,8 @@
 @endpush
 
 @section('content')
+    @include('blog.partials.hot-flash')
+
     <header class="relative isolate mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-rose-900 px-5 py-8 text-white sm:mb-8 sm:rounded-3xl sm:px-10 sm:py-10">
         {{-- 上升粒子：纯装饰动效，逻辑见 resources/js/blog-hot.js --}}
         <canvas data-hot-particles aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
@@ -37,7 +39,7 @@
                 点「查看全部」可进入单平台完整榜单。
             </p>
             <p class="mt-3 text-xs text-slate-400">
-                榜单每 20 分钟自动采集一次
+                全站每 20 分钟自动采集；单平台可在详情页或下方卡片点「刷新」立即更新
             </p>
         </div>
     </header>
@@ -81,7 +83,16 @@
                             </p>
                         </div>
 
-                        <a href="{{ $platform->url() }}" class="shrink-0 whitespace-nowrap text-sm font-medium text-indigo-600 hover:underline">查看全部 →</a>
+                        <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                            @include('blog.partials.hot-refresh-form', [
+                                'platform' => $platform,
+                                'compact' => true,
+                                'fromIndex' => true,
+                                'platformFilter' => $activePlatform?->slug,
+                                'manualRefreshCooldown' => $manualRefreshCooldown,
+                            ])
+                            <a href="{{ $platform->url() }}" class="whitespace-nowrap text-sm font-medium text-indigo-600 hover:underline">查看全部 →</a>
+                        </div>
                     </header>
 
                     @if (filled($platform->description))
@@ -135,7 +146,7 @@
     <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-500 sm:mt-10 sm:p-6">
         <h2 class="text-base font-semibold text-slate-900">关于热榜</h2>
         <ul class="mt-3 space-y-1.5">
-            <li>· 榜单每 20 分钟自动采集一次</li>
+            <li>· 全站每 20 分钟自动采集；「刷新」只更新当前平台，不影响其它榜单</li>
             <li>· 条目点击跳转到对应平台的搜索页或详情页。</li>
         </ul>
     </section>

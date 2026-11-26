@@ -91,6 +91,9 @@ Route::get('/bookmarks/{bookmark}/go', [BookmarkController::class, 'go'])->name(
 
 // 热榜：平台与条目由后台维护（当前为演示数据，采集功能计划单独开发）
 Route::get('/hot', [HotController::class, 'index'])->name('hot.index');
+Route::post('/hot/{hotPlatform:slug}/refresh', [HotController::class, 'refresh'])
+    ->middleware('throttle:8,1')
+    ->name('hot.refresh');
 Route::get('/hot/{hotPlatform:slug}', [HotController::class, 'show'])->name('hot.show');
 
 // 音乐盒：曲目由后台「音乐盒」上传，音频支持 Range 请求（可拖动进度条）

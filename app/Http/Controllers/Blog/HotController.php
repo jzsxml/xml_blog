@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Blog;
 use App\Http\Controllers\Controller;
 use App\Models\HotItem;
 use App\Models\HotPlatform;
+use App\Services\Hot\HotFetcher;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class HotController extends Controller
 {
@@ -63,6 +66,7 @@ class HotController extends Controller
             'platforms' => $platforms,
             'activePlatform' => $activePlatform,
             'totalItems' => (int) $platforms->sum('items_count'),
+            'manualRefreshCooldown' => max(60, (int) config('hot.manual_refresh_cooldown', 120)),
         ]);
     }
 
@@ -77,6 +81,74 @@ class HotController extends Controller
             'platform' => $hotPlatform,
             'items' => $hotPlatform->items()->paginate(30),
             'platforms' => HotPlatform::query()->enabled()->withCount('items')->ordered()->get(),
+            'manualRefreshCooldown' => max(60, (int) config('hot.manual_refresh_cooldown', 120)),
         ]);
+    }
+
+    /**
+     * 手动刷新单个平台热榜（全站定时采集仍走 hot:fetch，不在此触发）。
+     */
+    public function refresh(Request $request, HotPlatform $hotPlatform, HotFetcher $fetcher): RedirectResponse
+    {
+        abort_unless($hotPlatform->is_enabled, 404);
+
+        $cooldown = max(60, (int) config('hot.manual_refresh_cooldown', 120));
+        $throttleKey = 'hot-manual-refresh:'.$hotPlatform->slug.':'.sha1((string) $request->ip());
+
+        if (! Cache::add($throttleKey, 1, $cooldown)) {
+            return $this->refreshRedirect($request, $hotPlatform)
+                ->with('hot_refresh_error', "刷新过于频繁，请 {$cooldown} 秒后再试。");
+        }
+
+        @ini_set('memory_limit', (string) config('hot.memory_limit', '256M'));
+        @set_time_limit(max(45, (int) config('hot.timeout', 15) + 30));
+
+        $report = $fetcher->fetch($hotPlatform->slug);
+        $result = $report[$hotPlatform->slug] ?? null;
+
+        if ($result === null) {
+            Cache::forget($throttleKey);
+
+            return $this->refreshRedirect($request, $hotPlatform)
+                ->with('hot_refresh_error', '未找到该平台的采集配置，请在后台确认 slug 与 config/hot.php 驱动一致。');
+        }
+
+        $message = trim((string) ($result['message'] ?? ''));
+
+        $status = (string) ($result['status'] ?? '');
+        $redirect = $this->refreshRedirect($request, $hotPlatform);
+
+        if ($status === 'ok') {
+            return $redirect->with('hot_refresh_success', "《{$hotPlatform->name}》已更新，共写入 {$result['count']} 条。");
+        }
+
+        if ($status === 'empty') {
+            return $redirect->with(
+                'hot_refresh_error',
+                $message !== '' ? $message : '未解析到新条目，已保留原榜单。',
+            );
+        }
+
+        if ($status === 'failed' || $status === 'skipped') {
+            Cache::forget($throttleKey);
+            $fallback = $status === 'skipped'
+                ? '暂未采集（驱动未就绪或未配置）'
+                : '采集失败，请稍后再试';
+
+            return $redirect->with('hot_refresh_error', $message !== '' ? $message : $fallback);
+        }
+
+        return $redirect->with('hot_refresh_error', '更新未完成：'.$status);
+    }
+
+    protected function refreshRedirect(Request $request, HotPlatform $hotPlatform): RedirectResponse
+    {
+        if ($request->input('from') === 'index') {
+            return redirect()->route('hot.index', array_filter([
+                'platform' => $request->input('platform_filter'),
+            ]));
+        }
+
+        return redirect()->route('hot.show', $hotPlatform);
     }
 }
