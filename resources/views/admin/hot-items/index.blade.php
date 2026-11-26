@@ -6,11 +6,11 @@
 
 @section('content')
     <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 text-sm leading-relaxed text-indigo-700">
-        <p class="font-medium">条目即榜单上的一条内容，按「平台 + 排名」展示。当前为手动维护的演示数据。</p>
+        <p class="font-medium">条目即榜单上的一条内容，按「平台 + 排名」展示。主要由 hot:fetch 采集写入，也可在此手工增删改。</p>
         <p class="mt-1.5">
-            「平台条目 ID」与「抓取时间」是给后续采集预留的：接入采集后按
+            「平台条目 ID」与「抓取时间」用于采集幂等：按
             <code class="rounded bg-white px-1.5 py-0.5 text-xs">platform_id + external_id</code>
-            做去重更新，同一条内容不会重复插入。
+            去重更新，同一条内容不会重复插入。
         </p>
     </div>
 

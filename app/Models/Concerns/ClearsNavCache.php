@@ -24,6 +24,7 @@ trait ClearsNavCache
                 Cache::forget(AppServiceProvider::HOME_STATS_CACHE_KEY);
                 // 内容一变就让 sitemap 重新生成，避免新文章要等半小时才进收录入口
                 Cache::forget(\App\Http\Controllers\SitemapController::CACHE_KEY);
+                Cache::forget(\App\Http\Controllers\FeedController::CACHE_KEY);
             } catch (Throwable) {
                 // 缓存存储暂不可用（例如还没跑迁移）时忽略，下次请求会重新写入
             }

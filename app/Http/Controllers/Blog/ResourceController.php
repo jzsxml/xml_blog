@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -121,15 +122,38 @@ class ResourceController extends Controller
     }
 
     /**
-     * 跳转网盘地址，并记录一次获取点击。
+     * 网盘外链中转：默认确认页，带签名 confirm 参数时才出站并记一次获取。
      */
-    public function go(Resource $resource): RedirectResponse
+    public function go(Request $request, Resource $resource): View|RedirectResponse
     {
         abort_unless($resource->isPublished(), 404);
         abort_unless($resource->isNetdisk() && filled($resource->netdisk_url), 404, '该资源没有有效的网盘地址。');
 
-        $resource->increment('downloads');
+        $url = $this->validatedNetdiskUrl($resource);
 
-        return redirect()->away($resource->netdisk_url);
+        if ($request->boolean('confirm') && $request->hasValidSignature()) {
+            $resource->increment('downloads');
+
+            return redirect()->away($url);
+        }
+
+        return view('blog.resource-go', [
+            'resource' => $resource,
+            'targetUrl' => $url,
+            'confirmUrl' => URL::signedRoute('resources.go', [
+                'resource' => $resource,
+                'confirm' => 1,
+            ]),
+        ]);
+    }
+
+    protected function validatedNetdiskUrl(Resource $resource): string
+    {
+        $url = trim((string) $resource->netdisk_url);
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+
+        abort_unless(in_array($scheme, ['http', 'https'], true), 404, '该资源的网盘地址无效。');
+
+        return $url;
     }
 }

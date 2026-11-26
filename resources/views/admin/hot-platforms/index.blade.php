@@ -2,18 +2,38 @@
 
 @section('title', '热榜管理')
 @section('heading', '热榜管理')
-@section('subheading', '共 ' . $platforms->total() . ' 个平台 · 平台与条目可在后台维护，采集功能计划单独开发')
+@section('subheading', '共 ' . $platforms->total() . ' 个平台 · 定时 hot:fetch / 前台手动刷新')
 
 @section('content')
     <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 text-sm leading-relaxed text-indigo-700">
-        <p class="font-medium">在这里维护热榜平台（百度、知乎、抖音、B 站等）与榜单条目，前台 <code class="rounded bg-white px-1.5 py-0.5 text-xs">/hot</code> 页面会按平台分区展示。</p>
-        <p class="mt-1.5">
-            数据结构已为采集预留：平台表带「来源地址」「同步时间」，条目表带「平台条目 ID」「抓取时间」。
-            将来接入采集时按
-            <code class="rounded bg-white px-1.5 py-0.5 text-xs">platform_id + external_id</code>
-            做去重更新即可，前台与后台结构不需要改动。
-        </p>
+        <p class="font-medium">维护热榜平台与条目；采集由 <code class="rounded bg-white px-1.5 py-0.5 text-xs">php artisan hot:fetch</code>（或队列 Job）写入，前台 <code class="rounded bg-white px-1.5 py-0.5 text-xs">/hot</code> 按平台展示。</p>
+        <p class="mt-1.5">也可在本后台手工改条目；采集按 <code class="rounded bg-white px-1.5 py-0.5 text-xs">platform_id + external_id</code> 幂等更新。定时任务日志：<code class="rounded bg-white px-1.5 py-0.5 text-xs">storage/logs/hot-fetch.log</code>。</p>
     </div>
+
+    @if (is_array($lastHotFetch ?? null))
+        <div class="mt-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm">
+            <p class="font-medium text-slate-800">最近一轮采集</p>
+            <p class="mt-1 text-xs text-slate-500">
+                {{ isset($lastHotFetch['finished_at']) ? \Illuminate\Support\Carbon::parse($lastHotFetch['finished_at'])->format('Y-m-d H:i:s') : '—' }}
+                · 成功 {{ (int) ($lastHotFetch['ok'] ?? 0) }} / 共 {{ (int) ($lastHotFetch['total'] ?? 0) }} 平台
+                @if ((int) ($lastHotFetch['failed'] ?? 0) > 0)
+                    · <span class="text-rose-600">失败或空结果 {{ (int) $lastHotFetch['failed'] }} 个</span>
+                @endif
+            </p>
+            @php
+                $problems = collect($lastHotFetch['platforms'] ?? [])->filter(
+                    fn (array $row): bool => in_array($row['status'] ?? '', ['failed', 'empty'], true),
+                );
+            @endphp
+            @if ($problems->isNotEmpty())
+                <ul class="mt-2 space-y-1 text-xs text-rose-700">
+                    @foreach ($problems->take(6) as $slug => $row)
+                        <li><span class="font-mono">{{ $slug }}</span> — {{ $row['message'] ?? $row['status'] }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    @endif
 
     <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
         <a href="{{ route('admin.hot-items.index') }}"

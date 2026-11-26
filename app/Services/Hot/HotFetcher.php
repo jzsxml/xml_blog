@@ -4,6 +4,7 @@ namespace App\Services\Hot;
 
 use App\Models\HotItem;
 use App\Models\HotPlatform;
+use App\Support\HotFetchTelemetry;
 use App\Support\HotItemUrl;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -135,6 +136,10 @@ class HotFetcher
                 'status' => 'ok',
                 'count' => $this->store($platform, $items),
             ];
+        }
+
+        if (! $dryRun && $report !== []) {
+            HotFetchTelemetry::remember($report, $slug === null ? 'scheduled' : 'platform:'.$slug);
         }
 
         return $report;

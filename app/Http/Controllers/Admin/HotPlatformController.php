@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HotPlatform;
+use App\Support\HotFetchTelemetry;
 use App\Support\SafeHttpUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,7 @@ class HotPlatformController extends Controller
                 ->withCount('items')
                 ->ordered()
                 ->paginate(20),
+            'lastHotFetch' => HotFetchTelemetry::last(),
         ]);
     }
 

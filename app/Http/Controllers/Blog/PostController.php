@@ -9,6 +9,7 @@ use App\Models\Tag;
 use App\Providers\AppServiceProvider;
 use App\Services\SiteSettings;
 use App\Support\HomeVerses;
+use App\Support\HotHomePreview;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,6 +75,7 @@ class PostController extends Controller
             'heroVerses' => HomeVerses::pick(6),
             'profile' => SiteSettings::profile(),
             'hasMusic' => AppServiceProvider::hasMusic(),
+            'hotPreview' => HotHomePreview::snapshot(),
         ]);
     }
 

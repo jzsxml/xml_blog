@@ -189,7 +189,7 @@
     <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-500">
         <h2 class="text-base font-semibold text-slate-900">下载说明</h2>
         <ul class="mt-3 space-y-1.5">
-            <li>· 网盘资源会跳转到第三方网盘页面，请使用页面提供的提取码获取；链接失效欢迎反馈，我们会尽快更新。</li>
+            <li>· 网盘资源会先进入本站确认页，再前往第三方网盘；请使用页面提供的提取码获取，链接失效欢迎反馈。</li>
             <li>· 若资源无法下载或内容有误，欢迎通过「关于我们」页面反馈。</li>
         </ul>
     </section>

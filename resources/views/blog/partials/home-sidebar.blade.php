@@ -17,6 +17,8 @@
         </ul>
     </section>
 
+    @include('blog.partials.home-hot-preview', ['hotPreview' => $hotPreview ?? null])
+
     @if ($hotPosts->isNotEmpty())
         <section class="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 class="flex items-center justify-between text-sm font-semibold text-slate-900">

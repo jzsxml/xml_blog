@@ -52,6 +52,7 @@
         @endif
     @endforeach
     <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" type="application/atom+xml" title="{{ $site['name'] }} 订阅" href="{{ route('feed') }}">
     @include('partials.favicon')
 
     @php

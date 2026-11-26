@@ -27,6 +27,7 @@ use App\Http\Controllers\Blog\ResourceController;
 use App\Http\Controllers\Blog\TagController;
 use App\Http\Controllers\MusicAudioController;
 use App\Http\Controllers\MusicCoverController;
+use App\Http\Controllers\FeedController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteMediaController;
 use App\Services\IpLookupService;
@@ -52,6 +53,7 @@ Route::get('/tags/{tag:slug}', [TagController::class, 'show'])->name('tags.show'
 // 收录入口：sitemap 走路由而不是静态文件，域名换绑后不用手动改 XML。
 // robots.txt 也由这里输出，Sitemap 行跟着 APP_URL 自动变。
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/feed', FeedController::class)->name('feed');
 
 Route::get('/robots.txt', function (): Response {
     $lines = [
@@ -67,6 +69,9 @@ Route::get('/robots.txt', function (): Response {
         'Disallow: /site-media',
         '',
         'Sitemap: '.url('/sitemap.xml'),
+        '',
+        '# 文章订阅',
+        'Allow: /feed',
     ];
 
     return response(implode("\n", $lines)."\n", 200, [

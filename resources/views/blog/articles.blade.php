@@ -46,6 +46,11 @@
                     搜索
                 </button>
             </form>
+
+            <p class="mt-4 text-xs text-indigo-200/80">
+                <a href="{{ route('feed') }}" class="font-medium text-white/90 underline decoration-indigo-300/50 underline-offset-2 transition hover:text-white">Atom 订阅</a>
+                · 订阅最新发布文章
+            </p>
         </div>
     </header>
 

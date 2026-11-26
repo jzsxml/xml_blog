@@ -111,7 +111,7 @@
                         @endif
 
                         <div class="mt-4 flex flex-wrap gap-2">
-                            <a href="{{ route('resources.go', $resource) }}" rel="nofollow noopener" target="_blank" class="tool-btn">
+                            <a href="{{ route('resources.go', $resource) }}" rel="nofollow noopener" class="tool-btn">
                                 前往 {{ $resource->providerLabel() }} 获取
                             </a>
                             <a href="{{ $resource->netdisk_url }}" rel="nofollow noopener" target="_blank" class="tool-btn-ghost">

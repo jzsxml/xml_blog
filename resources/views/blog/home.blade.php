@@ -150,7 +150,7 @@
             @endif
         </div>
 
-        @include('blog.partials.home-sidebar', ['activeCategory' => null])
+        @include('blog.partials.home-sidebar', ['activeCategory' => null, 'hotPreview' => $hotPreview ?? null])
     </div>
 
     <x-blocks position="home_bottom" class="mt-12 space-y-4 break-words [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto" />

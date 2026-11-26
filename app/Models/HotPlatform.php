@@ -12,8 +12,8 @@ use Illuminate\Support\Carbon;
 /**
  * 热榜平台：百度热榜、知乎热榜、抖音热榜、B 站热榜等。
  *
- * 目前榜单条目由后台手工维护（演示数据），后续可基于 source_url
- * 与 items.fetched_at、items.external_id 接入自动采集。
+ * 榜单由 hot:fetch 定时/手动采集写入；后台亦可手工维护条目。
+ * items.external_id + fetched_at 用于采集幂等与「更新于」展示。
  */
 class HotPlatform extends Model
 {
