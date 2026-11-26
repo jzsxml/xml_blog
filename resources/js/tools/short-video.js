@@ -9,9 +9,20 @@ const SAMPLES = {
 const HISTORY_LIMIT = 6;
 const RECORD_TOOL = 'short-video';
 const URL_DISPLAY_LIMIT = 120;
+const HISTORY_LABEL_LIMIT = 56;
 
 function shortUrl(url) {
     return url.length > URL_DISPLAY_LIMIT ? `${url.slice(0, URL_DISPLAY_LIMIT)}…` : url;
+}
+
+function historyLabel(item) {
+    const raw = (item.summary || item.title || item.input || '').trim();
+
+    if (raw === '') {
+        return '未命名记录';
+    }
+
+    return raw.length > HISTORY_LABEL_LIMIT ? `${raw.slice(0, HISTORY_LABEL_LIMIT)}…` : raw;
 }
 
 function init() {
@@ -401,20 +412,25 @@ function init() {
 
         find('sv-source').href = data.source_url;
 
-        if (data.type === 'video' && data.video_url) {
+        const hasPlayable = data.type === 'video' && (data.video_url || data.stream_url);
+
+        if (hasPlayable) {
             find('sv-player-card').classList.remove('hidden');
             find('sv-player-label').textContent = data.stream_url
                 ? '无水印直链（经本站代理，规避平台 CDN 的 Referer 限制）'
                 : '无水印直链';
             playerFallbackTried = false;
             find('sv-player-error').classList.add('hidden');
-            // 平台 CDN 会拒绝带第三方 Referer 的请求，优先走同源代理地址
-            player.dataset.direct = data.video_url;
+            find('sv-player-fallback')?.replaceChildren();
+            player.dataset.direct = data.video_url || '';
+            player.dataset.stream = data.stream_url || '';
             player.src = data.stream_url || data.video_url;
         } else {
             find('sv-player-card').classList.add('hidden');
             find('sv-player-error').classList.add('hidden');
             player.removeAttribute('src');
+            player.removeAttribute('data-stream');
+            player.removeAttribute('data-direct');
         }
 
         renderLinks(data);
@@ -438,14 +454,25 @@ function init() {
         }
 
         historyItems.forEach((item) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = `tool-chip${item.status === 'failed' ? ' border-rose-200 text-rose-600' : ''}`;
-            chip.textContent = item.title || item.input;
-            chip.title = [item.input, item.status === 'failed' ? `失败：${item.message ?? ''}` : item.summary, item.created_at_text]
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = `flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition hover:border-indigo-300 hover:bg-slate-50${
+                item.status === 'failed' ? ' border-rose-200 bg-rose-50/40' : ' border-slate-200 bg-white'
+            }`;
+
+            const label = document.createElement('span');
+            label.className = 'min-w-0 flex-1 truncate text-sm text-slate-700';
+            label.textContent = historyLabel(item);
+
+            const meta = document.createElement('span');
+            meta.className = 'shrink-0 text-[11px] text-slate-400';
+            meta.textContent = item.created_at_text || (item.status === 'failed' ? '失败' : '');
+
+            row.append(label, meta);
+            row.title = [item.input, item.status === 'failed' ? `失败：${item.message ?? ''}` : item.summary, item.created_at_text]
                 .filter(Boolean)
                 .join('\n');
-            chip.addEventListener('click', () => {
+            row.addEventListener('click', () => {
                 // 记录里存了完整返回结果，直接回放，不必再请求平台
                 if (item.result) {
                     render(item.result);
@@ -458,7 +485,7 @@ function init() {
                 run();
             });
 
-            container.append(chip);
+            container.append(row);
         });
 
         card.classList.remove('hidden');
@@ -595,10 +622,41 @@ function init() {
 
     runButton.addEventListener('click', run);
 
+    const showPlayerPlaybackHelp = () => {
+        const errorBox = find('sv-player-error');
+        const fallback = find('sv-player-fallback');
+
+        if (! errorBox || ! fallback) {
+            return;
+        }
+
+        errorBox.classList.remove('hidden');
+        fallback.replaceChildren();
+
+        const entries = [
+            ['代理地址', payload?.stream_url || player.dataset.stream],
+            ['平台直链', payload?.video_url || player.dataset.direct],
+        ].filter(([, url]) => typeof url === 'string' && url !== '');
+
+        if (entries.length === 0) {
+            const tip = document.createElement('p');
+            tip.className = 'text-amber-800';
+            tip.textContent = '未找到可打开的视频地址，请重新解析或查看下方「素材地址」。';
+            fallback.append(tip);
+
+            return;
+        }
+
+        entries.forEach(([name, url]) => {
+            fallback.append(linkRow(name, url));
+        });
+    };
+
     player.addEventListener('error', () => {
         const direct = player.dataset.direct || '';
+        const stream = player.dataset.stream || '';
 
-        // 代理播放失败时退回平台直链再试一次；仍失败则提示走「打开 / 另存」
+        // 代理播放失败时退回平台直链再试一次；仍失败则展示备用入口
         if (! playerFallbackTried && direct !== '' && player.src !== direct) {
             playerFallbackTried = true;
             player.src = direct;
@@ -606,10 +664,15 @@ function init() {
             return;
         }
 
-        if (payload?.video_url) {
+        if (! playerFallbackTried && stream !== '' && player.src !== stream && direct === '') {
             playerFallbackTried = true;
-            find('sv-player-error').classList.remove('hidden');
+            player.src = stream;
+
+            return;
         }
+
+        playerFallbackTried = true;
+        showPlayerPlaybackHelp();
     });
 
     input.addEventListener('keydown', (event) => {

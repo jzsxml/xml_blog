@@ -115,16 +115,6 @@
             {{-- 人机验证 --}}
             @include('tools.partials.parse-guard')
 
-            {{-- 最近解析 --}}
-            <section id="sv-history-card" class="tool-card hidden">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label class="tool-label mb-0">最近解析 · 记录保存在服务端</label>
-                    <button type="button" id="sv-history-clear" class="tool-chip">清空我的记录</button>
-                </div>
-                <div id="sv-history" class="mt-3 flex flex-wrap gap-2"></div>
-                <p class="tool-hint">点击历史项可直接载入当时的解析结果；平台直链存在时效，失效后重新解析即可。</p>
-            </section>
-
             {{-- 空态 --}}
             <section id="sv-empty" class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
                 <p class="text-sm text-slate-500">粘贴分享链接后点击「解析去水印」即可。</p>
@@ -165,10 +155,10 @@
                     <video id="sv-player" class="mt-2 max-h-[70vh] w-full rounded-xl bg-slate-900"
                            controls preload="metadata" playsinline referrerpolicy="no-referrer"></video>
 
-                    <p id="sv-player-error" class="mt-2 hidden rounded-xl bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-700">
-                        浏览器无法直接播放该地址（平台 CDN 会拒绝带第三方 Referer 的请求，或直链已过期）。
-                        可复制下方「素材地址」里的直链，用「打开」在新窗口播放后右键另存，或交给下载工具。
-                    </p>
+                    <div id="sv-player-error" class="mt-2 hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-relaxed text-amber-900">
+                        <p>预览无法加载（CDN 限制或链接已过期）。请用下方按钮在新窗口打开，或到「素材地址」复制直链另存。</p>
+                        <div id="sv-player-fallback" class="mt-2 flex flex-wrap gap-2"></div>
+                    </div>
 
                     <p class="tool-hint">
                         预览经本站代理转发（服务端以不带 Referer 的请求取流），因此能绕过平台 CDN 的
@@ -201,6 +191,16 @@
                     <div id="sv-images" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
                     <p class="tool-hint">逐张「下载」走本站代理另存为；「打包下载」由服务端抓图后打成一个 zip，直链过期时重新解析即可。</p>
                 </div>
+            </section>
+
+            {{-- 最近解析（放在结果下方，避免挤占首屏） --}}
+            <section id="sv-history-card" class="tool-card hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-semibold text-slate-900">最近解析</h2>
+                    <button type="button" id="sv-history-clear" class="tool-chip">清空记录</button>
+                </div>
+                <p class="mt-1 text-xs text-slate-400">仅保存在本机 IP 对应的服务端记录，点击可回放当时结果。</p>
+                <div id="sv-history" class="mt-3 max-h-56 space-y-2 overflow-y-auto"></div>
             </section>
 
             {{-- 说明 --}}
