@@ -7,6 +7,7 @@
  */
 
 import { mountParticleField } from './lib/particles.js';
+import { initHotRefresh } from './blog-hot-refresh.js';
 
 /** 粒子配色：与头部 rose → slate 渐变呼应 */
 const COLORS = [
@@ -62,6 +63,8 @@ function boot() {
 }
 
 if (typeof document !== 'undefined') {
+    initHotRefresh();
+
     // pjax 换页时收尾（只绑一次，脚本会被反复注入）
     if (! window.__hotParticlesBound) {
         window.__hotParticlesBound = true;

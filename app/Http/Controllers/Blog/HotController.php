@@ -7,6 +7,7 @@ use App\Models\HotItem;
 use App\Models\HotPlatform;
 use App\Services\Hot\HotFetcher;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -88,7 +89,7 @@ class HotController extends Controller
     /**
      * 手动刷新单个平台热榜（全站定时采集仍走 hot:fetch，不在此触发）。
      */
-    public function refresh(Request $request, HotPlatform $hotPlatform, HotFetcher $fetcher): RedirectResponse
+    public function refresh(Request $request, HotPlatform $hotPlatform, HotFetcher $fetcher): RedirectResponse|JsonResponse
     {
         abort_unless($hotPlatform->is_enabled, 404);
 
@@ -96,8 +97,12 @@ class HotController extends Controller
         $throttleKey = 'hot-manual-refresh:'.$hotPlatform->slug.':'.sha1((string) $request->ip());
 
         if (! Cache::add($throttleKey, 1, $cooldown)) {
-            return $this->refreshRedirect($request, $hotPlatform)
-                ->with('hot_refresh_error', "刷新过于频繁，请 {$cooldown} 秒后再试。");
+            return $this->respondRefresh(
+                $request,
+                $hotPlatform,
+                false,
+                "刷新过于频繁，请 {$cooldown} 秒后再试。",
+            );
         }
 
         @ini_set('memory_limit', (string) config('hot.memory_limit', '256M'));
@@ -109,22 +114,32 @@ class HotController extends Controller
         if ($result === null) {
             Cache::forget($throttleKey);
 
-            return $this->refreshRedirect($request, $hotPlatform)
-                ->with('hot_refresh_error', '未找到该平台的采集配置，请在后台确认 slug 与 config/hot.php 驱动一致。');
+            return $this->respondRefresh(
+                $request,
+                $hotPlatform,
+                false,
+                '未找到该平台的采集配置，请在后台确认 slug 与 config/hot.php 驱动一致。',
+            );
         }
 
         $message = trim((string) ($result['message'] ?? ''));
 
         $status = (string) ($result['status'] ?? '');
-        $redirect = $this->refreshRedirect($request, $hotPlatform);
 
         if ($status === 'ok') {
-            return $redirect->with('hot_refresh_success', "《{$hotPlatform->name}》已更新，共写入 {$result['count']} 条。");
+            return $this->respondRefresh(
+                $request,
+                $hotPlatform,
+                true,
+                "《{$hotPlatform->name}》已更新，共写入 {$result['count']} 条。",
+            );
         }
 
         if ($status === 'empty') {
-            return $redirect->with(
-                'hot_refresh_error',
+            return $this->respondRefresh(
+                $request,
+                $hotPlatform,
+                false,
                 $message !== '' ? $message : '未解析到新条目，已保留原榜单。',
             );
         }
@@ -135,10 +150,48 @@ class HotController extends Controller
                 ? '暂未采集（驱动未就绪或未配置）'
                 : '采集失败，请稍后再试';
 
-            return $redirect->with('hot_refresh_error', $message !== '' ? $message : $fallback);
+            return $this->respondRefresh(
+                $request,
+                $hotPlatform,
+                false,
+                $message !== '' ? $message : $fallback,
+            );
         }
 
-        return $redirect->with('hot_refresh_error', '更新未完成：'.$status);
+        return $this->respondRefresh($request, $hotPlatform, false, '更新未完成：'.$status);
+    }
+
+    protected function respondRefresh(Request $request, HotPlatform $hotPlatform, bool $ok, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            $hotPlatform->refresh();
+            $hotPlatform->loadCount('items');
+
+            return response()->json([
+                'ok' => $ok,
+                'message' => $message,
+                'reload_url' => $this->refreshReloadUrl($request, $hotPlatform),
+                'updated_at' => $hotPlatform->lastUpdatedAt()?->format('Y-m-d H:i'),
+                'items_count' => (int) $hotPlatform->items_count,
+            ]);
+        }
+
+        $redirect = $this->refreshRedirect($request, $hotPlatform);
+
+        return $ok
+            ? $redirect->with('hot_refresh_success', $message)
+            : $redirect->with('hot_refresh_error', $message);
+    }
+
+    protected function refreshReloadUrl(Request $request, HotPlatform $hotPlatform): string
+    {
+        if ($request->input('from') === 'index') {
+            return route('hot.index', array_filter([
+                'platform' => $request->input('platform_filter'),
+            ]));
+        }
+
+        return route('hot.show', $hotPlatform);
     }
 
     protected function refreshRedirect(Request $request, HotPlatform $hotPlatform): RedirectResponse

@@ -1,5 +1,9 @@
 @extends('layouts.site')
 
+@push('vite')
+    @vite('resources/js/blog-hot.js')
+@endpush
+
 @section('title', $platform->name)
 @section('description', $platform->description ?: ($platform->name . '榜单，共 ' . $items->total() . ' 条内容。'))
 

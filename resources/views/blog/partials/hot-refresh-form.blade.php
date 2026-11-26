@@ -9,6 +9,7 @@
 
 <form action="{{ route('hot.refresh', $platform) }}" method="POST" class="inline"
       data-hot-refresh-form
+      data-no-loading
       data-hot-refresh-label="{{ $compact ? '刷新' : '刷新榜单' }}">
     @csrf
     @if ($fromIndex)
