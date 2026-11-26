@@ -1,85 +1,34 @@
 /**
- * 热榜「刷新」：AJAX 采集 + 弹窗提示 + pjax 换页更新列表（不整页跳转，音乐不中断）。
+ * 热榜「刷新」：AJAX 采集 + 轻提示 + pjax 换页更新列表（不整页跳转，音乐不中断）。
  */
 
-let dialogRoot = null;
+const TOAST_BASE =
+    'pointer-events-none fixed bottom-6 left-1/2 z-[60] max-w-[min(100vw-2rem,24rem)] -translate-x-1/2 rounded-xl px-4 py-2.5 text-center text-sm font-medium text-white shadow-lg transition-opacity duration-200';
 
-function ensureDialog() {
-    if (dialogRoot) {
-        return dialogRoot;
+let toastTimer = null;
+let toastElement = null;
+
+function showToast(message, type = 'success') {
+    if (! toastElement) {
+        toastElement = document.createElement('div');
+        toastElement.id = 'hot-refresh-toast';
+        toastElement.setAttribute('role', 'status');
+        document.body.appendChild(toastElement);
     }
 
-    const root = document.createElement('div');
-    root.id = 'hot-refresh-dialog';
-    root.className = 'fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm';
-    root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-modal', 'true');
-    root.innerHTML = `
-        <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-slate-200/80" data-hot-refresh-panel>
-            <div class="flex items-start gap-3">
-                <span data-hot-refresh-icon class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-600" aria-hidden="true">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 6 9 17l-5-5"/>
-                    </svg>
-                </span>
-                <div class="min-w-0 flex-1">
-                    <h2 data-hot-refresh-title class="text-base font-semibold text-slate-900">刷新完成</h2>
-                    <p data-hot-refresh-message class="mt-1.5 text-sm leading-relaxed text-slate-600"></p>
-                </div>
-            </div>
-            <div class="mt-5 flex justify-end">
-                <button type="button" data-hot-refresh-close
-                        class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800">
-                    知道了
-                </button>
-            </div>
-        </div>
-    `;
+    toastElement.className = `${TOAST_BASE} ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'} opacity-0`;
+    toastElement.textContent = message;
 
-    document.body.appendChild(root);
-    dialogRoot = root;
-
-    root.addEventListener('click', (event) => {
-        if (event.target === root || event.target.closest('[data-hot-refresh-close]')) {
-            hideDialog();
-        }
+    requestAnimationFrame(() => {
+        toastElement.classList.remove('opacity-0');
+        toastElement.classList.add('opacity-100');
     });
 
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && ! root.classList.contains('hidden')) {
-            hideDialog();
-        }
-    });
-
-    return root;
-}
-
-function hideDialog() {
-    dialogRoot?.classList.add('hidden');
-    dialogRoot?.classList.remove('flex');
-}
-
-function showDialog(message, type = 'success') {
-    const root = ensureDialog();
-    const isError = type === 'error';
-    const title = root.querySelector('[data-hot-refresh-title]');
-    const messageNode = root.querySelector('[data-hot-refresh-message]');
-    const iconWrap = root.querySelector('[data-hot-refresh-icon]');
-
-    title.textContent = isError ? '刷新未完成' : '刷新完成';
-    messageNode.textContent = message;
-
-    iconWrap.className = isError
-        ? 'grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700'
-        : 'grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-600';
-
-    iconWrap.innerHTML = isError
-        ? `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`
-        : `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>`;
-
-    root.classList.remove('hidden');
-    root.classList.add('flex');
-    root.querySelector('[data-hot-refresh-close]')?.focus();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toastElement.classList.add('opacity-0');
+        toastElement.classList.remove('opacity-100');
+    }, type === 'error' ? 2800 : 2200);
 }
 
 function setSubmitting(form, submitting) {
@@ -94,7 +43,6 @@ function setSubmitting(form, submitting) {
     button.classList.toggle('pointer-events-none', submitting);
 
     const label = form.dataset.hotRefreshLabel || button.querySelector('span')?.textContent || '刷新';
-
     const span = button.querySelector('span');
 
     if (span) {
@@ -137,7 +85,7 @@ async function handleRefreshSubmit(event) {
             ? data.message
             : (data.ok ? '榜单已更新。' : '刷新失败，请稍后再试。');
 
-        showDialog(message, data.ok ? 'success' : 'error');
+        showToast(message, data.ok ? 'success' : 'error');
 
         if (data.ok && typeof data.reload_url === 'string' && data.reload_url !== '') {
             if (window.Pjax?.navigate) {
@@ -149,7 +97,7 @@ async function handleRefreshSubmit(event) {
     } catch (error) {
         const message = error instanceof Error ? error.message : '网络异常，请稍后再试。';
 
-        showDialog(message, 'error');
+        showToast(message, 'error');
     } finally {
         setSubmitting(form, false);
     }
