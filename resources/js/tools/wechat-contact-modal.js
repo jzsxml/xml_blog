@@ -1,4 +1,24 @@
 const DEFAULT_AUTO_CLOSE_MS = 5000;
+const DEFAULT_QR_FALLBACK = '/images/wechat-contact-qr.png';
+
+/**
+ * @param {...Record<string, unknown>} sources
+ */
+export function pickWechatQr(...sources) {
+    for (const source of sources) {
+        if (! source || typeof source !== 'object') {
+            continue;
+        }
+
+        const qr = String(source.wechat_qr ?? '').trim();
+
+        if (qr !== '') {
+            return qr;
+        }
+    }
+
+    return DEFAULT_QR_FALLBACK;
+}
 
 /**
  * 解析失败 / 成功 / 视频号等：联系博主微信弹窗。
@@ -45,6 +65,7 @@ export function bindWechatContactModal(panel, options = {}) {
         clearAutoClose();
 
         const merged = { ...fallbackContact, ...contact };
+        merged.wechat_qr = pickWechatQr(contact, fallbackContact, merged);
         const title = panel.querySelector('[data-wechat-title]');
         const message = panel.querySelector('[data-wechat-message]');
         const idRow = panel.querySelector('[data-wechat-id]');
@@ -183,14 +204,15 @@ export function parseDefaultContact(root) {
  * 解析成功后的弹窗文案（大批量下载引导）。
  */
 export function buildSuccessContact(base = {}) {
+    const defaultMessage = '解析已完成。如需大批量下载或批量去水印，请使用微信扫描下方二维码添加博主，人工协助处理。';
+
     return {
         ...base,
         title: base.success_title || '解析成功',
-        message: base.success_message
-            || '如需大批量下载或批量去水印，请扫码添加博主微信，人工协助处理。',
-        wechat_qr: base.wechat_qr || '',
-        wechat_id: base.wechat_id || '',
-        footer: base.footer || '',
+        message: base.success_message || defaultMessage,
+        wechat_qr: pickWechatQr(base),
+        wechat_id: (base.wechat_id || '').trim(),
+        footer: base.footer || '请使用微信「扫一扫」识别下方二维码。',
     };
 }
 
@@ -198,17 +220,16 @@ export function buildSuccessContact(base = {}) {
  * 解析失败后的弹窗：二维码 + 大批量人工联系说明。
  */
 export function buildErrorContact(base = {}, payloadContact = {}) {
-    const qr = (base.wechat_qr || payloadContact.wechat_qr || '').trim();
+    const defaultMessage = '在线解析未成功。如需大批量下载、批量去水印或人工代处理，请扫描下方微信二维码添加博主并发送链接。';
 
     return {
         ...base,
         ...payloadContact,
         title: base.error_title || '解析未成功',
-        message: base.error_message
-            || '在线解析失败。如需大批量下载、批量去水印或人工代处理，请扫码添加博主微信并发送链接。',
-        wechat_qr: qr,
+        message: base.error_message || defaultMessage,
+        wechat_qr: pickWechatQr(base, payloadContact),
         wechat_id: (base.wechat_id || payloadContact.wechat_id || '').trim(),
-        footer: base.footer || payloadContact.footer || '',
+        footer: base.footer || payloadContact.footer || '请使用微信「扫一扫」识别下方二维码。',
     };
 }
 

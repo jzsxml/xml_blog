@@ -53,8 +53,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | 视频号暂无法做稳定的自动去水印，识别到此类链接时提示访客联系博主微信。
-    | 二维码默认使用 public/images/wechat-contact-qr.png，也可在后台「打赏 → 微信收款码」
-    | 上传后留空 qr 自动回落；或设置 SHORT_VIDEO_CHANNELS_QR 为站内路径 / URL。
+    | 二维码优先读后台「网站配置 → 视频解析联系 → 联系微信二维码」；
+    | 留空时使用 SHORT_VIDEO_CHANNELS_QR，再回落到打赏「微信收款码」或 public/images/wechat-contact-qr.png。
     |
     */
 
@@ -77,12 +77,12 @@ return [
         'success_title' => env('SHORT_VIDEO_PARSE_SUCCESS_TITLE', '解析成功'),
         'success_message' => env(
             'SHORT_VIDEO_PARSE_SUCCESS_MESSAGE',
-            '如需大批量下载或批量去水印，请扫码添加博主微信，人工协助处理。',
+            '解析已完成。如需大批量下载或批量去水印，请使用微信扫描下方二维码添加博主，人工协助处理。',
         ),
         'error_title' => env('SHORT_VIDEO_PARSE_ERROR_TITLE', '解析未成功'),
         'error_message' => env(
             'SHORT_VIDEO_PARSE_ERROR_MESSAGE',
-            '在线解析失败。如需大批量下载、批量去水印或人工代处理，请扫码添加博主微信并发送链接。',
+            '在线解析未成功。如需大批量下载、批量去水印或人工代处理，请扫描下方微信二维码添加博主并发送链接。',
         ),
         'modal_auto_close' => max(0, (int) env('SHORT_VIDEO_MODAL_AUTO_CLOSE', 5)),
     ],

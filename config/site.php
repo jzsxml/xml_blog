@@ -363,6 +363,28 @@ return [
             ],
         ],
 
+        'video_parse' => [
+            'label' => '视频解析联系',
+            'description' => 'B 站视频解析、短视频去水印在「解析成功 / 解析失败」弹窗中展示的微信联系方式；保存后立即同步到前台。',
+            'fields' => [
+                'parse_wechat_qr' => [
+                    'label' => '联系微信二维码',
+                    'type' => 'image',
+                    'default' => null,
+                    'max' => 1024,
+                    'help' => '解析成功、解析失败及视频号引导弹窗共用此图。留空时依次回落：.env 的 SHORT_VIDEO_CHANNELS_QR → 打赏「微信收款码」。',
+                ],
+                'parse_wechat_id' => [
+                    'label' => '微信号（选填）',
+                    'type' => 'text',
+                    'default' => null,
+                    'max' => 40,
+                    'placeholder' => '例如：my_wechat_id',
+                    'help' => '显示在弹窗内；留空时使用 .env 的 SHORT_VIDEO_CHANNELS_WECHAT_ID。',
+                ],
+            ],
+        ],
+
     ],
 
 ];
