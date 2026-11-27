@@ -181,6 +181,8 @@
                 <p>· 解析结果仅供个人学习与研究使用，请勿用于商业用途或二次分发，下载的内容请于 24 小时内删除。</p>
             </section>
 
+            @include('tools.partials.wechat-contact-quick', ['wechatContact' => $wechatContact])
+
             @include('tools.partials.wechat-contact-modal', [
                 'modalId' => 'video-wechat-channels',
                 'titleId' => 'video-wechat-title',

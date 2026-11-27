@@ -8,7 +8,8 @@
 <div id="{{ $modalId }}" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="{{ $titleId }}">
     <div data-wechat-backdrop class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm"></div>
 
-    <div class="absolute inset-x-4 top-1/2 mx-auto w-full max-w-sm -translate-y-1/2 rounded-2xl bg-white p-6 shadow-2xl">
+    <div data-wechat-dialog
+         class="absolute inset-x-4 top-1/2 mx-auto w-full max-w-sm -translate-y-1/2 rounded-2xl bg-white p-6 shadow-2xl">
         <div class="flex items-start justify-between gap-3">
             <h2 id="{{ $titleId }}" class="text-base font-semibold text-slate-900" data-wechat-title>{{ $wechatContact['title'] }}</h2>
             <button type="button" data-wechat-close aria-label="关闭"

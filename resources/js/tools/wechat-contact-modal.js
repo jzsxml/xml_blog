@@ -32,9 +32,12 @@ export function bindWechatContactModal(panel, options = {}) {
 
     let autoCloseTimer = null;
     let countdownTimer = null;
+    let autoCloseRemainingMs = 0;
+    let autoClosePaused = false;
     const primaryClose = () => panel?.querySelector('[data-wechat-primary-close]');
+    const dialog = panel?.querySelector('[data-wechat-dialog]');
 
-    const clearAutoClose = () => {
+    const stopAutoCloseTimers = () => {
         if (autoCloseTimer !== null) {
             clearTimeout(autoCloseTimer);
             autoCloseTimer = null;
@@ -44,6 +47,90 @@ export function bindWechatContactModal(panel, options = {}) {
             clearInterval(countdownTimer);
             countdownTimer = null;
         }
+    };
+
+    const clearAutoClose = () => {
+        stopAutoCloseTimers();
+        autoCloseRemainingMs = 0;
+        autoClosePaused = false;
+    };
+
+    const updateAutoCloseLabel = () => {
+        const closeButton = primaryClose();
+
+        if (! closeButton || autoCloseMs <= 0) {
+            return;
+        }
+
+        if (autoClosePaused) {
+            closeButton.textContent = '我知道了（鼠标在弹窗内，暂不自动关闭）';
+
+            return;
+        }
+
+        const remaining = Math.ceil(autoCloseRemainingMs / 1000);
+
+        closeButton.textContent = remaining > 0
+            ? `我知道了（${remaining}s 后自动关闭）`
+            : '我知道了';
+    };
+
+    const scheduleAutoClose = () => {
+        stopAutoCloseTimers();
+
+        if (autoCloseMs <= 0 || autoCloseRemainingMs <= 0 || autoClosePaused) {
+            updateAutoCloseLabel();
+
+            return;
+        }
+
+        updateAutoCloseLabel();
+
+        countdownTimer = setInterval(() => {
+            if (autoClosePaused) {
+                return;
+            }
+
+            autoCloseRemainingMs = Math.max(0, autoCloseRemainingMs - 1000);
+            updateAutoCloseLabel();
+
+            if (autoCloseRemainingMs <= 0 && countdownTimer !== null) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+        }, 1000);
+
+        autoCloseTimer = setTimeout(() => {
+            if (! autoClosePaused && panel && ! panel.classList.contains('hidden')) {
+                hide();
+            }
+        }, autoCloseRemainingMs);
+    };
+
+    const pauseAutoClose = () => {
+        if (autoCloseMs <= 0 || autoClosePaused) {
+            return;
+        }
+
+        autoClosePaused = true;
+        stopAutoCloseTimers();
+        updateAutoCloseLabel();
+    };
+
+    const resumeAutoClose = () => {
+        if (autoCloseMs <= 0 || ! autoClosePaused) {
+            return;
+        }
+
+        autoClosePaused = false;
+
+        if (autoCloseRemainingMs <= 0) {
+            hide();
+
+            return;
+        }
+
+        scheduleAutoClose();
     };
 
     const hide = () => {
@@ -118,31 +205,11 @@ export function bindWechatContactModal(panel, options = {}) {
         document.body.classList.add('overflow-hidden');
 
         if (autoCloseMs > 0) {
-            let remaining = Math.ceil(autoCloseMs / 1000);
-
-            const tickLabel = () => {
-                if (! closeButton) {
-                    return;
-                }
-
-                closeButton.textContent = remaining > 0
-                    ? `我知道了（${remaining}s 后自动关闭）`
-                    : '我知道了';
-            };
-
-            tickLabel();
-
-            countdownTimer = setInterval(() => {
-                remaining -= 1;
-                tickLabel();
-
-                if (remaining <= 0 && countdownTimer !== null) {
-                    clearInterval(countdownTimer);
-                    countdownTimer = null;
-                }
-            }, 1000);
-
-            autoCloseTimer = setTimeout(() => hide(), autoCloseMs);
+            autoCloseRemainingMs = autoCloseMs;
+            autoClosePaused = false;
+            scheduleAutoClose();
+        } else if (closeButton) {
+            closeButton.textContent = '我知道了';
         }
     };
 
@@ -151,6 +218,17 @@ export function bindWechatContactModal(panel, options = {}) {
     });
 
     panel?.querySelector('[data-wechat-backdrop]')?.addEventListener('click', hide);
+
+    dialog?.addEventListener('mouseenter', pauseAutoClose);
+    dialog?.addEventListener('mouseleave', resumeAutoClose);
+    dialog?.addEventListener('focusin', pauseAutoClose);
+    dialog?.addEventListener('focusout', (event) => {
+        if (dialog.contains(event.relatedTarget)) {
+            return;
+        }
+
+        resumeAutoClose();
+    });
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && panel && ! panel.classList.contains('hidden')) {
@@ -231,6 +309,36 @@ export function buildErrorContact(base = {}, payloadContact = {}) {
         wechat_id: (base.wechat_id || payloadContact.wechat_id || '').trim(),
         footer: base.footer || payloadContact.footer || '请使用微信「扫一扫」识别下方二维码。',
     };
+}
+
+/**
+ * 右侧快捷入口：打开联系微信弹窗（含二维码）。
+ */
+export function buildQuickViewContact(base = {}) {
+    const defaultMessage = '批量下载、批量去水印或解析异常时，请扫描下方微信二维码添加博主。';
+
+    return {
+        ...base,
+        title: base.title || '扫码添加博主微信',
+        message: (base.message || base.success_message || defaultMessage).trim() || defaultMessage,
+        wechat_qr: pickWechatQr(base),
+        wechat_id: (base.wechat_id || '').trim(),
+        footer: base.footer || '请使用微信「扫一扫」识别下方二维码。',
+    };
+}
+
+export function bindWechatQrQuickEntry(root, show) {
+    const button = root?.querySelector('[data-wechat-quick-open]');
+
+    if (! button || typeof show !== 'function') {
+        return;
+    }
+
+    const base = parseDefaultContact(root);
+
+    button.addEventListener('click', () => {
+        show(buildQuickViewContact(base));
+    });
 }
 
 export function modalAutoCloseMs(root) {

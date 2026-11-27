@@ -2,6 +2,7 @@ import { createParseGuard } from './parse-guard.js';
 import { copyText, initSamples, initToolkit, pollAsyncTask, postJson, showFeedback, toast } from './shared.js';
 import {
     bindWechatContactModal,
+    bindWechatQrQuickEntry,
     buildErrorContact,
     buildSuccessContact,
     modalAutoCloseMs,
@@ -60,6 +61,7 @@ function init() {
         defaultContact: defaultWechatContact,
         autoCloseMs: modalAutoCloseMs(root),
     });
+    bindWechatQrQuickEntry(root, showWechatChannels);
     const result = find('sv-result');
     const player = find('sv-player');
     const runButton = find('sv-run');

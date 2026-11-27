@@ -226,6 +226,8 @@
                 </p>
             </section>
 
+            @include('tools.partials.wechat-contact-quick', ['wechatContact' => $wechatContact])
+
             @include('tools.partials.wechat-contact-modal', [
                 'modalId' => 'sv-wechat-channels',
                 'titleId' => 'sv-wechat-title',
