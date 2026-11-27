@@ -328,16 +328,94 @@ export function buildQuickViewContact(base = {}) {
 }
 
 export function bindWechatQrQuickEntry(root, show) {
-    const button = root?.querySelector('[data-wechat-quick-open]');
+    const quick = root?.querySelector('[data-wechat-quick]');
 
-    if (! button || typeof show !== 'function') {
+    if (! quick || typeof show !== 'function') {
         return;
     }
 
     const base = parseDefaultContact(root);
+    const toggle = quick.querySelector('[data-wechat-quick-toggle]');
+    const panel = quick.querySelector('[data-wechat-quick-panel]');
+    const collapse = quick.querySelector('[data-wechat-quick-collapse]');
+    const openModal = quick.querySelector('[data-wechat-quick-open]');
+    const qr = quick.querySelector('[data-wechat-quick-qr]');
 
-    button.addEventListener('click', () => {
+    const qrSrc = pickWechatQr(base);
+
+    if (qr && qrSrc) {
+        qr.src = qrSrc;
+    }
+
+    let expanded = false;
+
+    const setExpanded = (next) => {
+        expanded = next;
+        quick.dataset.wechatQuickExpanded = next ? 'true' : 'false';
+
+        if (! panel || ! toggle) {
+            return;
+        }
+
+        toggle.setAttribute('aria-expanded', next ? 'true' : 'false');
+        toggle.setAttribute('aria-label', next ? '收起联系微信' : '展开联系微信');
+        toggle.classList.toggle('border-emerald-300', next);
+        toggle.classList.toggle('bg-emerald-50', next);
+        toggle.classList.toggle('text-emerald-700', next);
+
+        if (next) {
+            panel.hidden = false;
+            requestAnimationFrame(() => {
+                panel.classList.remove('pointer-events-none', 'translate-x-3', 'scale-95', 'opacity-0');
+                panel.classList.add('pointer-events-auto', 'translate-x-0', 'scale-100', 'opacity-100');
+            });
+        } else {
+            panel.classList.remove('pointer-events-auto', 'translate-x-0', 'scale-100', 'opacity-100');
+            panel.classList.add('pointer-events-none', 'translate-x-3', 'scale-95', 'opacity-0');
+            const onEnd = (event) => {
+                if (event.propertyName !== 'opacity' || expanded) {
+                    return;
+                }
+
+                panel.hidden = true;
+                panel.removeEventListener('transitionend', onEnd);
+            };
+
+            panel.addEventListener('transitionend', onEnd);
+        }
+    };
+
+    const collapsePanel = () => setExpanded(false);
+
+    toggle?.addEventListener('click', () => {
+        setExpanded(! expanded);
+    });
+
+    collapse?.addEventListener('click', collapsePanel);
+
+    openModal?.addEventListener('click', () => {
         show(buildQuickViewContact(base));
+        collapsePanel();
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+        if (! expanded || quick.contains(event.target)) {
+            return;
+        }
+
+        collapsePanel();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && expanded) {
+            const modal = root.querySelector('[id$="-wechat-channels"]');
+
+            if (modal && ! modal.classList.contains('hidden')) {
+                return;
+            }
+
+            collapsePanel();
+        }
     });
 }
 
