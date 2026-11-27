@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\Tools\RmbController;
 use App\Http\Controllers\Api\Tools\ShortVideoController;
 use App\Http\Controllers\Api\Tools\ShortVideoImagesController;
 use App\Http\Controllers\Api\Tools\ShortVideoStreamController;
+use App\Http\Controllers\Api\Tools\BilibiliVideoStreamController;
 use App\Http\Controllers\Api\Tools\VideoCaptchaController;
 use App\Http\Controllers\Api\Tools\VideoController;
 use App\Http\Controllers\Api\Tools\VideoTaskController;
@@ -132,6 +133,10 @@ Route::prefix('tools')->middleware('throttle:60,1')->group(function () {
 Route::get('tools/short-video/stream', ShortVideoStreamController::class)
     ->middleware('throttle:120,1')
     ->name('api.tools.short-video.stream');
+
+Route::get('tools/video/stream', BilibiliVideoStreamController::class)
+    ->middleware('throttle:120,1')
+    ->name('api.tools.video.stream');
 
 /*
 | m3u8 代理：一个视频几十上百个分片，配额必须比工具接口宽松，

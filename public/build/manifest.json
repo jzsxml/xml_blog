@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BwM4SAjC.css",
+    "file": "assets/app-0khdfKNO.css",
     "name": "app",
     "names": [
       "app.css"
@@ -635,7 +635,7 @@
     ]
   },
   "resources/js/tools/video.js": {
-    "file": "assets/video-he7qdBnU.js",
+    "file": "assets/video-CFC3iTN2.js",
     "name": "video",
     "src": "resources/js/tools/video.js",
     "isEntry": true,

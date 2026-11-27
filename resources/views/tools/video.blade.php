@@ -145,8 +145,7 @@
                            controls preload="metadata" playsinline referrerpolicy="no-referrer"></video>
 
                     <p class="tool-hint">
-                        预览直接读取 B 站 CDN 直链（已关闭 Referer 头）；若长时间无法播放，说明该地址有额外限制，
-                        可改用下方「新窗口打开」或复制直链后用下载工具获取。
+                        预览经站内签名代理向 B 站 CDN 取流（带合法 Referer）；若无法播放请重新解析或复制下方直链用下载工具获取。
                         DASH 格式下预览的是视频轨（没有声音），音频在下方的音频轨地址中单独提供。
                     </p>
                 </div>

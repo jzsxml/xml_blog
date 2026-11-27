@@ -6,8 +6,10 @@ use App\Exceptions\QualityNotAvailableException;
 use App\Support\Bilibili\Bilibili;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -59,6 +61,8 @@ class BilibiliVideoService
      */
     private const INFO_TTL = 1800;
 
+    public const STREAM_CACHE_PREFIX = 'bilibili:stream:';
+
     /**
      * B 站返回码 / 提示 → 可读的中文说明。
      */
@@ -66,6 +70,7 @@ class BilibiliVideoService
         '-404' => '视频不存在或已被删除，请确认地址是否正确。',
         '-403' => '无权访问该视频，可能需要登录（可配置 BILIBILI_SESSDATA 后重试）。',
         '-10403' => '该内容仅限特定地区观看，当前网络环境无法解析。',
+        '-352' => 'B 站接口风控拦截，已尝试从视频页读取信息；若仍失败请配置 BILIBILI_SESSDATA 或 BILIBILI_PROXY。',
         '62002' => '该视频已失效或仅作者本人可见。',
         '62004' => '该视频正在审核中，暂时无法播放。',
         '获取信息失败' => '未能取回播放地址，可能是付费、限区或需要登录的内容。',
@@ -153,6 +158,8 @@ class BilibiliVideoService
             'video_url' => $play['video'] ?? null,
             'audio_url' => $play['audio'] ?? null,
             'play_url' => $play['url'] ?? null,
+            'stream_url' => $this->streamUrl($play['url'] ?? null),
+            'video_stream_url' => $this->streamUrl($play['video'] ?? null),
             'note' => $note,
             'cookie' => $this->hasCookie(),
             'account' => $this->account(),
@@ -379,21 +386,35 @@ class BilibiliVideoService
             self::INFO_TTL,
             function () use ($target): array {
                 if ($target['type'] === 'video') {
-                    try {
-                        return $this->fetchVideoInfo($target);
-                    } catch (RuntimeException $error) {
-                        // JSON 接口被风控时，视频页 HTML 里的 __INITIAL_STATE__ 通常还能拿到
-                        if (! str_contains($error->getMessage(), '412')) {
-                            throw $error;
-                        }
-
-                        return $this->fetchVideoInfoFromPage($target);
-                    }
+                    return $this->fetchVideoInfoWithFallback($target);
                 }
 
                 return $this->fetchBangumiInfo($target);
             },
         );
+    }
+
+    /**
+     * 投稿视频信息：优先 JSON 接口，失败则从 www 视频页 __INITIAL_STATE__ 兜底。
+     *
+     * @param  array<string, mixed>  $target
+     * @return array<string, mixed>
+     */
+    protected function fetchVideoInfoWithFallback(array $target): array
+    {
+        $apiError = null;
+
+        try {
+            return $this->fetchVideoInfo($target);
+        } catch (RuntimeException $error) {
+            $apiError = $error;
+        }
+
+        try {
+            return $this->fetchVideoInfoFromPage($target);
+        } catch (RuntimeException $pageError) {
+            throw $apiError ?? $pageError;
+        }
     }
 
     /**
@@ -447,8 +468,13 @@ class BilibiliVideoService
             throw new RuntimeException($this->httpErrorMessage($response->status()));
         }
 
-        $state = $this->extractStateObject($response->body());
+        $html = $response->body();
+        $state = $this->extractStateObject($html);
         $data = $state['videoData'] ?? null;
+
+        if (! is_array($data) || empty($data['title'])) {
+            $data = $this->extractVideoDataFromHtml($html);
+        }
 
         if (! is_array($data) || empty($data['title'])) {
             throw new RuntimeException('B 站视频页结构已变更，未能解析出视频信息，请稍后重试或配置 BILIBILI_SESSDATA。');
@@ -524,11 +550,8 @@ class BilibiliVideoService
                 $depth--;
 
                 if ($depth === 0) {
-                    // B 站页面里的 JS 字面量会夹 undefined，JSON 不认
-                    $decoded = json_decode(
-                        str_replace('undefined', 'null', substr($html, $start, $i - $start + 1)),
-                        true,
-                    );
+                    $blob = $this->sanitizeJsJson(substr($html, $start, $i - $start + 1));
+                    $decoded = json_decode($blob, true);
 
                     return is_array($decoded) ? $decoded : [];
                 }
@@ -536,6 +559,103 @@ class BilibiliVideoService
         }
 
         return [];
+    }
+
+    /**
+     * 仅从 HTML 截取 videoData 对象（整段 __INITIAL_STATE__ 过大或含非法 JSON 时）。
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function extractVideoDataFromHtml(string $html): ?array
+    {
+        $needle = '"videoData":';
+        $pos = strpos($html, $needle);
+
+        if ($pos === false) {
+            return null;
+        }
+
+        $brace = strpos($html, '{', $pos + strlen($needle));
+
+        if ($brace === false) {
+            return null;
+        }
+
+        $slice = $this->sliceJsonBracketed($html, $brace, '{', '}');
+
+        if ($slice === null) {
+            return null;
+        }
+
+        $decoded = json_decode($this->sanitizeJsJson($slice), true);
+
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    protected function sanitizeJsJson(string $json): string
+    {
+        return str_replace(
+            ['undefined', 'NaN', 'Infinity', '-Infinity'],
+            ['null', 'null', 'null', 'null'],
+            $json,
+        );
+    }
+
+    /**
+     * 从 $start 处的开括号做字符串感知的括号配对，返回完整 JSON 片段（含首尾括号）。
+     */
+    protected function sliceJsonBracketed(string $text, int $start, string $open, string $close): ?string
+    {
+        if (($text[$start] ?? '') !== $open) {
+            return null;
+        }
+
+        $depth = 0;
+        $inString = false;
+        $escape = false;
+        $length = strlen($text);
+
+        for ($i = $start; $i < $length; $i++) {
+            $char = $text[$i];
+
+            if ($inString) {
+                if ($escape) {
+                    $escape = false;
+
+                    continue;
+                }
+
+                if ($char === '\\') {
+                    $escape = true;
+
+                    continue;
+                }
+
+                if ($char === '"') {
+                    $inString = false;
+                }
+
+                continue;
+            }
+
+            if ($char === '"') {
+                $inString = true;
+
+                continue;
+            }
+
+            if ($char === $open) {
+                $depth++;
+            } elseif ($char === $close) {
+                $depth--;
+
+                if ($depth === 0) {
+                    return substr($text, $start, $i - $start + 1);
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -945,5 +1065,86 @@ class BilibiliVideoService
         }
 
         return '未能取回播放地址，请稍后重试或更换清晰度。';
+    }
+
+    /**
+     * 预览代理：B 站 CDN 直链是否允许经本站转发。
+     */
+    public function isStreamableUrl(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        if ($host === '') {
+            return false;
+        }
+
+        foreach ((array) config('bilibili.stream_hosts', []) as $suffix) {
+            $suffix = strtolower((string) $suffix);
+
+            if ($suffix !== '' && ($host === $suffix || str_ends_with($host, '.'.$suffix))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * 生成带签名的站内预览地址（短 token，避免直链过长）。
+     */
+    public function streamUrl(?string $url, ?int $ttl = null): ?string
+    {
+        if ($url === null || $url === '' || ! $this->isStreamableUrl($url)) {
+            return null;
+        }
+
+        $ttlSeconds = max(60, $ttl ?? (int) config('bilibili.stream_ttl', 7200));
+        $expires = now()->addSeconds($ttlSeconds)->timestamp;
+        $token = Str::random(40);
+
+        Cache::put(self::STREAM_CACHE_PREFIX.$token, $url, $ttlSeconds);
+
+        return route('api.tools.video.stream', [
+            't' => $token,
+            'e' => $expires,
+            'sig' => $this->streamSignatureForToken($token, $expires),
+        ]);
+    }
+
+    public function resolveStreamTarget(Request $request): ?string
+    {
+        $token = (string) $request->query('t', '');
+
+        if ($token === '') {
+            return null;
+        }
+
+        $cached = Cache::get(self::STREAM_CACHE_PREFIX.$token);
+
+        return is_string($cached) && $cached !== '' ? $cached : null;
+    }
+
+    public function verifyStreamAccess(Request $request): bool
+    {
+        $expires = (int) $request->query('e', 0);
+        $signature = (string) $request->query('sig', '');
+        $token = (string) $request->query('t', '');
+
+        if ($token === '' || $expires < now()->timestamp || $signature === '') {
+            return false;
+        }
+
+        $url = Cache::get(self::STREAM_CACHE_PREFIX.$token);
+
+        if (! is_string($url) || ! $this->isStreamableUrl($url)) {
+            return false;
+        }
+
+        return hash_equals($this->streamSignatureForToken($token, $expires), $signature);
+    }
+
+    protected function streamSignatureForToken(string $token, int $expires): string
+    {
+        return substr(hash_hmac('sha256', $expires.'|bv|'.$token, (string) config('app.key')), 0, 32);
     }
 }

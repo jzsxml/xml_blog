@@ -205,11 +205,11 @@ function init() {
         find('video-web').href = data.web_url;
 
         // 单文件格式直接预览；DASH 只有分离轨道，用视频轨静音预览
-        const playable = data.play_url || data.video_url;
+        const playable = data.stream_url || data.video_stream_url || data.play_url || data.video_url;
 
         if (playable) {
             find('video-player-card').classList.remove('hidden');
-            find('video-player-label').textContent = data.play_url
+            find('video-player-label').textContent = data.stream_url || data.play_url
                 ? `${data.format_label} · ${data.quality_label}`
                 : `DASH 视频轨（无声音）· ${data.quality_label}`;
             player.src = playable;
