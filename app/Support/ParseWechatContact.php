@@ -12,7 +12,7 @@ final class ParseWechatContact
     public const CODE = 'wechat_channels';
 
     /**
-     * @return array{title: string, message: string, wechat_qr: string, wechat_id: string, footer: string, success_title: string, success_message: string}
+     * @return array{title: string, message: string, wechat_qr: string, wechat_id: string, footer: string, success_title: string, success_message: string, error_title: string, error_message: string}
      */
     public static function card(): array
     {
@@ -39,6 +39,11 @@ final class ParseWechatContact
             'success_message' => trim((string) config(
                 'short_video.wechat_channels.success_message',
                 '如需大批量下载或批量去水印，请扫码添加博主微信，人工协助处理。',
+            )),
+            'error_title' => trim((string) config('short_video.wechat_channels.error_title', '解析未成功')),
+            'error_message' => trim((string) config(
+                'short_video.wechat_channels.error_message',
+                '在线解析失败。如需大批量下载、批量去水印或人工代处理，请扫码添加博主微信并发送链接。',
             )),
         ];
     }

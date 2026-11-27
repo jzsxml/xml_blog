@@ -79,6 +79,12 @@ return [
             'SHORT_VIDEO_PARSE_SUCCESS_MESSAGE',
             '如需大批量下载或批量去水印，请扫码添加博主微信，人工协助处理。',
         ),
+        'error_title' => env('SHORT_VIDEO_PARSE_ERROR_TITLE', '解析未成功'),
+        'error_message' => env(
+            'SHORT_VIDEO_PARSE_ERROR_MESSAGE',
+            '在线解析失败。如需大批量下载、批量去水印或人工代处理，请扫码添加博主微信并发送链接。',
+        ),
+        'modal_auto_close' => max(0, (int) env('SHORT_VIDEO_MODAL_AUTO_CLOSE', 5)),
     ],
 
     'stream_hosts' => [

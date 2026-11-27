@@ -27,6 +27,7 @@
         </p>
 
         <div class="mt-5 flex flex-col items-center gap-3">
+            <p class="text-sm font-medium text-slate-700">微信二维码</p>
             @if (($wechatContact['wechat_qr'] ?? '') !== '')
                 <img data-wechat-qr src="{{ $wechatContact['wechat_qr'] }}" alt="博主微信二维码" width="200" height="200"
                      class="size-[200px] rounded-xl border border-slate-100 bg-slate-50 object-contain shadow-sm">
@@ -34,12 +35,15 @@
                 <img data-wechat-qr src="" alt="博主微信二维码" width="200" height="200"
                      class="hidden size-[200px] rounded-xl border border-slate-100 bg-slate-50 object-contain shadow-sm">
             @endif
+            <p data-wechat-qr-missing class="{{ ($wechatContact['wechat_qr'] ?? '') !== '' ? 'hidden' : '' }} text-center text-xs text-amber-600">
+                暂未配置微信二维码，请在后台上传收款码或设置 SHORT_VIDEO_CHANNELS_QR。
+            </p>
             <p class="text-center text-xs leading-relaxed text-slate-500" data-wechat-footer>
                 {{ $wechatContact['footer'] }}
             </p>
         </div>
 
-        <button type="button" data-wechat-close class="tool-btn mt-5 w-full">
+        <button type="button" data-wechat-close data-wechat-primary-close class="tool-btn mt-5 w-full">
             我知道了
         </button>
     </div>

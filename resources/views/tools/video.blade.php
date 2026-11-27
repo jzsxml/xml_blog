@@ -41,6 +41,7 @@
              data-captcha-endpoint="{{ route('api.tools.video.captcha') }}"
              data-records-endpoint="{{ route('api.tools.records') }}"
              data-wechat-contact="{{ e(json_encode($wechatContact, JSON_UNESCAPED_UNICODE)) }}"
+             data-wechat-auto-close="{{ (int) config('short_video.wechat_channels.modal_auto_close', 5) }}"
              class="space-y-5">
             {{-- 输入 --}}
             <section class="tool-card">

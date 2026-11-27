@@ -17,5 +17,7 @@ class ParseWechatContactTest extends TestCase
         $this->assertArrayHasKey('wechat_qr', $body['contact']);
         $this->assertArrayHasKey('success_title', $body['contact']);
         $this->assertArrayHasKey('success_message', $body['contact']);
+        $this->assertArrayHasKey('error_title', $body['contact']);
+        $this->assertArrayHasKey('error_message', $body['contact']);
     }
 }

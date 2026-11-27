@@ -2,7 +2,9 @@ import { createParseGuard } from './parse-guard.js';
 import { copyText, initSamples, initToolkit, pollAsyncTask, postJson, showFeedback, toast } from './shared.js';
 import {
     bindWechatContactModal,
+    buildErrorContact,
     buildSuccessContact,
+    modalAutoCloseMs,
     parseDefaultContact,
     shouldOfferWechatOnParseError,
 } from './wechat-contact-modal.js';
@@ -54,7 +56,10 @@ function init() {
     const empty = find('sv-empty');
     const wechatPanel = find('sv-wechat-channels');
     const defaultWechatContact = parseDefaultContact(root);
-    const { show: showWechatChannels, hide: hideWechatChannels } = bindWechatContactModal(wechatPanel);
+    const { show: showWechatChannels, hide: hideWechatChannels } = bindWechatContactModal(wechatPanel, {
+        defaultContact: defaultWechatContact,
+        autoCloseMs: modalAutoCloseMs(root),
+    });
     const result = find('sv-result');
     const player = find('sv-player');
     const runButton = find('sv-run');
@@ -75,9 +80,7 @@ function init() {
             return;
         }
 
-        const contact = error?.payload?.contact ?? defaultWechatContact;
-
-        showWechatChannels(contact);
+        showWechatChannels(buildErrorContact(defaultWechatContact, error?.payload?.contact ?? {}));
     };
 
     const offerWechatOnParseSuccess = () => {
