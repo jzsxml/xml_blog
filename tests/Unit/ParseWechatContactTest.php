@@ -15,5 +15,7 @@ class ParseWechatContactTest extends TestCase
         $this->assertSame(ParseWechatContact::CODE, $body['code']);
         $this->assertArrayHasKey('title', $body['contact']);
         $this->assertArrayHasKey('wechat_qr', $body['contact']);
+        $this->assertArrayHasKey('success_title', $body['contact']);
+        $this->assertArrayHasKey('success_message', $body['contact']);
     }
 }

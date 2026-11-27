@@ -74,6 +74,11 @@ return [
             'SHORT_VIDEO_CHANNELS_MODAL_FOOTER',
             '请使用微信「扫一扫」识别二维码，把视频或分享链接发给博主，人工协助处理。',
         ),
+        'success_title' => env('SHORT_VIDEO_PARSE_SUCCESS_TITLE', '解析成功'),
+        'success_message' => env(
+            'SHORT_VIDEO_PARSE_SUCCESS_MESSAGE',
+            '如需大批量下载或批量去水印，请扫码添加博主微信，人工协助处理。',
+        ),
     ],
 
     'stream_hosts' => [

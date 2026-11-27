@@ -2,6 +2,7 @@ import { createParseGuard } from './parse-guard.js';
 import { copyText, initSamples, initToolkit, pollAsyncTask, postJson, showFeedback, toast } from './shared.js';
 import {
     bindWechatContactModal,
+    buildSuccessContact,
     parseDefaultContact,
     shouldOfferWechatOnParseError,
 } from './wechat-contact-modal.js';
@@ -77,6 +78,10 @@ function init() {
         const contact = error?.payload?.contact ?? defaultWechatContact;
 
         showWechatChannels(contact);
+    };
+
+    const offerWechatOnParseSuccess = () => {
+        showWechatChannels(buildSuccessContact(defaultWechatContact));
     };
 
     const badge = (text, tone = 'slate') => {
@@ -539,6 +544,7 @@ function init() {
                 `解析成功 · ${data.platform_label} · ${data.type_label}${data.type === 'video' && data.video_url ? ' · 已获取无水印直链' : ''}`,
                 'ok',
             );
+            offerWechatOnParseSuccess();
 
             await guard.load();
         } catch (error) {

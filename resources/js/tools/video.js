@@ -2,6 +2,7 @@ import { createParseGuard } from './parse-guard.js';
 import { copyText, initSamples, initToolkit, pollAsyncTask, postJson, showFeedback, toast } from './shared.js';
 import {
     bindWechatContactModal,
+    buildSuccessContact,
     parseDefaultContact,
     shouldOfferWechatOnParseError,
 } from './wechat-contact-modal.js';
@@ -80,6 +81,10 @@ function init() {
         const contact = error?.payload?.contact ?? defaultWechatContact;
 
         showWechatChannels(contact);
+    };
+
+    const offerWechatOnParseSuccess = () => {
+        showWechatChannels(buildSuccessContact(defaultWechatContact));
     };
 
     const guard = createParseGuard(root, {
@@ -394,7 +399,6 @@ function init() {
                 return;
             }
 
-            hideWechatChannels();
             guard.afterSuccess();
             render(data);
             await loadHistory();
@@ -403,6 +407,7 @@ function init() {
                 `解析成功 · ${data.title} · ${data.quality_label}（${data.format_label}）`,
                 'ok',
             );
+            offerWechatOnParseSuccess();
 
             await guard.load();
         } catch (error) {

@@ -12,7 +12,7 @@ final class ParseWechatContact
     public const CODE = 'wechat_channels';
 
     /**
-     * @return array{title: string, message: string, wechat_qr: string, wechat_id: string, footer: string}
+     * @return array{title: string, message: string, wechat_qr: string, wechat_id: string, footer: string, success_title: string, success_message: string}
      */
     public static function card(): array
     {
@@ -34,6 +34,11 @@ final class ParseWechatContact
             'footer' => trim((string) config(
                 'short_video.wechat_channels.modal_footer',
                 '请使用微信「扫一扫」识别二维码，把视频或分享链接发给博主，人工协助处理。',
+            )),
+            'success_title' => trim((string) config('short_video.wechat_channels.success_title', '解析成功')),
+            'success_message' => trim((string) config(
+                'short_video.wechat_channels.success_message',
+                '如需大批量下载或批量去水印，请扫码添加博主微信，人工协助处理。',
             )),
         ];
     }

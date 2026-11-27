@@ -116,3 +116,15 @@ export function parseDefaultContact(root) {
         return {};
     }
 }
+
+/**
+ * 解析成功后的弹窗文案（大批量下载引导）。
+ */
+export function buildSuccessContact(base = {}) {
+    return {
+        ...base,
+        title: base.success_title || '解析成功',
+        message: base.success_message
+            || '如需大批量下载或批量去水印，请扫码添加博主微信，人工协助处理。',
+    };
+}
