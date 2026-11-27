@@ -1,5 +1,10 @@
 import { createParseGuard } from './parse-guard.js';
 import { copyText, initSamples, initToolkit, pollAsyncTask, postJson, showFeedback, toast } from './shared.js';
+import {
+    bindWechatContactModal,
+    parseDefaultContact,
+    shouldOfferWechatOnParseError,
+} from './wechat-contact-modal.js';
 
 const SAMPLES = {
     抖音: 'https://v.douyin.com/xxxxxxx/',
@@ -47,6 +52,8 @@ function init() {
     const status = find('sv-status');
     const empty = find('sv-empty');
     const wechatPanel = find('sv-wechat-channels');
+    const defaultWechatContact = parseDefaultContact(root);
+    const { show: showWechatChannels, hide: hideWechatChannels } = bindWechatContactModal(wechatPanel);
     const result = find('sv-result');
     const player = find('sv-player');
     const runButton = find('sv-run');
@@ -60,71 +67,17 @@ function init() {
     let sequence = 0;
     let playerFallbackTried = false;
 
-    const hideWechatChannels = () => {
-        if (! wechatPanel) {
-            return;
-        }
-
-        wechatPanel.classList.add('hidden');
-        document.body.classList.remove('overflow-hidden');
-    };
-
-    const showWechatChannels = (contact = {}) => {
-        if (! wechatPanel) {
-            return;
-        }
-
-        const title = wechatPanel.querySelector('[data-wechat-title]');
-        const message = wechatPanel.querySelector('[data-wechat-message]');
-        const idRow = wechatPanel.querySelector('[data-wechat-id]');
-        const qr = wechatPanel.querySelector('[data-wechat-qr]');
-
-        if (title) {
-            title.textContent = contact.title || '扫码添加博主微信';
-        }
-
-        if (message) {
-            const detail = contact.message || '';
-
-            message.textContent = detail;
-            message.classList.toggle('hidden', detail === '');
-        }
-
-        if (idRow) {
-            const wechatId = (contact.wechat_id || '').trim();
-
-            idRow.textContent = wechatId !== '' ? `微信号：${wechatId}` : '';
-            idRow.classList.toggle('hidden', wechatId === '');
-        }
-
-        if (qr) {
-            const src = (contact.wechat_qr || '').trim();
-
-            if (src !== '') {
-                qr.src = src;
-                qr.alt = contact.title || '博主微信二维码';
-                qr.classList.remove('hidden');
-            } else {
-                qr.removeAttribute('src');
-                qr.classList.add('hidden');
-            }
-        }
-
-        wechatPanel.classList.remove('hidden');
-        document.body.classList.add('overflow-hidden');
-    };
-
-    wechatPanel?.querySelectorAll('[data-wechat-close]').forEach((button) => {
-        button.addEventListener('click', hideWechatChannels);
-    });
-
-    wechatPanel?.querySelector('[data-wechat-backdrop]')?.addEventListener('click', hideWechatChannels);
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && wechatPanel && ! wechatPanel.classList.contains('hidden')) {
+    const offerWechatOnParseFailure = (error) => {
+        if (! shouldOfferWechatOnParseError(error)) {
             hideWechatChannels();
+
+            return;
         }
-    });
+
+        const contact = error?.payload?.contact ?? defaultWechatContact;
+
+        showWechatChannels(contact);
+    };
 
     const badge = (text, tone = 'slate') => {
         const tones = {
@@ -596,15 +549,9 @@ function init() {
             payload = null;
             result.classList.add('hidden');
 
-            if (error.payload?.code === 'wechat_channels') {
-                empty.classList.remove('hidden');
-                showWechatChannels(error.payload.contact);
-                showFeedback(status, error.message);
-            } else {
-                hideWechatChannels();
-                empty.classList.remove('hidden');
-                showFeedback(status, error.message);
-            }
+            empty.classList.remove('hidden');
+            offerWechatOnParseFailure(error);
+            showFeedback(status, error.message);
 
             await guard.handleError(error);
         } finally {

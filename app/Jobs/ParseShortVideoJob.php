@@ -6,6 +6,7 @@ use App\Exceptions\WechatChannelsLinkException;
 use App\Models\ToolRecord;
 use App\Services\ShortVideoService;
 use App\Support\AsyncTaskStatus;
+use App\Support\ParseWechatContact;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use InvalidArgumentException;
@@ -53,13 +54,13 @@ class ParseShortVideoJob implements ShouldQueue
                 'contact' => $exception->contact(),
             ]);
         } catch (InvalidArgumentException $exception) {
-            AsyncTaskStatus::finish($this->taskId, false, $exception->getMessage());
+            AsyncTaskStatus::finish($this->taskId, false, $exception->getMessage(), ParseWechatContact::asyncMeta());
         } catch (RuntimeException $exception) {
             ToolRecord::log('short-video', $this->ip, $this->payload['url'], null, null, $exception->getMessage(), $this->userId);
-            AsyncTaskStatus::finish($this->taskId, false, $exception->getMessage());
+            AsyncTaskStatus::finish($this->taskId, false, $exception->getMessage(), ParseWechatContact::asyncMeta());
         } catch (Throwable $error) {
             report($error);
-            AsyncTaskStatus::finish($this->taskId, false, '解析失败，请稍后重试。');
+            AsyncTaskStatus::finish($this->taskId, false, '解析失败，请稍后重试。', ParseWechatContact::asyncMeta());
         }
     }
 }

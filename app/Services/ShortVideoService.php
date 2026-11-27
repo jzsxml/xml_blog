@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\WechatChannelsLinkException;
+use App\Support\ParseWechatContact;
 use App\Support\ShortVideo\Upstream\Douyin\DouyinParser;
 use App\Support\ShortVideo\Upstream\Kuaishou\KuaishouSpider;
 use App\Support\ShortVideo\Upstream\Xiaohongshu\XiaohongshuParser;
@@ -220,22 +221,7 @@ class ShortVideoService
      */
     public function wechatChannelsContact(): array
     {
-        $qr = trim((string) config('short_video.wechat_channels.qr', ''));
-
-        if ($qr === '') {
-            $qr = SiteSettings::mediaUrl((string) SiteSettings::get('donate_wechat_qr'));
-        }
-
-        if ($qr !== '' && ! preg_match('#^https?://#i', $qr)) {
-            $qr = '/'.ltrim($qr, '/');
-        }
-
-        return [
-            'title' => trim((string) config('short_video.wechat_channels.title', '扫码添加博主微信')),
-            'message' => trim((string) config('short_video.wechat_channels.detail', '')),
-            'wechat_qr' => $qr,
-            'wechat_id' => trim((string) config('short_video.wechat_channels.wechat_id', '')),
-        ];
+        return ParseWechatContact::card();
     }
 
     protected function assertNotWechatChannels(string $url): void

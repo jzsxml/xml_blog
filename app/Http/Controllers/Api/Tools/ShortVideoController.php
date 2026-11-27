@@ -9,12 +9,12 @@ use App\Models\ToolRecord;
 use App\Services\ShortVideoService;
 use App\Services\VideoParseGuard;
 use App\Support\AsyncTaskStatus;
+use App\Support\ParseWechatContact;
 use App\Support\UsesQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -107,15 +107,23 @@ class ShortVideoController extends Controller
                 'contact' => $exception->contact(),
             ], 422);
         } catch (InvalidArgumentException $exception) {
-            throw ValidationException::withMessages(['url' => $exception->getMessage()]);
+            return response()->json(
+                ParseWechatContact::apiError($exception->getMessage(), [
+                    'url' => $data['url'],
+                    'quota' => $guard->quota($ip),
+                ]),
+                422,
+            );
         } catch (RuntimeException $exception) {
             ToolRecord::log('short-video', $ip, $data['url'], null, null, $exception->getMessage(), $request->user()?->id);
 
-            return response()->json([
-                'message' => $exception->getMessage(),
-                'url' => $data['url'],
-                'quota' => $guard->quota($ip),
-            ], 422);
+            return response()->json(
+                ParseWechatContact::apiError($exception->getMessage(), [
+                    'url' => $data['url'],
+                    'quota' => $guard->quota($ip),
+                ]),
+                422,
+            );
         }
 
         // 记录本次解析（含完整返回结果），供前台「最近解析」回放与后台查看

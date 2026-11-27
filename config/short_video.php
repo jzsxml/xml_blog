@@ -70,6 +70,10 @@ return [
         ),
         'qr' => env('SHORT_VIDEO_CHANNELS_QR', '/images/wechat-contact-qr.png'),
         'wechat_id' => env('SHORT_VIDEO_CHANNELS_WECHAT_ID', ''),
+        'modal_footer' => env(
+            'SHORT_VIDEO_CHANNELS_MODAL_FOOTER',
+            '请使用微信「扫一扫」识别二维码，把视频或分享链接发给博主，人工协助处理。',
+        ),
     ],
 
     'stream_hosts' => [

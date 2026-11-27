@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Support;
+
+use App\Services\SiteSettings;
+
+/**
+ * B 站解析 / 短视频去水印失败、视频号链接等场景：引导访客扫码加微信。
+ */
+final class ParseWechatContact
+{
+    public const CODE = 'wechat_channels';
+
+    /**
+     * @return array{title: string, message: string, wechat_qr: string, wechat_id: string, footer: string}
+     */
+    public static function card(): array
+    {
+        $qr = trim((string) config('short_video.wechat_channels.qr', ''));
+
+        if ($qr === '') {
+            $qr = SiteSettings::mediaUrl((string) SiteSettings::get('donate_wechat_qr'));
+        }
+
+        if ($qr !== '' && ! preg_match('#^https?://#i', $qr)) {
+            $qr = '/'.ltrim($qr, '/');
+        }
+
+        return [
+            'title' => trim((string) config('short_video.wechat_channels.title', '扫码添加博主微信')),
+            'message' => trim((string) config('short_video.wechat_channels.detail', '')),
+            'wechat_qr' => $qr,
+            'wechat_id' => trim((string) config('short_video.wechat_channels.wechat_id', '')),
+            'footer' => trim((string) config(
+                'short_video.wechat_channels.modal_footer',
+                '请使用微信「扫一扫」识别二维码，把视频或分享链接发给博主，人工协助处理。',
+            )),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    public static function apiError(string $message, array $extra = []): array
+    {
+        return array_merge([
+            'message' => $message,
+            'code' => self::CODE,
+            'contact' => self::card(),
+        ], $extra);
+    }
+
+    /**
+     * 异步任务失败时写入 result 的附加字段。
+     *
+     * @return array{code: string, contact: array<string, mixed>}
+     */
+    public static function asyncMeta(): array
+    {
+        return [
+            'code' => self::CODE,
+            'contact' => self::card(),
+        ];
+    }
+}

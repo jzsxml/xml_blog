@@ -1,5 +1,10 @@
 import { createParseGuard } from './parse-guard.js';
 import { copyText, initSamples, initToolkit, pollAsyncTask, postJson, showFeedback, toast } from './shared.js';
+import {
+    bindWechatContactModal,
+    parseDefaultContact,
+    shouldOfferWechatOnParseError,
+} from './wechat-contact-modal.js';
 
 const SAMPLES = {
     链接: 'https://www.bilibili.com/video/BV1GJ411x7h7',
@@ -61,6 +66,21 @@ function init() {
     const result = find('video-result');
     const player = find('video-player');
     const runButton = find('video-run');
+    const wechatPanel = find('video-wechat-channels');
+    const defaultWechatContact = parseDefaultContact(root);
+    const { show: showWechatChannels, hide: hideWechatChannels } = bindWechatContactModal(wechatPanel);
+
+    const offerWechatOnParseFailure = (error) => {
+        if (! shouldOfferWechatOnParseError(error)) {
+            hideWechatChannels();
+
+            return;
+        }
+
+        const contact = error?.payload?.contact ?? defaultWechatContact;
+
+        showWechatChannels(contact);
+    };
 
     const guard = createParseGuard(root, {
         captchaEndpoint: root.dataset.captchaEndpoint,
@@ -342,6 +362,7 @@ function init() {
 
         const current = ++sequence;
 
+        hideWechatChannels();
         runButton.disabled = true;
         runButton.textContent = '解析中…';
         showFeedback(status, '正在向 B 站请求播放地址…', 'ok');
@@ -373,6 +394,7 @@ function init() {
                 return;
             }
 
+            hideWechatChannels();
             guard.afterSuccess();
             render(data);
             await loadHistory();
@@ -391,6 +413,7 @@ function init() {
             payload = null;
             result.classList.add('hidden');
             empty.classList.remove('hidden');
+            offerWechatOnParseFailure(error);
             showFeedback(status, error.message);
 
             await guard.handleError(error);
@@ -430,6 +453,7 @@ function init() {
         empty.classList.remove('hidden');
         status.classList.add('hidden');
         player.removeAttribute('src');
+        hideWechatChannels();
         input.focus();
     });
 
