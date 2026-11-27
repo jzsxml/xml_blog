@@ -65,8 +65,8 @@
     "file": "assets/shared-fcGPBbm8.js",
     "name": "shared"
   },
-  "_wechat-contact-modal-D8_xO4ZH.js": {
-    "file": "assets/wechat-contact-modal-D8_xO4ZH.js",
+  "_wechat-contact-modal-CtGa1qLx.js": {
+    "file": "assets/wechat-contact-modal-CtGa1qLx.js",
     "name": "wechat-contact-modal"
   },
   "node_modules/csso/lib/index.js": {
@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-B3OrXmxF.css",
+    "file": "assets/app-CuHKhoyb.css",
     "name": "app",
     "names": [
       "app.css"
@@ -589,13 +589,13 @@
     ]
   },
   "resources/js/tools/short-video.js": {
-    "file": "assets/short-video-CGkNFyTS.js",
+    "file": "assets/short-video-Dl91dFL_.js",
     "name": "short-video",
     "src": "resources/js/tools/short-video.js",
     "isEntry": true,
     "imports": [
       "_shared-fcGPBbm8.js",
-      "_wechat-contact-modal-D8_xO4ZH.js"
+      "_wechat-contact-modal-CtGa1qLx.js"
     ]
   },
   "resources/js/tools/sudoku.js": {
@@ -635,13 +635,13 @@
     ]
   },
   "resources/js/tools/video.js": {
-    "file": "assets/video-CxepdvHX.js",
+    "file": "assets/video-CHSFY4lU.js",
     "name": "video",
     "src": "resources/js/tools/video.js",
     "isEntry": true,
     "imports": [
       "_shared-fcGPBbm8.js",
-      "_wechat-contact-modal-D8_xO4ZH.js"
+      "_wechat-contact-modal-CtGa1qLx.js"
     ]
   },
   "resources/js/tools/vip-video.js": {

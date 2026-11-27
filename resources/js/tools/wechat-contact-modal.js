@@ -337,6 +337,7 @@ export function bindWechatQrQuickEntry(root, show) {
     const base = parseDefaultContact(root);
     const toggle = quick.querySelector('[data-wechat-quick-toggle]');
     const panel = quick.querySelector('[data-wechat-quick-panel]');
+    const hint = quick.querySelector('[data-wechat-quick-hint]');
     const collapse = quick.querySelector('[data-wechat-quick-collapse]');
     const openModal = quick.querySelector('[data-wechat-quick-open]');
     const qr = quick.querySelector('[data-wechat-quick-qr]');
@@ -358,20 +359,22 @@ export function bindWechatQrQuickEntry(root, show) {
         }
 
         toggle.setAttribute('aria-expanded', next ? 'true' : 'false');
-        toggle.setAttribute('aria-label', next ? '收起联系微信' : '展开联系微信');
-        toggle.classList.toggle('border-emerald-300', next);
-        toggle.classList.toggle('bg-emerald-50', next);
-        toggle.classList.toggle('text-emerald-700', next);
+        toggle.setAttribute('aria-label', next ? '收起联系微信' : '联系微信');
+        toggle.classList.toggle('ring-2', next);
+        toggle.classList.toggle('ring-indigo-400', next);
+        toggle.classList.toggle('ring-offset-2', next);
+        hint?.classList.toggle('opacity-0', next);
+        hint?.classList.toggle('pointer-events-none', next);
 
         if (next) {
             panel.hidden = false;
             requestAnimationFrame(() => {
-                panel.classList.remove('pointer-events-none', 'translate-x-3', 'scale-95', 'opacity-0');
+                panel.classList.remove('pointer-events-none', 'translate-x-2', 'scale-[0.98]', 'opacity-0');
                 panel.classList.add('pointer-events-auto', 'translate-x-0', 'scale-100', 'opacity-100');
             });
         } else {
             panel.classList.remove('pointer-events-auto', 'translate-x-0', 'scale-100', 'opacity-100');
-            panel.classList.add('pointer-events-none', 'translate-x-3', 'scale-95', 'opacity-0');
+            panel.classList.add('pointer-events-none', 'translate-x-2', 'scale-[0.98]', 'opacity-0');
             const onEnd = (event) => {
                 if (event.propertyName !== 'opacity' || expanded) {
                     return;
