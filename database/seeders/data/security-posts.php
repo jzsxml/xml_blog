@@ -315,4 +315,164 @@ fatal_error_backtraces = 0   ; 仅 PHP 8.5 需要</code></pre>
 <blockquote><p>本文的版本号、触发条件与缓解参数来自 php.net 公告、两个 GHSA 与 CERT-EU 公告整理。实际处置前请再对照一次官方原文与你所用发行版的安全通告——尤其是 EOL 分支，能拿到什么补丁取决于发行版而不是 PHP 项目。</p></blockquote>
 HTML,
     ],
+    [
+        'title' => 'SQL 注入实战复盘：DATE_FORMAT 闭合失灵时，如何用子查询「强行」时间盲注',
+        'slug' => 'sql-injection-blind-subquery-waf-bypass-case-study',
+        'category' => 'tech-analysis',
+        'tags' => 'SQL注入, Web安全, 渗透测试, MySQL, WAF绕过, 安全开发',
+        'excerpt' => '三处真实测试场景复盘：date_format 参数闭合与报错被框架吞掉后的时间盲注、WHERE 条件为假时子查询仍触发 delay、严苛 WAF 下 benchmark 与内联注释绕过，以及字段名拼接场景下的报错注入与 LIKE 十六进制绕过。面向授权测试与开发加固，附防御清单。',
+        'content' => <<<'HTML'
+<p>SQL 注入在二十多年里「老」了，但在业务系统里仍然常见：过滤加深后，往往不再是「单引号 → 直接报错出库名」，而是<strong>闭合位置猜不准</strong>、<strong>报错被框架包装成 200</strong>、<strong>时间条件挂在可能为假的 WHERE 分支上</strong>，乃至<strong>常见函数被 WAF 扫光</strong>。本文整理三处较有代表性的注入链路与思路，供<strong>授权渗透</strong>与<strong>开发自查</strong>对照；未获书面授权的系统请勿模仿文中技术行为。</p>
+
+<blockquote><p>思路与案例结构参考安全社区文章《这个 SQL 注入有点东西》（<a href="https://mp.weixin.qq.com/s/TAAL5RZzN-XuVMVQ1l83ag" target="_blank" rel="noopener noreferrer">微信公众号原文</a>），正文按本站技术分析体例重写， payload 仅作原理说明，不免责误用。</p></blockquote>
+
+<h2>一分钟结论</h2>
+
+<ul>
+    <li><strong>报错注入不是万能药</strong>：数据库层有报错，应用层可能统一成「业务异常」，页面无 SQL 字样时先转盲注。</li>
+    <li><strong>时间盲注要看「条件是否会执行」</strong>：注入点挂在可能无命中行的日期过滤上时，外层 WHERE 为假会导致 <code>sleep</code> 根本不跑——可用<strong>子查询优先执行</strong>绕过。</li>
+    <li><strong>WAF 严时不纠结万能函数</strong>：<code>benchmark</code> + 内联注释、<code>/**/</code> 代替空格、恒真表达式（如 <code>Y(point(...))</code>）组合子查询，仍是常见路子。</li>
+    <li><strong>拼接型参数更阴</strong>：把用户输入当「字段名/片段」拼进 SQL 时，闭合形态是 <code>sfzh=1#</code> 这类，逻辑运算可用 <code>||</code>；过滤函数名时反引号分包 <code>extractvalue</code> / <code>concat</code> 仍要配合 502/内容差异判断真假。</li>
+</ul>
+
+<h2>案例一：date_format 日期参数——闭合、报错失灵与子查询时间盲注</h2>
+
+<h3>现象</h3>
+
+<p>列表查询接口的<strong>起始/结束时间</strong>进入 SQL 后，经 <code>date_format(用户输入, '%Y-%m-%d %H:%M:%S')</code> 参与比较。单引号触发异常，但回显不像 MySQL 原生错误，更像是<strong>框架自定义异常页</strong>，<code>extractvalue</code> 报错注入难以从页面直接读数。</p>
+
+<h3>闭合：两参数函数比「多打一个括号」更绕</h3>
+
+<p>错误形态类似把 <code>'2025-06-19 00:00:00'</code> 变成 <code>'2025-06-19 00:00:00''</code>。直觉闭合 <code>')#</code> 往往不够——<code>date_format</code> 需要两个参数，典型片段是：</p>
+
+<pre><code>date_format('2025-06-19 00:00:00','%Y-%m-%d %H:%M:%S')</code></pre>
+
+<p>本地缩减调试时，简 SQL 可以验证报错：</p>
+
+<pre><code>SELECT COUNT(1) FROM (
+  SELECT username FROM admin AS t JOIN news AS u
+  WHERE 1=1 AND extractvalue(0x0a, CONCAT(0x0a, database()))
+) TOTAL#</code></pre>
+
+<p>但线上仍无泄露，故转向<strong>时间盲注</strong>。直接拼接 <code>if(ascii(substr(user(),1,1))&gt;1,sleep(6),0)</code> 在本地有效、线上无效——常见原因是：<strong>日期条件所在子句在业务数据为空时为假</strong>，整段 WHERE 不成立，后面的 <code>sleep</code> 不会执行（类似「前面 1=2 后面就不跑了」）。</p>
+
+<h3>子查询：让内层先执行</h3>
+
+<p>在 MySQL 中，<strong>派生表/子查询</strong>中的表达式会按解析顺序先处理。即使外层 WHERE 为假，也可构造「内层必执行的延迟」：</p>
+
+<pre><code>… WHERE 1=2 AND (
+  SELECT 0 FROM (
+    SELECT IF(ascii(SUBSTR(user(),1,1))&gt;1, sleep(6), 1)
+  ) x
+)</code></pre>
+
+<p>对应到日期参数的闭合后片段（示意，需按真实 SQL 调整）：</p>
+
+<pre><code>2025-06-19 00:00:00','%Y-%m-%d %H:%M:%S') AND (
+  SELECT 0 FROM (
+    SELECT IF(ascii(SUBSTR(user(),1,1))&gt;1, sleep(6), 1)
+  ) x
+) TOTAL#</code></pre>
+
+<p>观察响应时间即可逐字符推断 <code>user()</code>，不依赖报错回显。</p>
+
+<h3>给开发的启示</h3>
+
+<ul>
+    <li>日期、排序字段一律<strong>绑定参数</strong>或白名单，不要把格式化串与原始输入拼进 <code>date_format</code> 第一个参数。</li>
+    <li>统一异常不要抹掉安全日志：数据库错误应在服务端记录，便于发现注入尝试。</li>
+</ul>
+
+<h2>案例二：orderType 注入——严苛过滤下的 benchmark 与子查询</h2>
+
+<h3>现象</h3>
+
+<p>查询参数 <code>orderType</code> 单引号报错、双引号正常；常见关键字与函数过滤极严，报错与时间函数（如 <code>sleep</code>）空间很小，最终走 <strong><code>benchmark</code> 耗时盲注</strong>。</p>
+
+<h3>Payload 结构拆解（原理级）</h3>
+
+<p>典型构造包含四层技巧（示意）：</p>
+
+<ol>
+    <li><strong>恒真或中性前缀</strong>：<code>1 OR Y(POINT(56.7,53.34))</code> — <code>Y()</code> 取坐标 Y 值，用于构造不易被规则秒杀的表达式。</li>
+    <li><strong>空格绕过</strong>：<code>/**/</code> 代替空格。</li>
+    <li><strong>内联注释拆关键字</strong>：<code>user/*!55555*/()</code>，版本号极大时注释内代码仍会执行，用于绕过对 <code>user()</code> 的单纯匹配。</li>
+    <li><strong>嵌套子查询 + benchmark</strong>：<code>SELECT/**/0/**/FROM/**/(SELECT/**/IF(…,(SELECT/*!…*/BENCHMARK(511111111,1)),1))x)</code>。</li>
+</ol>
+
+<p>同样因为无法确认 <code>orderType=1</code> 对应记录是否存在，外层 OR 真假不稳时，仍以<strong>子查询包裹 IF + benchmark</strong>，减少「条件为假就不延迟」的假阴性。</p>
+
+<h3>给开发的启示</h3>
+
+<ul>
+    <li><code>orderType</code>、排序方向等应使用<strong>枚举映射到固定列名</strong>，禁止字符串拼进 ORDER BY / WHERE。</li>
+    <li>WAF 不能替代参数化；内联注释与注释型空格是规则游戏的长期对手。</li>
+</ul>
+
+<h2>案例三：身份证查询——拼接闭合、|| 与反引号分包报错</h2>
+
+<h3>现象</h3>
+
+<p>「身份证号 + 姓名」查询接口中，参数被拼成类似 <code>sfzh='…' AND xm='…'</code>。通过把注入点构造成 <code>tj=sfzh=1#</code>，闭合成 <code>sfzh=1 AND (注入) #</code>。<code>AND</code>/<code>OR</code> 被过滤时，可用 <code>||</code>；<code>|| 1=1#</code> 与 <code>|| 1=2#</code> 对应<strong>502 与有内容</strong> 的差异，用作布尔盲注辅助。</p>
+
+<h3>报错函数被过滤时</h3>
+
+<p><code>extractvalue</code>、<code>floor</code>、<code>updatexml</code>、<code>exp</code> 等常被拦；可对<strong>函数名与 concat 分包加反引号</strong>（例如 <code>`extractvalue`</code>、<code>`concat`</code>）绕过简单关键词匹配。过滤 <code>user()</code> 时可换 <code>current_user</code> 等同类表达式。</p>
+
+<h3>敏感字段与 LIKE</h3>
+
+<p>在已进入业务表语境时，可用 <code>sfzh LIKE '1%'</code> 做前缀枚举。若单引号被转义，可对模式串做<strong>十六进制字面量</strong>（如 <code>'2%'</code> → <code>0x3225</code>）参与 LIKE。此类接口一旦注入成功，往往直达 PII——必须<strong>参数化 + 最小权限库账号 + 审计</strong>。</p>
+
+<h3>给开发的启示</h3>
+
+<ul>
+    <li>绝不要把用户输入当作「列名=值」左侧；查询条件只用预编译绑定。</li>
+    <li>身份证、姓名等字段走独立 DTO 校验与速率限制；异常 502 与正常 200 的差异也会泄露布尔信息，错误页应统一。</li>
+</ul>
+
+<h2>三类手法对照表</h2>
+
+<table>
+    <thead>
+        <tr><th>场景</th><th>难点</th><th>常见转向</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>date_format 日期</td>
+            <td>双参数闭合；报错被框架吃掉；日期条件可能无行</td>
+            <td>子查询 + 时间盲注（sleep / benchmark）</td>
+        </tr>
+        <tr>
+            <td>orderType 等排序参数</td>
+            <td>函数与 sleep 过滤严</td>
+            <td>内联注释 + benchmark + 派生表子查询</td>
+        </tr>
+        <tr>
+            <td>身份证拼接查询</td>
+            <td>列名型闭合；AND/OR 过滤</td>
+            <td><code>||</code> 布尔差异、反引号报错、HEX LIKE</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>防御清单（开发 / 运维可直接用）</h2>
+
+<ol>
+    <li>全站 SQL 使用<strong>预编译参数</strong>；动态列名/表名仅限白名单映射。</li>
+    <li>ORM 的 <code>whereRaw</code>、报表拼接 SQL 做代码评审与静态扫描。</li>
+    <li>数据库账号<strong>最小权限</strong>，业务库禁用 FILE、SUPER 等高危能力。</li>
+    <li>WAF 作为深度防御一层，规则要随误报迭代，不能替代安全编码。</li>
+    <li>对列表、导出、身份查询类接口做<strong>访问频率与异常耗时</strong>监控（盲注往往拉高 P99）。</li>
+</ol>
+
+<h2>参考</h2>
+
+<ul>
+    <li>案例思路来源：<a href="https://mp.weixin.qq.com/s/TAAL5RZzN-XuVMVQ1l83ag" target="_blank" rel="noopener noreferrer">这个 SQL 注入有点东西（微信公众号）</a></li>
+    <li>OWASP SQL Injection Prevention Cheat Sheet（预编译与防御总览）</li>
+</ul>
+
+<blockquote><p>渗透测试与漏洞验证应在<strong>合法授权</strong>范围内进行。本文目的是帮助防守方理解攻击面形态；任何未授权访问数据的行为可能违反法律与平台规则。</p></blockquote>
+HTML,
+    ],
 ];
