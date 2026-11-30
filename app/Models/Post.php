@@ -109,9 +109,19 @@ class Post extends Model
      */
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('status', 'published')
+        return $query->whereIn('status', ['published', 'scheduled'])
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now());
+    }
+
+    /**
+     * 等待定时发布的文章。
+     */
+    public function scopeScheduledPending(Builder $query): Builder
+    {
+        return $query->where('status', 'scheduled')
+            ->whereNotNull('published_at')
+            ->where('published_at', '>', now());
     }
 
     /**
@@ -134,5 +144,27 @@ class Post extends Model
     public function isPublished(): bool
     {
         return $this->status === 'published' && $this->published_at !== null;
+    }
+
+    /**
+     * 已设定未来发布时间、尚未在站点展示。
+     */
+    public function isScheduledPending(): bool
+    {
+        return $this->status === 'scheduled'
+            && $this->published_at !== null
+            && $this->published_at->isFuture();
+    }
+
+    /**
+     * 当前访客在前台是否可见（含已到点的定时文）。
+     */
+    public function isVisibleOnSite(): bool
+    {
+        if ($this->published_at === null || $this->published_at->isFuture()) {
+            return false;
+        }
+
+        return in_array($this->status, ['published', 'scheduled'], true);
     }
 }

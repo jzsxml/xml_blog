@@ -31,3 +31,9 @@ Schedule::command('hot:fetch')
     ->cron('*/20 * * * *')
     ->withoutOverlapping(45)
     ->sendOutputTo(storage_path('logs/hot-fetch.log'));
+
+// 定时文章：每分钟检查一次，到点后将 status 从 scheduled 改为 published（前台列表本身也按 published_at 过滤）。
+Schedule::command('posts:publish-scheduled')
+    ->everyMinute()
+    ->withoutOverlapping(5)
+    ->appendOutputTo(storage_path('logs/posts-scheduled.log'));

@@ -14,6 +14,7 @@
                     class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
                 <option value="">全部状态</option>
                 <option value="published" @selected($status === 'published')>已发布</option>
+                <option value="scheduled" @selected($status === 'scheduled')>定时发布</option>
                 <option value="draft" @selected($status === 'draft')>草稿</option>
             </select>
 
@@ -86,15 +87,19 @@
                             </td>
                             <td class="px-5 py-4 text-slate-500">{{ $post->category?->name ?? '未分类' }}</td>
                             <td class="px-5 py-4">
-                                <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $post->status === 'published' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500' }}">
-                                    {{ $post->status === 'published' ? '已发布' : '草稿' }}
-                                </span>
+                                @if ($post->isScheduledPending())
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">定时发布</span>
+                                @elseif ($post->status === 'published')
+                                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-600">已发布</span>
+                                @else
+                                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">草稿</span>
+                                @endif
                             </td>
                             <td class="px-5 py-4 text-slate-500">{{ $post->published_at?->format('Y-m-d H:i') ?? '—' }}</td>
                             <td class="px-5 py-4 text-slate-500">{{ $post->views }}</td>
                             <td class="px-5 py-4">
                                 <div class="flex items-center justify-end gap-3">
-                                    @if ($post->isPublished())
+                                    @if ($post->isVisibleOnSite())
                                         <a href="{{ route('posts.show', $post) }}" target="_blank" class="text-slate-400 transition hover:text-indigo-600">预览</a>
                                     @endif
                                     <a href="{{ route('admin.posts.edit', $post) }}" class="text-indigo-600 hover:underline">编辑</a>

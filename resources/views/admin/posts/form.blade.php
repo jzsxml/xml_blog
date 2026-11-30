@@ -58,10 +58,11 @@
             <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div>
                     <label for="status" class="mb-1.5 block text-sm font-medium text-slate-600">状态</label>
-                    <select id="status" name="status"
+                    <select id="status" name="status" data-post-status
                             class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
                         <option value="draft" @selected(old('status', $post->status) === 'draft')>草稿</option>
                         <option value="published" @selected(old('status', $post->status) === 'published')>已发布</option>
+                        <option value="scheduled" @selected(old('status', $post->status) === 'scheduled')>定时发布</option>
                     </select>
                 </div>
 
@@ -70,7 +71,12 @@
                     <input id="published_at" type="datetime-local" name="published_at"
                            value="{{ old('published_at', $post->published_at?->format('Y-m-d\TH:i')) }}"
                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
-                    <p class="mt-1 text-xs text-slate-400">留空且状态为已发布时，使用当前时间。</p>
+                    <p class="mt-1 text-xs text-slate-400" data-post-published-hint>
+                        已发布且留空：使用当前时间。已发布但填写未来时间：自动记为定时发布。
+                    </p>
+                    <p class="mt-1 hidden text-xs text-amber-700" data-post-scheduled-hint>
+                        定时发布必须填写<strong>晚于现在</strong>的时间；到点后由系统任务自动展示（需服务器 cron 执行 schedule:run）。
+                    </p>
                 </div>
 
                 <div>
@@ -144,5 +150,25 @@
                 @endif
             </div>
         </aside>
+        <script>
+            (() => {
+                const status = document.querySelector('[data-post-status]');
+                const publishedHint = document.querySelector('[data-post-published-hint]');
+                const scheduledHint = document.querySelector('[data-post-scheduled-hint]');
+
+                if (! status) {
+                    return;
+                }
+
+                const sync = () => {
+                    const scheduled = status.value === 'scheduled';
+                    scheduledHint?.classList.toggle('hidden', ! scheduled);
+                    publishedHint?.classList.toggle('hidden', scheduled);
+                };
+
+                status.addEventListener('change', sync);
+                sync();
+            })();
+        </script>
     </form>
 @endsection

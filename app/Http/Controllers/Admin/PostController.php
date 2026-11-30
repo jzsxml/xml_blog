@@ -10,8 +10,10 @@ use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PostController extends Controller
 {
@@ -27,7 +29,7 @@ class PostController extends Controller
         $posts = Post::query()
             ->with(['category', 'tags'])
             ->search($search)
-            ->when(in_array($status, ['draft', 'published'], true), fn ($query) => $query->where('status', $status))
+            ->when(in_array($status, ['draft', 'published', 'scheduled'], true), fn ($query) => $query->where('status', $status))
             ->latest('updated_at')
             ->paginate(10)
             ->withQueryString();
@@ -235,7 +237,7 @@ class PostController extends Controller
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096'],
             'remove_cover' => ['nullable', 'boolean'],
             'tags' => ['nullable', 'string', 'max:500'],
-            'status' => ['required', 'in:draft,published'],
+            'status' => ['required', 'in:draft,published,scheduled'],
             'published_at' => ['nullable', 'date'],
         ], [], [
             'title' => '标题',
@@ -253,13 +255,42 @@ class PostController extends Controller
 
         $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $post?->id);
 
-        if ($data['status'] === 'published' && empty($data['published_at'])) {
-            $data['published_at'] = now();
+        $publishedAt = filled($data['published_at'] ?? null)
+            ? Carbon::parse($data['published_at'])
+            : null;
+
+        if ($data['status'] === 'scheduled') {
+            if ($publishedAt === null) {
+                throw ValidationException::withMessages([
+                    'published_at' => '定时发布请选择未来的发布时间。',
+                ]);
+            }
+
+            if ($publishedAt->lte(now())) {
+                throw ValidationException::withMessages([
+                    'published_at' => '定时发布时间必须晚于当前时间；要立即发布请选择「已发布」。',
+                ]);
+            }
+
+            $data['published_at'] = $publishedAt;
+
+            return $data;
         }
 
-        if ($data['status'] === 'draft') {
-            $data['published_at'] = $data['published_at'] ?? null;
+        if ($data['status'] === 'published') {
+            if ($publishedAt !== null && $publishedAt->gt(now())) {
+                $data['status'] = 'scheduled';
+                $data['published_at'] = $publishedAt;
+
+                return $data;
+            }
+
+            $data['published_at'] = $publishedAt ?? now();
+
+            return $data;
         }
+
+        $data['published_at'] = $publishedAt;
 
         return $data;
     }
