@@ -475,4 +475,136 @@ HTML,
 <blockquote><p>渗透测试与漏洞验证应在<strong>合法授权</strong>范围内进行。本文目的是帮助防守方理解攻击面形态；任何未授权访问数据的行为可能违反法律与平台规则。</p></blockquote>
 HTML,
     ],
+    [
+        'title' => 'CVE-2026-114952 应急：MySQL 未认证数据篡改（CVSS 9.1）——11 月 CSPU 补丁与暴露面收敛',
+        'slug' => 'mysql-cve-2026-114952-unauthenticated-tamper',
+        'category' => 'tech-analysis',
+        'status' => 'scheduled',
+        'published_at' => '2026-12-01 08:00:00',
+        'tags' => 'MySQL, CVE, 数据库安全, 运维, 漏洞修复, Oracle CSPU',
+        'excerpt' => 'Oracle 2026 年 11 月关键补丁更新披露 CVE-2026-114952：MySQL「客户端程序」组件在未认证、网络可达条件下可越权篡改与读取数据（CVSS 9.1）。8.4 已发布安全小版本 8.4.13.1（2026-11-24），9.7 分支修复包尚未齐全；MySQL 8.0 已无安全补丁。本文整理官方进展、同批高危项与 0–24h 自查加固清单。',
+        'content' => <<<'HTML'
+<p>2026 年 11 月 24 日，Oracle 随<strong>2026 年 11 月关键补丁更新（Critical Patch Update, CSPU）</strong>发布 MySQL Community Server 安全修复，其中 <strong>CVE-2026-114952</strong> 被评为 <strong>CVSS 3.1 9.1（Critical）</strong>：攻击者在<strong>无需凭据</strong>、<strong>网络可达</strong>的前提下，可经多种协议在受影响组件上<strong>越权创建、删除、修改关键数据</strong>，并读取其可访问范围内的数据（机密性、完整性高；可用性无影响）。</p>
+
+<p>与常见「3306 协议解析 RCE」叙事不同，Oracle 将该缺陷归类在随 Server 分发的<strong>「客户端程序（Client programs）」</strong>组件——命令行工具与相关连接路径也需纳入资产清单。当前公开情报显示：<strong>尚无在野利用与公开 EXP</strong>，但 11 月补丁矩阵显示<strong>8.4 LTS 已有修复线（含 8.4.13.1 安全更新）</strong>，而<strong>9.7 等分支部分环境仍可能「想升升不上」</strong>，需先靠网络侧收敛。正文在<a href="https://mp.weixin.qq.com/s/TdR0o69G0cF2JRAMPlKK5Q" target="_blank" rel="noopener noreferrer">社区预警稿</a>与 Oracle / MySQL 官方公告基础上重写，便于本站搜索与值班交接。</p>
+
+<blockquote><p><strong>2026-11-29 核对要点：</strong>MySQL <a href="https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13-1.html" target="_blank" rel="noopener noreferrer">8.4.13.1（2026-11-24）</a> 标注为 <em>Critical Security Patch Update</em>，与本月 CSPU 同步。发行版用户（如 Ubuntu <code>mysql-server-8.4</code> 安全通告）应以<strong>自己渠道</strong>的修复版本为准，勿只对照大版本号。</p></blockquote>
+
+<h2>一分钟结论（给负责人）</h2>
+
+<ul>
+    <li><strong>漏洞点</strong>：客户端程序组件；未认证 + 网络可达 → 数据完整性 / 机密性高危。</li>
+    <li><strong>评分</strong>：CVSS 3.1 <strong>9.1</strong>；暂无公开 POC / 在野利用报道（仍以官方矩阵与本地暴露面为准）。</li>
+    <li><strong>版本</strong>：8.4.0–8.4.13、9.7.0–9.7.4、26.x 等在官方影响表内——<strong>请以</strong> <a href="https://dev.mysql.com/community/security/advisories/" target="_blank" rel="noopener noreferrer">MySQL Security Advisories</a> 与 <a href="https://www.oracle.com/security-alerts/cpunov2026.html" target="_blank" rel="noopener noreferrer">Oracle November 2026 CPU</a> 最新勘误为准。</li>
+    <li><strong>8.0 用户</strong>：2026 年 4 月起仅 Sustaining Support，<strong>不再提供安全补丁</strong>——处置是迁移到 8.4 LTS，而不是等下一版 8.0。</li>
+    <li><strong>同批别漏</strong>：MySQL Shell <strong>CVE-2026-115557（9.8）</strong>、打包组件 <strong>CVE-2026-92392（8.1）</strong> 与本次 CSPU 一并规划升级。</li>
+    <li><strong>0–24h 首选</strong>：<strong>收敛 3306 暴露</strong>（禁止公网、收紧 <code>bind-address</code>、清理 <code>host='%'</code> 高权限账号），再谈滚动补丁。</li>
+</ul>
+
+<h2>官方修复进展（相对社区稿的补充）</h2>
+
+<table>
+    <thead>
+        <tr><th>分支 / 产品</th><th>处置要点</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>MySQL 8.4 LTS</strong></td>
+            <td>已发布 <strong>8.4.13.1（2026-11-24）</strong> 安全更新，Release Notes 标明本月 <strong>Critical Security Patch Update</strong>，升级前确认复制拓扑与停机窗口。</td>
+        </tr>
+        <tr>
+            <td><strong>MySQL 9.7</strong></td>
+            <td>社区预警指出：部分 9.7 修复包在预警时尚未齐套——升级前在官方矩阵核对<strong>你方确切小版本</strong>是否已有对应修复 build。</td>
+        </tr>
+        <tr>
+            <td><strong>MySQL Cluster</strong></td>
+            <td>与 Server 共用版本线，按 Cluster 矩阵逐项清点，勿只升 SQL 节点漏管理节点。</td>
+        </tr>
+        <tr>
+            <td><strong>MySQL 8.0</strong></td>
+            <td><strong>无新安全补丁</strong>；留在 8.0 等于结构性风险，应列入迁移项目而非「等下个月 CPU」。</td>
+        </tr>
+        <tr>
+            <td><strong>Linux 发行版包</strong></td>
+            <td>使用 <code>apt</code> / <code>yum</code> 安装时，以发行版 <code>USN</code> / <code>RHSA</code> 为准，核对是否同时覆盖 Shell 与 Server。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>受影响前提与误区</h2>
+
+<ul>
+    <li><strong>网络可达</strong>：能从不可信网段连上 MySQL 监听端口（含误暴露到公网的 3306）。</li>
+    <li><strong>不只盯 mysqld</strong>：仅安装 <code>mysql-client</code>、批处理机、备份跳板机上的 Client 工具链亦在「客户端程序」评估范围内。</li>
+    <li><strong>无凭据不等于无风险</strong>：CVE 描述为未认证场景；宽松 ACL、隧道误配会把「内网库」变成可达目标。</li>
+    <li><strong>没有文件落盘 IOC</strong>：监测重点在<strong>异常来源的连接</strong> + 随后出现的 DDL / 授权变更 / 大批量 DML。</li>
+</ul>
+
+<h2>自查清单（授权范围内）</h2>
+
+<h3>1. 版本与分支</h3>
+
+<pre><code>mysql --version
+mysql -e "SELECT VERSION();" 2>/dev/null
+ps -ef | grep -i '[m]ysqld'
+docker ps --format '{{.Names}}\t{{.Image}}' 2>/dev/null | grep -iE 'mysql|mariadb'
+dpkg -l 2>/dev/null | grep -iE 'mysql-server|mysql-client|mysql-shell'
+rpm -qa 2>/dev/null | grep -iE 'mysql-community|mysql-server'</code></pre>
+
+<h3>2. 暴露面</h3>
+
+<pre><code>ss -lntp | grep 3306
+grep -rE '^\s*(bind-address|skip-networking)' /etc/mysql/ 2>/dev/null</code></pre>
+
+<p>在库内检查宽泛授权：</p>
+
+<pre><code>SELECT user, host FROM mysql.user WHERE host IN ('%', '0.0.0.0');</code></pre>
+
+<h3>3. 日志侧信号</h3>
+
+<pre><code>grep -aiE 'access denied|aborted connection' /var/log/mysql/error.log 2>/dev/null | tail -30
+grep -aiE 'drop |truncate |alter |grant ' /var/log/mysql/*.log 2>/dev/null | tail -30</code></pre>
+
+<p>优先级建议：<strong>公网可达 + 版本在影响区间</strong> → 最高；<strong>仍跑 8.0</strong> → 高（迁移项）；<strong>仅应用子网访问</strong> → 按常规划窗口升级。</p>
+
+<h2>处置时间轴</h2>
+
+<h3>0–24 小时：先断暴露</h3>
+
+<ul>
+    <li>安全组 / 防火墙 / 云厂商 ACL：<strong>3306 不对互联网开放</strong>，仅允许应用与安全运维网段。</li>
+    <li>能升到 <strong>8.4.13.1</strong>（或发行版等价安全包）的实例先纳入变更单；9.7 未出齐包的实例以阻断为主。</li>
+    <li>收紧 <code>root@'%'</code> 及不必要的 DDL 权限；与漏洞无关，但会放大被利用后的破坏面。</li>
+</ul>
+
+<h3>1–7 天：补丁与同源 CVE</h3>
+
+<ul>
+    <li>对照官方矩阵逐实例确认「当前 build → 目标 build」。</li>
+    <li>同批升级 <strong>mysql-shell</strong>（CVE-2026-115557）与打包依赖（CVE-2026-92392）。</li>
+    <li>开启审计 / 通用日志，记录 DDL、<code>GRANT</code>、跨库大批量 DML。</li>
+</ul>
+
+<h3>30 天：版本与架构治理</h3>
+
+<ul>
+    <li>数据库选型硬指标：<strong>必须在 Oracle 支持窗口内的 LTS（8.4+）</strong>。</li>
+    <li>运维访问走跳板与审计；开发禁止直连生产。</li>
+    <li>将「清点 → 停机升级 → 复制校验 → 回滚演练」固化为季度演练。</li>
+</ul>
+
+<h2>参考链接（以官网最新为准）</h2>
+
+<ul>
+    <li>Oracle Critical Patch Update（2026 年 11 月）：<a href="https://www.oracle.com/security-alerts/cpunov2026.html" target="_blank" rel="noopener noreferrer">cpunov2026.html</a></li>
+    <li>MySQL Community 安全公告索引：<a href="https://dev.mysql.com/community/security/advisories/" target="_blank" rel="noopener noreferrer">Security Advisories</a></li>
+    <li>MySQL 8.4.13.1 发行说明：<a href="https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13-1.html" target="_blank" rel="noopener noreferrer">news-8-4-13-1.html</a></li>
+    <li>CVE 记录：<a href="https://www.cve.org/CVERecord?id=CVE-2026-114952" target="_blank" rel="noopener noreferrer">CVE-2026-114952</a></li>
+    <li>Percona 对 11 月 CSPU 的解读：<a href="https://www.percona.com/blog/oracle-november-2026-cspu-mysql/" target="_blank" rel="noopener noreferrer">November 2026 CSPU – MySQL</a></li>
+    <li>社区预警原文：<a href="https://mp.weixin.qq.com/s/TdR0o69G0cF2JRAMPlKK5Q" target="_blank" rel="noopener noreferrer">微信公众号</a></li>
+</ul>
+
+<blockquote><p>本文仅供企业<strong>授权</strong>安全自查与变更规划。漏洞编号、影响版本与修复 build 随 Oracle 勘误可能更新，实施补丁前请再次打开上述官方链接核对。CNVD 等国内编号若尚未收录，可在总局平台用 CVE 号检索补录情况。</p></blockquote>
+HTML,
+    ],
 ];

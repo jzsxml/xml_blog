@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -38,7 +39,7 @@ trait SeedsPostData
                 'title' => $item['title'],
                 'excerpt' => $item['excerpt'],
                 'content' => $item['content'],
-                'status' => 'published',
+                'status' => $item['status'] ?? 'published',
             ];
 
             // 有封面才覆盖：数据里没写 cover 的文章，保留后台手工换过的图
@@ -49,12 +50,16 @@ trait SeedsPostData
             $post->fill($attributes);
 
             if ($isNew) {
-                // 新文章按当前时间发布，浏览量从 0 开始，不伪造数据
-                $post->published_at = now();
                 $post->views = 0;
             }
 
-            if ($post->published_at === null) {
+            if (array_key_exists('published_at', $item) && filled($item['published_at'])) {
+                $post->published_at = Carbon::parse($item['published_at']);
+            } elseif ($isNew && ($item['status'] ?? 'published') !== 'scheduled') {
+                $post->published_at = now();
+            }
+
+            if ($post->published_at === null && ($attributes['status'] ?? '') === 'published') {
                 $post->published_at = now();
             }
 
