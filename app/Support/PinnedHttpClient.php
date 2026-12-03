@@ -230,6 +230,176 @@ final class PinnedHttpClient
     }
 
     /**
+     * 单次 HTTP 请求（不跟随重定向），返回状态、响应头与有限正文。
+     *
+     * @param  array<int, string>  $requestHeaders  CURLOPT_HTTPHEADER 格式（"Name: value"）
+     * @param  callable(array<string, array<int, string>>): void|null  $onHeaders  响应头接收完毕时回调
+     * @return array{
+     *     status: int,
+     *     headers: array<string, array<int, string>>,
+     *     body: string,
+     *     truncated: bool,
+     *     location: string,
+     * }
+     */
+    public function requestOnce(
+        string $url,
+        string $method,
+        array $requestHeaders,
+        int $connectTimeout,
+        int $timeout,
+        int $maxBytes,
+        ?callable $onHeaders = null,
+    ): array {
+        if (! function_exists('curl_init')) {
+            throw new InvalidArgumentException('服务器未启用 PHP cURL 扩展，无法执行出站请求。');
+        }
+
+        $guard = $this->guard->assert($url);
+        $status = 0;
+        $responseHeaders = [];
+        $body = '';
+        $truncated = false;
+        $location = '';
+        $headersComplete = false;
+        $headerError = null;
+
+        $extra = [
+            CURLOPT_ENCODING => '',
+            CURLOPT_HEADERFUNCTION => function ($ch, string $line) use (
+                &$status,
+                &$responseHeaders,
+                &$location,
+                &$headersComplete,
+                &$headerError,
+                $onHeaders,
+            ): int {
+                $trim = trim($line);
+
+                if ($headersComplete) {
+                    return strlen($line);
+                }
+
+                if ($trim === '') {
+                    if ($status > 0) {
+                        $headersComplete = true;
+
+                        if ($onHeaders !== null) {
+                            try {
+                                $onHeaders($responseHeaders);
+                            } catch (InvalidArgumentException $exception) {
+                                $headerError = $exception;
+                            }
+                        }
+                    }
+
+                    return strlen($line);
+                }
+
+                if (stripos($trim, 'HTTP/') === 0) {
+                    $status = (int) (explode(' ', $trim)[1] ?? 0);
+                    $responseHeaders = [];
+
+                    return strlen($line);
+                }
+
+                if (! str_contains($trim, ':')) {
+                    return strlen($line);
+                }
+
+                [$name, $value] = explode(':', $trim, 2);
+                $name = trim($name);
+                $value = trim($value);
+                $responseHeaders[$name][] = $value;
+
+                if (strcasecmp($name, 'Location') === 0) {
+                    $location = $value;
+                }
+
+                return strlen($line);
+            },
+        ];
+
+        $method = strtoupper($method);
+
+        if ($method === 'HEAD') {
+            $extra[CURLOPT_NOBODY] = true;
+        } else {
+            $extra[CURLOPT_WRITEFUNCTION] = function ($ch, string $chunk) use (
+                &$body,
+                $maxBytes,
+                &$truncated,
+                &$headerError,
+            ): int {
+                if ($headerError instanceof InvalidArgumentException) {
+                    return -1;
+                }
+
+                $remaining = $maxBytes - strlen($body);
+
+                if ($remaining <= 0) {
+                    $truncated = true;
+
+                    return -1;
+                }
+
+                if (strlen($chunk) > $remaining) {
+                    $body .= substr($chunk, 0, $remaining);
+                    $truncated = true;
+
+                    return -1;
+                }
+
+                $body .= $chunk;
+
+                return strlen($chunk);
+            };
+        }
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, $this->baseOptions($requestHeaders, $connectTimeout, $timeout, $guard, $extra));
+
+        curl_exec($ch);
+
+        if ($status === 0) {
+            $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        }
+
+        $errno = curl_errno($ch);
+        $error = curl_error($ch);
+        curl_close($ch);
+
+        if ($headerError instanceof InvalidArgumentException) {
+            throw $headerError;
+        }
+
+        if ($errno !== 0 && $status === 0 && $body === '') {
+            throw new InvalidArgumentException($this->describeCurlFailure($errno, $error));
+        }
+
+        return [
+            'status' => $status,
+            'headers' => $responseHeaders,
+            'body' => $body,
+            'truncated' => $truncated,
+            'location' => $location,
+        ];
+    }
+
+    protected function describeCurlFailure(int $errno, string $error): string
+    {
+        $message = $error !== '' ? $error : '未知网络错误';
+
+        return match (true) {
+            $errno === CURLE_OPERATION_TIMEDOUT => '请求超时，目标站点响应过慢或不可达。',
+            $errno === CURLE_COULDNT_CONNECT => '目标站点拒绝连接（可能是端口未开放或限制了访问）。',
+            $errno === CURLE_COULDNT_RESOLVE_HOST => '无法解析域名，请检查地址是否正确。',
+            str_contains(strtolower($message), 'ssl') || str_contains(strtolower($message), 'certificate') => 'HTTPS 证书校验失败或握手异常，无法建立连接。',
+            default => '无法访问该地址：'.mb_substr($message, 0, 160),
+        };
+    }
+
+    /**
      * @param  callable(string): bool|null  $allowUrl
      */
     protected function resolveFinalUrl(
@@ -360,14 +530,15 @@ final class PinnedHttpClient
      */
     protected function baseOptions(array $requestHeaders, int $connectTimeout, int $timeout, array $guard, array $extra = []): array
     {
-        $options = array_merge([
+        // 必须用 + 合并：array_merge 会把 CURLOPT_* 的数字键重排成 0、1、2…，PHP 8+ 会报无效选项。
+        $options = [
             CURLOPT_HTTPHEADER => $requestHeaders,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => $connectTimeout,
             CURLOPT_TIMEOUT => $timeout,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
-        ], $extra);
+        ] + $extra;
 
         if ($guard['resolve'] !== [] && defined('CURLOPT_RESOLVE')) {
             $options[CURLOPT_RESOLVE] = $guard['resolve'];

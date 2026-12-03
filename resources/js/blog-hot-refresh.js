@@ -65,6 +65,8 @@ async function handleRefreshSubmit(event) {
     setSubmitting(form, true);
 
     try {
+        const csrfToken = form.querySelector('input[name="_token"]')?.value;
+
         const response = await fetch(form.action, {
             method: 'POST',
             body: new FormData(form),
@@ -72,8 +74,15 @@ async function handleRefreshSubmit(event) {
             headers: {
                 Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
             },
         });
+
+        if (response.status === 419) {
+            showToast('会话已失效，请刷新页面后再试。', 'error');
+
+            return;
+        }
 
         let data;
 

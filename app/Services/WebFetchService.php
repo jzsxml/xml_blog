@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\PinnedHttpClient;
 use App\Support\PublicUrlGuard;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Number;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -23,6 +21,8 @@ use Throwable;
 final class WebFetchService
 {
     private ?PublicUrlGuard $urlGuard = null;
+
+    private ?PinnedHttpClient $pinnedClient = null;
 
     /**
      * 常见 User-Agent 预设，模拟不同爬虫 / 客户端的访问效果。
@@ -135,59 +135,42 @@ final class WebFetchService
         $elapsedMs = 0;
 
         for ($hop = 0; $hop <= $maxRedirects; $hop++) {
-            // 返回校验通过的 host/port/IP，用于把连接钉到已校验的公网 IP，
-            // 避免「校验时解析到公网、连接时重新解析到内网」的 DNS 重绑定攻击。
-            $guard = $this->urlGuard()->assert($current);
+            // 每一跳先校验公网与端口；PinnedHttpClient 请求时会再次 assert 并钉住 DNS。
+            $this->urlGuard()->assert($current);
 
             $startedAt = microtime(true);
 
-            $options = [
-                'allow_redirects' => false,
-                'http_errors' => false,
-                'verify' => true,
-                'stream' => true,
-            ];
+            // 走原生 cURL（PinnedHttpClient），避免 Guzzle stream 处理器不支持 curl 选项，
+            // 同时保留 DNS 钉住等 SSRF 防护。
+            $onHeaders = function (array $headers) use ($maxBytes): void {
+                $length = $this->headerValue($headers, 'Content-Length');
 
-            if ($guard['resolve'] !== [] && defined('CURLOPT_RESOLVE')) {
-                $options['curl'] = [
-                    CURLOPT_RESOLVE => $guard['resolve'],
-                ];
-            }
-
-            // 非流式读取时响应体会整段落进内存，这里在拿到响应头时先按 Content-Length 拦一道，
-            // 避免有人拿这个接口去抓几百 MB 的视频把 PHP 进程撑爆。
-            $options['on_headers'] = function ($response) use ($maxBytes): void {
-                $length = (int) ($response->getHeaderLine('Content-Length') ?: 0);
-
-                if ($length > $maxBytes * 8) {
-                    throw new InvalidArgumentException('目标响应体过大（'.Number::fileSize($length, 1).'），已停止抓取。');
+                if ($length !== '' && (int) $length > $maxBytes * 8) {
+                    throw new InvalidArgumentException('目标响应体过大（'.Number::fileSize((int) $length, 1).'），已停止抓取。');
                 }
             };
 
             try {
-                $response = Http::withHeaders($requestHeaders)
-                    ->timeout($timeout)
-                    ->connectTimeout((int) config('tool_fetch.connect_timeout', 5))
-                    ->withOptions($options)
-                    ->send($method, $current);
-            } catch (ConnectionException $exception) {
-                throw new InvalidArgumentException($this->describeConnectionError($exception, $current));
+                $result = $this->pinnedClient()->requestOnce(
+                    $current,
+                    $method,
+                    $this->curlHeaderLines($requestHeaders),
+                    (int) config('tool_fetch.connect_timeout', 5),
+                    $timeout,
+                    $maxBytes,
+                    $onHeaders,
+                );
+            } catch (InvalidArgumentException $exception) {
+                throw $exception;
             } catch (Throwable $exception) {
-                // on_headers 里抛的尺寸提示会被 Guzzle 包一层，这里拆出来原样返回给访客
-                if ($exception->getPrevious() instanceof InvalidArgumentException) {
-                    throw $exception->getPrevious();
-                }
-
                 throw new InvalidArgumentException('抓取失败：'.$exception->getMessage());
             }
 
             $elapsedMs += (int) round((microtime(true) - $startedAt) * 1000);
-            $status = $response->status();
-            $location = (string) $response->header('Location');
+            $status = $result['status'];
+            $location = $result['location'];
 
             if ($follow && $location !== '' && in_array($status, [301, 302, 303, 307, 308], true)) {
-                $this->closeStream($response);
-
                 $next = $this->urlGuard()->absolute($current, $location);
                 $redirects[] = ['status' => $status, 'from' => $current, 'to' => $next];
                 $current = $next;
@@ -196,7 +179,22 @@ final class WebFetchService
                 continue;
             }
 
-            return $this->buildPayload($current, $method, $requestHeaders, $userAgent, $userAgentLabel, $response, $redirects, $elapsedMs, $maxBytes, $timeout, $follow);
+            return $this->buildPayload(
+                $current,
+                $method,
+                $requestHeaders,
+                $userAgent,
+                $userAgentLabel,
+                $status,
+                $result['headers'],
+                $result['body'],
+                $result['truncated'],
+                $redirects,
+                $elapsedMs,
+                $maxBytes,
+                $timeout,
+                $follow,
+            );
         }
 
         throw new InvalidArgumentException('重定向次数过多（超过 '.$maxRedirects.' 次），已停止抓取。');
@@ -215,17 +213,19 @@ final class WebFetchService
         array $requestHeaders,
         string $userAgent,
         string $userAgentLabel,
-        Response $response,
+        int $status,
+        array $responseHeaders,
+        string $body,
+        bool $truncated,
         array $redirects,
         int $elapsedMs,
         int $maxBytes,
         int $timeout,
         bool $follow,
     ): array {
-        $psr = $response->toPsrResponse();
-        [$body, $truncated, $size] = $this->readBody($psr->getBody(), $maxBytes);
+        $size = strlen($body);
 
-        $contentType = (string) $response->header('Content-Type');
+        $contentType = $this->headerValue($responseHeaders, 'Content-Type');
         [$kind, $kindLabel] = $this->detectKind($contentType);
         $charset = $this->detectCharset($contentType, $body);
         $converted = false;
@@ -236,7 +236,6 @@ final class WebFetchService
         }
 
         $body = $kind === 'binary' ? null : $this->stripBom($body);
-        $status = $psr->getStatusCode();
 
         return [
             'url' => $url,
@@ -264,7 +263,7 @@ final class WebFetchService
                 'charset_converted' => $converted,
                 'redirects' => $redirects,
                 'redirect_count' => count($redirects),
-                'headers' => $this->responseHeaderPairs($psr->getHeaders()),
+                'headers' => $this->responseHeaderPairs($responseHeaders),
                 'body' => $body,
                 'title' => $body === null ? null : $this->extractTitle($body),
                 'stats' => $body === null ? null : $this->analyze($body, $kind),
@@ -336,47 +335,38 @@ final class WebFetchService
         return $this->urlGuard ??= PublicUrlGuard::fromConfig('tool_fetch');
     }
 
-    /**
-     * 读取响应正文，最多 maxBytes 字节。
-     *
-     * @return array{0: string, 1: bool, 2: int}
-     */
-    private function readBody(mixed $stream, int $maxBytes): array
+    private function pinnedClient(): PinnedHttpClient
     {
-        if (! is_object($stream) || ! method_exists($stream, 'read')) {
-            return ['', false, 0];
+        return $this->pinnedClient ??= new PinnedHttpClient($this->urlGuard());
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     * @return array<int, string>
+     */
+    private function curlHeaderLines(array $headers): array
+    {
+        $lines = [];
+
+        foreach ($headers as $name => $value) {
+            $lines[] = $name.': '.$value;
         }
 
-        $body = '';
-        $size = 0;
-        $guard = 0;
+        return $lines;
+    }
 
-        while (! $stream->eof() && $size < $maxBytes && $guard < 100000) {
-            $guard++;
-            $chunk = $stream->read(min(64 * 1024, $maxBytes - $size));
-
-            if ($chunk === '') {
-                // 流暂时没有数据时避免死循环
-                if ($stream->eof()) {
-                    break;
-                }
-
-                continue;
+    /**
+     * @param  array<string, array<int, string>>  $headers
+     */
+    private function headerValue(array $headers, string $name): string
+    {
+        foreach ($headers as $key => $values) {
+            if (strcasecmp($key, $name) === 0) {
+                return (string) ($values[0] ?? '');
             }
-
-            $body .= $chunk;
-            $size += strlen($chunk);
         }
 
-        $truncated = false;
-
-        if ($size >= $maxBytes && ! $stream->eof()) {
-            $truncated = true;
-        }
-
-        $this->closeStreamValue($stream);
-
-        return [$body, $truncated, $size];
+        return '';
     }
 
     /**
@@ -511,38 +501,4 @@ final class WebFetchService
         return $pairs;
     }
 
-    private function closeStream(Response $response): void
-    {
-        $this->closeStreamValue($response->toPsrResponse()->getBody());
-    }
-
-    private function closeStreamValue(mixed $stream): void
-    {
-        if (is_object($stream) && method_exists($stream, 'close')) {
-            try {
-                $stream->close();
-            } catch (Throwable) {
-                // 关闭失败不影响结果
-            }
-        }
-    }
-
-    private function describeConnectionError(ConnectionException $exception, string $url): string
-    {
-        $message = $exception->getMessage();
-
-        foreach (['timed out', 'timeout', 'Connection refused', 'Could not resolve host', 'getaddrinfo', 'Failed to open stream', 'SSL', 'certificate'] as $keyword) {
-            if (str_contains($message, $keyword)) {
-                return match ($keyword) {
-                    'timed out', 'timeout' => '请求超时，目标站点响应过慢或不可达。',
-                    'Connection refused' => '目标站点拒绝连接（可能是端口未开放或限制了访问）。',
-                    'Could not resolve host', 'getaddrinfo' => '无法解析域名，请检查地址是否正确。',
-                    'Failed to open stream' => '连接失败：目标站点无响应，或当前服务器到该站点的网络被限制，可稍后重试。',
-                    default => 'HTTPS 证书校验失败或握手异常，无法建立连接。',
-                };
-            }
-        }
-
-        return '无法访问该地址：'.mb_substr($message, 0, 160);
-    }
 }

@@ -102,11 +102,26 @@ final class PublicUrlGuard
         $pin = null;
 
         if (! filter_var($host, FILTER_VALIDATE_IP)) {
-            foreach ($ips as $ip) {
-                $resolve[] = sprintf('%s:%d:%s', $host, $port, $ip);
+            $pinCandidates = [];
 
+            foreach ($ips as $ip) {
                 if ($pin === null) {
                     $pin = $ip;
+                }
+
+                // SSRF 校验覆盖全部 A/AAAA；出站钉住只用 IPv4，避免宿主机无 IPv6 时 curl 先连 v6 直接失败。
+                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+                    $pinCandidates[] = $ip;
+
+                    continue;
+                }
+
+                $resolve[] = $this->formatCurlResolveEntry($host, $port, $ip);
+            }
+
+            if ($resolve === [] && $pinCandidates !== []) {
+                foreach ($pinCandidates as $ip) {
+                    $resolve[] = $this->formatCurlResolveEntry($host, $port, $ip);
                 }
             }
 
@@ -166,6 +181,18 @@ final class PublicUrlGuard
         $directory = substr($path, 0, (int) strrpos($path, '/') + 1);
 
         return $scheme.'://'.$host.$port.$directory.$location;
+    }
+
+    /**
+     * CURLOPT_RESOLVE 条目；IPv6 地址须用方括号，否则会被冒号拆错导致无法连接。
+     */
+    private function formatCurlResolveEntry(string $host, int $port, string $ip): string
+    {
+        $address = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false
+            ? '['.$ip.']'
+            : $ip;
+
+        return sprintf('%s:%d:%s', $host, $port, $address);
     }
 
     /**
